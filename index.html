@@ -1360,8 +1360,10 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
   const top=()=>cards[order[0]];
   const drag=x=>{window.__mjDeckTouch=Date.now();dx=x;top().style.transform=`translate3d(${dx}px,0,0) rotateZ(${dx/20}deg)`;};
   const release=()=>{const t=top();t.classList.remove('drag');
-    if(Math.abs(dx)>70){t.style.transform=`translate3d(${dx<0?-520:520}px,40px,0) rotateZ(${dx<0?-24:24}deg)`;t.style.opacity=0;setTimeout(()=>{order.push(order.shift());lay();},240);}
+    if(dx<-70){t.style.transform='translate3d(-520px,40px,0) rotateZ(-24deg)';t.style.opacity=0;setTimeout(()=>{order.push(order.shift());lay();},240);}
+    else if(dx>70)back();   // fix655 (owner: "swiping back doesn't take you to the previous card"): swipe right = previous card
     else t.style.transform='';};
+  const back=()=>{if(cards.length<2)return;top().style.transform='';const p=cards[order[order.length-1]];p.style.transition='none';p.style.transform='translate3d(520px,40px,0) rotateZ(24deg)';p.style.opacity=0;void p.offsetWidth;p.style.transition='';order.unshift(order.pop());lay();};
   // fix606 (owner: "maybe the flip takes you to the game card because the back is so empty"): a tap turns the card and opens the game.
   const flip=()=>{const t=top();if(t._opening)return;t._opening=true;t.classList.add('flip');
     setTimeout(()=>{try{openGame(t._gid,true);}catch(e){}setTimeout(()=>{t.classList.remove('flip');t._opening=false;},400);},430);};
@@ -1379,8 +1381,8 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
   const mend=e=>{if(!dragging)return;dragging=false;if(moved)release();else{top().classList.remove('drag');top().style.transform='';flip();}};
   deck.addEventListener('pointerup',mend);deck.addEventListener('pointercancel',mend);
   deck.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;const t=top().querySelector('.tl');if(t)t.style.transform='';if(dragging){dragging=false;release();}});
-  deck.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){next(1);}else if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}});
-  w.append(deck,dots,el('p',cards.length>1?'Swipe to flip through · tap a card to open the game':'Tap the card to open the game','mjdeckhint'));
+  deck.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){next(1);}else if(e.key==='ArrowLeft'){back();}else if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}});
+  w.append(deck,dots,el('p',cards.length>1?'Swipe left for the next game, right to go back · tap a card to open it':'Tap the card to open the game','mjdeckhint'));
   requestAnimationFrame(lay);return w;}
 
 function teamPlate(name,full){const team=name==='Los Angeles Clippers'?'LA Clippers':name;
