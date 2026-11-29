@@ -964,6 +964,8 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 .tphead.tpart{display:block!important;text-align:center}.tphead.tpart>div{display:flex;flex-direction:column;align-items:center}
 .tphead.tpart h2.hasart{width:auto!important;margin:6px 0 10px}.tphead.tpart .nameart.banner{width:auto!important;max-width:min(340px,82vw)!important;max-height:70px;padding:6px 14px!important}
 .tphead.tpart .big{width:min(300px,74vw)!important;height:min(300px,74vw)!important;object-fit:cover;border-radius:24px;margin:0 auto 10px;display:block;box-shadow:0 18px 36px -12px rgba(0,0,0,.85),0 0 0 2px var(--tc,#444),0 0 28px -6px var(--tc,#444)}
+.tplive{margin:4px 0 8px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-size:14px}
+.tplive.on{background:rgba(255,79,216,.12);box-shadow:0 0 0 1px #ff4fd855}.tplivetag{font-size:11px;font-weight:800;letter-spacing:.1em;color:#ff4fd8}.tplive:not(.on) .tplivetag{color:var(--dim,#9d8fb5)}
 </style>
 </head>
 <body>
@@ -2307,6 +2309,7 @@ function applyLive(L){if(L&&L.radio){try{radioFeed(L.radio);}catch(e){}}if(!D||!
     const fresh=[];for(const r of L.bets.rows||[]){const i=have.get(key(r));if(i!=null)D.bets.rows[i]=r;else fresh.push(r);}D.bets.rows=fresh.concat(D.bets.rows);}
   if(L.finals)D.finals=Object.assign(D.finals||{},L.finals);applyMembers(D);notePeople(D);
   try{renderPicks(D);renderGames(D);renderRecord(D);renderHome(D);}catch(e){}
+  try{refreshSheet();}catch(e){}try{teamLiveStrip();}catch(e){}   // fix653 (owner: "make sure they update as they happen")
   const u=$('updated');u.classList.remove('stale');u.textContent='● Live '+hm(L.updated);u.classList.add('livedot');mjStale();}
 const BAD=/\b(fuck|shit|bitch|cunt|nigg\w*|fag\w*|retard\w*)\b/gi;
 function clean(t){return String(t).replace(BAD,m=>m[0]+'*'.repeat(m.length-1));}
@@ -2596,7 +2599,8 @@ async function openTeam(name,league){try{award('team');}catch(e){}try{txpEarn(na
   const T=await loadTeams2();const w=$('teamView');if(!w)return;const f=findTeam(T,name,league);w.replaceChildren();
   const head=el('div',null,'tphead');const cl=simColor(name)||(f&&f.t.c?'#'+f.t.c:null);if(cl)head.style.setProperty('--tc',cl);const b=teamLive(name);b.classList.add('big');
   const tx=el('div');tx.append(el('span',(f?sname(f.lg):sname(league||'')).toUpperCase(),'simeyebrow'),(()=>{const h=el('h2',f?f.t.n:name);const na=nameArt(f?f.t.n:name,'banner');if(na){h.replaceChildren(na);h.classList.add('hasart');}return h;})(),el('b',f?(f.t.rec||'')+(f.t.st?' · '+f.t.st:''):'','tprec'));head.append(b,tx);
-  if(tx.querySelector('h2.hasart')){tx.insertBefore(b,tx.querySelector('.tprec'));head.classList.add('tpart');}   // fix649: portrait is the focal point, name above it
+  if(tx.querySelector('h2.hasart')){tx.insertBefore(b,tx.querySelector('.tprec'));head.classList.add('tpart');}
+  {const lv=el('div',null,'tplive');lv.hidden=true;tx.append(lv);window.__tpLive={name:f?f.t.n:name,el:lv};teamLiveStrip();}   // fix653   // fix649: portrait is the focal point, name above it
   w.append(head);
   if(!f){w.append(el('p','Schedule for this team isn’t available yet (NFL, NBA, WNBA, NHL, MLB, FBS college football and Division I college basketball are covered). Check back after her next update.','hint'));return;}
   const lg=f.lg,t=f.t,r=teamRating(t.n,lg);const nextG=(D&&D.games||[]).filter(g=>g.state!=='FINAL'&&(!g.league||g.league===lg)&&(g.teams||[]).some(x=>sameTeam(x.name,t.n))).sort((a,b)=>String(a.start).localeCompare(String(b.start)))[0];
@@ -2619,6 +2623,14 @@ async function openTeam(name,league){try{award('team');}catch(e){}try{txpEarn(na
   {const ic=teamInjuryCard(t,lg);if(ic)w.insertBefore(ic,rc);}   // fix476
   w.insertBefore(teamJump(w),syn);
   w.append(el('p','Schedule and results from ESPN; synopsis written by Mohjeta from her ratings and their results. Updated every few hours.','hint small'));}
+
+// fix653: live score strip on the team page (updates with every live poll, ~15s)
+function teamLiveStrip(){const T=window.__tpLive;if(!T||!T.el||!T.el.isConnected||!D)return;
+  const g=(D.games||[]).find(x=>(x.state==='LIVE'||x.state==='FINAL')&&(x.teams||[]).some(t=>sameTeam(t.name,T.name)));
+  if(!g||(g.teams||[]).length!==2){T.el.hidden=true;return;}const [a,h]=g.teams;const live=g.state==='LIVE';
+  T.el.hidden=false;T.el.className='tplive'+(live?' on':'');T.el.replaceChildren(el('span',live?'● LIVE'+(g.detail?' · '+g.detail:''):'FINAL','tplivetag'),
+    el('b',a.name+' '+(a.score??'-')+'  –  '+(h.score??'-')+' '+h.name));
+  T.el.onclick=()=>openGame(g.id||g.name);}
 let simKey=null;const SIMLAST={};
 function renderSimIfChanged(){let k=null;try{k=JSON.stringify([simMode,simGames().map(g=>[g.id||g.name,g.sim?(g.sim.nba_model?g.sim.nba_model.model_hash||g.sim.nba_model.built_at:g.sim.margin+'/'+g.sim.total):0])]);}catch(e){}
   const on=document.querySelector('#sim.panel.on');if(on&&k&&k===simKey)return;simKey=k;renderSim();}
@@ -3014,7 +3026,7 @@ function gameView(g){const b=el('div');const ln=laneOf(g);
   b.append(el('p','Entertainment only. Model estimates, not betting advice.','hint small'));return b;}
 function openGame(id,push){if(!D)return;const g=D.games.find(x=>String(x.id||x.name)===String(id));try{for(const t of (g&&g.teams)||[])txpEarn(t.name,'g'+tday(),5,g.league);}catch(e){}
   if(!g){openSheet(()=>el('p','This game is no longer listed: it has finished or moved past the next 24 hours.','empty'),'Gone');return;}
-  sheetGame=g;openSheet(()=>gameView(g),'Game');needDet();award('breakdown');if(push!==false)try{history.pushState(null,'','#game/'+encodeURIComponent(g.id||g.name));}catch(e){}}
+  sheetGame=g;try{refreshSheet._k=JSON.stringify(g);}catch(e){}openSheet(()=>gameView(g),'Game');needDet();award('breakdown');if(push!==false)try{history.pushState(null,'','#game/'+encodeURIComponent(g.id||g.name));}catch(e){}}
 
 // ---------------- live feed (data.json 'feed', built by news_feed.py): everything she picks up, newest first
 const FEED_KINDS={news:['📰','News'],injury:['🩹','Injury report'],foul:['🟨','Foul trouble'],move:['📉','Kalshi move'],pick:['🔄','Her pick'],bet:['💵','Her bet']};
@@ -3525,7 +3537,8 @@ function openQJ(){let q=$('qj');if(!q){q=el('div');q.id='qj';q.setAttribute('rol
 let DET=null,detAt=0,detBusy=null;
 function mergeDet(d){if(!DET||!d||!d.games)return;const G=DET.games||{};for(const g of d.games){if(!g.has_more)continue;const x=G[String(g.id||g.name)];if(x)Object.assign(g,x);}
   if(d.props&&d.props.board==null&&DET.props_board)d.props.board=DET.props_board;}
-function refreshSheet(){if(!sheetGame||!D)return;const g=D.games.find(x=>String(x.id||x.name)===String(sheetGame.id||sheetGame.name));if(g){sheetGame=g;const s=$('sheet');const y=s.scrollTop;$('sheetBody').replaceChildren(gameView(g));s.scrollTop=y;}}
+function refreshSheet(){if(!sheetGame||!D)return;const g=D.games.find(x=>String(x.id||x.name)===String(sheetGame.id||sheetGame.name));if(g){{let k=null;try{k=JSON.stringify(g);}catch(e){}if(k&&k===refreshSheet._k)return;refreshSheet._k=k;}   // fix653: no rebuild/flicker when nothing changed
+    sheetGame=g;const s=$('sheet');const y=s.scrollTop;$('sheetBody').replaceChildren(gameView(g));s.scrollTop=y;}}
 function needDet(){if(!D||!(D.games||[]).some(g=>g.has_more)||detBusy||(DET&&Date.now()-detAt<120000))return;
   const on=id=>{const p=document.getElementById(id);return !!(p&&p.classList.contains('on'));};
   if(!(sheetGame&&sheetGame.has_more)&&!on('sim')&&!on('props')&&!on('combos'))return;
@@ -3548,7 +3561,7 @@ function render(d){d=mjNoSoccer(d);D=d;try{liveWording(d);}catch(e){}try{drawTic
   $('disclaimer').textContent=d.disclaimer;for(const f of [()=>renderHome(d),()=>renderPicks(d),()=>renderGames(d),()=>renderRecord(d),()=>renderProps(d),()=>renderPractice(d),()=>renderSkipped(d),()=>renderUnits(d),()=>renderMore(d),()=>renderSimIfChanged(),()=>drawInstall()]){try{f();}catch(e){console.warn(e);}}   // one broken section never blanks the rest
   if(lastLive&&Date.parse(lastLive.updated)>Date.parse(d.updated))applyLive(lastLive);
   navBtns.find(b=>b.dataset.tab==='record').hidden=!d.bets;
-  refreshSheet();setTimeout(needDet,0);}
+  refreshSheet();try{teamLiveStrip();}catch(e){}setTimeout(needDet,0);}
 let first=true;
 let dataTag=null,dataKey=null;
 function sameData(d){let k;try{const {updated,...rest}=d;k=JSON.stringify(rest);}catch(e){return false;}const s=k===dataKey;dataKey=k;return s;}
