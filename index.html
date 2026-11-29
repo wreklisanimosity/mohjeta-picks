@@ -953,9 +953,9 @@ main{padding-bottom:56px!important;padding-left:max(12px,env(safe-area-inset-lef
 </style>
 <style id="nameartcss">/* fix639 team name art */
 .nameart{display:block;max-width:100%;height:auto;object-fit:contain;filter:brightness(1.3) contrast(1.15) drop-shadow(0 2px 6px rgba(0,0,0,.6))}
-.nameart.card{height:clamp(34px,9vw,50px);width:auto;max-width:100%;margin:0 auto 4px}
-.nameart.inline{height:34px;width:auto;margin:0 auto}
-.nameart.tile{height:30px;width:auto;margin:6px auto 2px}
+.nameart.na-card{height:clamp(40px,11vw,62px);width:auto;max-width:100%;margin:0 auto 4px;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+.nameart.na-inline{height:38px;width:auto;max-width:100%;margin:0 auto}
+.nameart.na-tile{height:34px;width:auto;max-width:100%;margin:6px auto 2px}
 h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:820px;height:auto}.tphead:has(h2.hasart){flex-wrap:wrap}.tphead:has(h2.hasart)>div:last-child{flex:1 1 100%;min-width:0}
 </style>
 </head>
@@ -1320,7 +1320,7 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
       const pro=/^(NBA|NFL|NHL|MLB|WNBA)$/.test(String(g.league||''));const nk=pro?teamNick(t.name):'';const city=nk&&t.name.endsWith(nk)?t.name.slice(0,-nk.length).trim():'';
       const nm=el('div',null,'nm');nm.style.setProperty('--tc',col(t.name));if(city)nm.append(el('i',city));nm.append(el('b',city?nk:t.name));
       const mine=t.name===g.pick.team;const rec=el('small',t.record||'');if(mine)rec.append(el('em','Her pick','mjhp'));
-      s.append(nameArt(t.name,'plate card',nm),pf,rec);return s;};   // fix644: name above, picture is the focal point
+      s.append(nameArt(t.name,'plate na-card',nm),pf,rec);return s;};   // fix644: name above, picture is the focal point
     const fr=el('div',null,'fc fr');const tl=el('div',null,'tl');const mt=el('div',null,'mt');
     mt.append(el('span',sname(g.league)),g.state==='LIVE'?el('b','● LIVE','lv'):el('b',hm(g.start)));
     const ar=el('div',null,'ar');ar.append(side(a),el('div','VS','vs'),side(h));
@@ -1370,7 +1370,7 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
   requestAnimationFrame(lay);return w;}
 
 function teamPlate(name,full){const team=name==='Los Angeles Clippers'?'LA Clippers':name;
-  {const na=nameArt(name,'plate inline');if(na)return na;}   // fix639
+  {const na=nameArt(name,'plate na-inline');if(na)return na;}   // fix639
   if(!teamPortraits.has(team))return el(full?'span':'b',full||String(name).length<=16?name:teamNick(name));
   const p=el('span',full?name:teamNick(name),'tplate');p.style.setProperty('--tc',(typeof NHL_COLORS!=='undefined'&&NHL_COLORS[name]&&NHL_COLORS[name][0])||TEAM_COLORS[teamNick(name)]||'#333');return p;}   // fix425: NHL plates use NHL colors (Kings/Panthers/Jets/Ducks share nicknames)
 function ratingTeamName(name){
@@ -6135,7 +6135,7 @@ async function drawTeamsDir(){const box=$('tdBox'),chips=$('tdChips'),find=$('td
   const by=new Map();for(const t of teams){const g=tdGroup(t.st)||'Teams';if(!by.has(g))by.set(g,[]);by.get(g).push(t);}
   const keys=[...by.keys()].sort((a,b)=>a==='Teams'?1:b==='Teams'?-1:a.localeCompare(b));const parts=[];
   for(const g of keys){parts.push(el('h4',g+' · '+by.get(g).length,'tdgrp'));const grid=el('div',null,'tdgrid');
-    for(const t of by.get(g)){const b=el('button',null,'tdtile');b.type='button';const bd=teamLive(t.n,true);bd.classList.add('big');b.append(bd,nameArt(t.n,'plate tile',el('b',t.n)),el('span',t.rec||'','hint small'));b.onclick=()=>openTeam(t.n,tdLg);grid.append(b);}
+    for(const t of by.get(g)){const b=el('button',null,'tdtile');b.type='button';const bd=teamLive(t.n,true);bd.classList.add('big');b.append(bd,nameArt(t.n,'plate na-tile',el('b',t.n)),el('span',t.rec||'','hint small'));b.onclick=()=>openTeam(t.n,tdLg);grid.append(b);}
     parts.push(grid);}
   box.replaceChildren(...parts);}
 
