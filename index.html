@@ -1182,7 +1182,7 @@ const cls=v=>v>0?'up':v<0?'down':'';
 const plural=(n,w)=>n+' '+w+(Math.abs(n)===1?'':'s');
 const when=s=>{if(!s)return '';const d=new Date(s);return isNaN(d)?'':d.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});};
 const hm=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});};
-const SN={NFL:'NFL',NCAAF:'College football',NBA:'NBA',WNBA:'WNBA',NCAAB:'College basketball',MLB:'MLB',NHL:'NHL',ATP:'Tennis (ATP)',WTA:'Tennis (WTA)',EPL:'Premier League',MLS:'MLS',UCL:'Champions League','LA LIGA':'La Liga','SERIE A':'Serie A',BUNDESLIGA:'Bundesliga','LIGUE 1':'Ligue 1',UEL:'Europa League',UECL:'Conference League','EFL CHAMP':'EFL Championship',UFC:'UFC',MMA:'MMA',BOXING:'Boxing'};
+const SN={NFL:'NFL',NCAAF:'College football',NBA:'NBA',WNBA:'WNBA',NCAAB:'College basketball',NCAAW:"Women's college hoops",MLB:'MLB',NHL:'NHL',ATP:'Tennis (ATP)',WTA:'Tennis (WTA)',EPL:'Premier League',MLS:'MLS',UCL:'Champions League','LA LIGA':'La Liga','SERIE A':'Serie A',BUNDESLIGA:'Bundesliga','LIGUE 1':'Ligue 1',UEL:'Europa League',UECL:'Conference League','EFL CHAMP':'EFL Championship',UFC:'UFC',MMA:'MMA',BOXING:'Boxing'};
 const sname=k=>SN[k]||k||'Other';
 // team pictures: portraits/<file>.webp, listed in portraits.json (Mohjeta keeps it current, so new pictures need no page edit)
 function pkey(n){return String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\.webp$/,'').replace(/[^a-z0-9]/g,'');}
@@ -2675,7 +2675,7 @@ $('installMenu').onclick=installHelp;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 // ---------------- compact cards (tap for the full breakdown)
-const SPORT_ICON={NFL:'🏈',NCAAF:'🏈',NBA:'🏀',NCAAB:'🏀',WNBA:'🏀',NHL:'🏒',MLB:'⚾',ATP:'🎾',WTA:'🎾',BOXING:'🥊',UFC:'🥊'};
+const SPORT_ICON={NFL:'🏈',NCAAF:'🏈',NBA:'🏀',NCAAB:'🏀',NCAAW:'🏀',WNBA:'🏀',NHL:'🏒',MLB:'⚾',ATP:'🎾',WTA:'🎾',BOXING:'🥊',UFC:'🥊'};
 const sportIcon=lg=>SPORT_ICON[lg]||'⚽';
 const shortTeam=n=>{n=String(n||'');return n.length<=14?n:teamNick(n);};
 /* fix435: a bet she sold before the end says so (it was 'lost' while the game was still on) */
@@ -3532,7 +3532,7 @@ async function load(){try{const r=await fetchPublicSnapshot('data.json');if(!r.o
   catch(e){if(!D)$('updated').textContent='Waiting for her first update…';}}
 
 // ---------------- ratings (separate file, refreshed every 10 minutes)
-const NAMES={NFL:'NFL',NCAAF:'College football',NBA:'NBA',NCAAB:'College basketball',WNBA:'WNBA',NHL:'NHL',MLB:'MLB',ATP:'Tennis ATP',WTA:'Tennis WTA'};
+const NAMES={NFL:'NFL',NCAAF:'College football',NBA:'NBA',NCAAB:'College basketball',NCAAW:"Women's college hoops",WNBA:'WNBA',NHL:'NHL',MLB:'MLB',ATP:'Tennis ATP',WTA:'Tennis WTA'};
 let rt=null,rtLeague='NBA',rtView='teams';
 const RVIEWS={teams:'Teams',matchup:'Matchup',byteam:'Players by team',bypos:'Players by position',dvp:'vs Position',leaders:'Leaders'};
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;};
@@ -3568,7 +3568,7 @@ async function drawNflPos(box,pick,hit,lg){lg=lg||'NFL';const NM=lg==='NFL'?'NFL
 const GRADE_SLOTS={basketball:[['G',2,'Guards'],['F',2,'Forwards'],['C',1,'Centers']],
   football:[['QB',1,'Quarterback'],['RB',1,'Running back'],['WR',3,'Wide receivers'],['TE',1,'Tight end'],['DL',3,'Defensive line'],['LB',2,'Linebackers'],['DB',4,'Secondary'],['K',1,'Kicker']],
   baseball:[['C',1,'Catcher'],['1B',1,'First base'],['2B',1,'Second base'],['3B',1,'Third base'],['SS',1,'Shortstop'],['OF',3,'Outfield'],['DH',1,'Designated hitter'],['P',5,'Pitching']]};
-const SPORT_OF={NBA:'basketball',WNBA:'basketball',NCAAB:'basketball',NCAAF:'football',MLB:'baseball'};
+const SPORT_OF={NBA:'basketball',WNBA:'basketball',NCAAB:'basketball',NCAAW:'basketball',NCAAF:'football',MLB:'baseball'};
 const ROSTER_FILE={NCAAB:'players-ncaab.json',NCAAF:'players-ncaaf.json'},rosterLoaded={};
 async function ensureRoster(lg){const L=rt&&rt.leagues[lg];if(!L||!ROSTER_FILE[lg]||rosterLoaded[lg])return;rosterLoaded[lg]='loading';
   try{const r=await fetch(ROSTER_FILE[lg]+'?t='+Math.floor(Date.now()/600000),{cache:'no-cache'});if(!r.ok)throw Error();const j=await r.json();
@@ -5123,7 +5123,7 @@ function airViz0(l,teams,gid){const v=l&&l.viz;if(!v)return null;const N=(x,d)=>
   w.append(el('span',(l.text||'').slice(0,80),'airvizl'));return w;}
 // fix564 (owner: "Can we get that animation on all the cards"): every live game card shows its latest play, animated,
 // straight from ESPN's free game summary (read by the phone every 15 s while the card is open - no cost to us).
-const GC_PATH={NBA:'basketball/nba',WNBA:'basketball/wnba',NCAAB:'basketball/mens-college-basketball',NFL:'football/nfl',NCAAF:'football/college-football',NHL:'hockey/nhl'};
+const GC_PATH={NBA:'basketball/nba',WNBA:'basketball/wnba',NCAAB:'basketball/mens-college-basketball',NCAAW:'basketball/womens-college-basketball',NFL:'football/nfl',NCAAF:'football/college-football',NHL:'hockey/nhl'};
 function gcSb(p){const o={};if(typeof p.awayScore==='number')o.sa=p.awayScore;if(typeof p.homeScore==='number')o.sh=p.homeScore;const c=(p.clock||{}).displayValue;if(c)o.clk=c;const pe=(p.period||{}).number;if(pe)o.per=pe;return o;}
 function gcPlay(d,lg){const comp=((d.header||{}).competitions||[])[0]||{};const side={};for(const c of comp.competitors||[])side[String(c.id||(c.team||{}).id)]=c.homeAway==='home'?'h':'a';
   const num=v=>typeof v==='number'&&isFinite(v)?v:null;
@@ -5593,7 +5593,7 @@ setInterval(()=>{if(typeof chatOpen==='function'&&chatOpen())drawChallenges();},
 // tap any player; NBA, NFL, NHL, college). Tap a player's name (box scores, rosters, leaders, position ratings) for his
 // card: team, position, Mohjeta's 0-99 rating, season stats, status, advanced stats (NFL/NHL), his live line from the box
 // score while his game is on (refreshes with the live data), and his team's next game with her pick. No player photos.
-const PLSPORT={NBA:'basketball',WNBA:'basketball',NCAAB:'basketball',NFL:'football',NCAAF:'football',NHL:'hockey',MLB:'baseball'};
+const PLSPORT={NBA:'basketball',WNBA:'basketball',NCAAB:'basketball',NCAAW:'basketball',NFL:'football',NCAAF:'football',NHL:'hockey',MLB:'baseball'};
 let plOpen=null,plTimer=null;
 function plNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[.'’]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+(jr|sr|ii|iii|iv|v)\s*$/,'').replace(/\s+/g,' ').trim();}
 function plSame(a,b){a=plNorm(a);b=plNorm(b);if(!a||!b)return false;if(a===b)return true;const x=a.split(' '),y=b.split(' ');
@@ -6069,8 +6069,8 @@ function teamJump(w){const nav=el('div',null,'chips tpjump');
 // sheet on every player card, read straight from ESPN's public player pages in the visitor's browser (nothing on her PC):
 // season-by-season tables for each stat category with career totals, and his last 5 games (date, opponent, result,
 // line). ESPN player id found with ESPN's search (league + team matched); cached for the visit.
-const ESPN_PATH={NFL:'football/nfl',NBA:'basketball/nba',NHL:'hockey/nhl',NCAAF:'football/college-football',NCAAB:'basketball/mens-college-basketball',WNBA:'basketball/wnba',MLB:'baseball/mlb'};
-const ESPN_SLUG={NFL:'nfl',NBA:'nba',NHL:'nhl',NCAAF:'college-football',NCAAB:'mens-college-basketball',WNBA:'wnba',MLB:'mlb'};
+const ESPN_PATH={NFL:'football/nfl',NBA:'basketball/nba',NHL:'hockey/nhl',NCAAF:'football/college-football',NCAAB:'basketball/mens-college-basketball',NCAAW:'basketball/womens-college-basketball',WNBA:'basketball/wnba',MLB:'baseball/mlb'};
+const ESPN_SLUG={NFL:'nfl',NBA:'nba',NHL:'nhl',NCAAF:'college-football',NCAAB:'mens-college-basketball',NCAAW:'womens-college-basketball',WNBA:'wnba',MLB:'mlb'};
 const PLFULL={};
 async function plEspnId(name,team,lg){const r=await fetch('https://site.web.api.espn.com/apis/search/v2?type=player&limit=10&query='+encodeURIComponent(name),{signal:AbortSignal.timeout(8000)});
   const j=await r.json();const cs=((j.results||[]).find(x=>x.type==='player')||{}).contents||[];
