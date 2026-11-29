@@ -16,9 +16,9 @@ if (location.hash.startsWith('#play-purchase=')) {
 <script>try{if(localStorage.getItem('mohjeta.cb')==='1')document.documentElement.classList.add('cb')}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mohjeta · The AI that grades herself in public</title>
-<meta name="description" content="Mohjeta is an AI that picks every game and grades herself in public after each one. Every pick, every result, her full record. Free beta, 21+.">
+<meta name="description" content="Mohjeta is an AI that picks every game and grades herself in public after each one. Every pick, every result, her full record. Free beta, 18+.">
 <meta property="og:title" content="Mohjeta · The AI that grades herself in public">
-<meta property="og:description" content="Mohjeta is an AI that picks every game and grades herself in public after each one. Every pick, every result, her full record. Free beta, 21+.">
+<meta property="og:description" content="Mohjeta is an AI that picks every game and grades herself in public after each one. Every pick, every result, her full record. Free beta, 18+.">
 <meta property="og:image" content="https://mohjeta.com/icon-512.png">
 <meta property="og:url" content="https://mohjeta.com/">
 <meta property="og:type" content="website">
@@ -1013,7 +1013,7 @@ main{padding-bottom:56px!important;padding-left:max(12px,env(safe-area-inset-lef
   </section>
   <section class="panel" id="chat" role="tabpanel" aria-label="Community chat">
     <header class="community-hero"><div class="community-copy"><span class="community-eyebrow">THE MOHJETA COMMUNITY</span><h2>The Fan Lounge<span>.</span></h2><p>Talk the game. Find your rivals.<br>Let your lineup do the talking.</p><div class="community-pills"><span>Community chat</span><span>Fantasy battles</span></div></div><div class="community-emblem" aria-hidden="true"><img src="icon-192.png" alt=""><span>MEET. TALK. COMPETE.</span></div></header>
-    <div class="community-layout"><aside class="community-side"><div class="battle-card"><span class="community-eyebrow">YOUR NEXT MATCHUP</span><h3>A friendly rivalry<br>starts here.</h3><div class="battle-art" aria-hidden="true"><span>M</span><b>VS</b><span>YOU</span></div><p>Tap a player’s name in chat to send a private fantasy invitation.</p><button type="button" class="btn" data-go="fantasy">Build your lineup <span aria-hidden="true">↗</span></button><small>Nightly matchups · No entry fees or prizes</small></div><div id="challengeInbox"></div><details class="community-rules"><summary>Keep the lounge welcoming</summary><p>Be respectful. No selling picks, links, referral codes, or guaranteed-win claims. Moderators can remove messages and mute accounts. 21+ · Gambling problem? 1-800-GAMBLER.</p></details></aside><div class="community-conversation"><div class="lounge-heading"><div><span class="community-eyebrow">THE CONVERSATION</span><h3>Courtside & beyond</h3></div><span class="lounge-label">ALL SPORTS</span></div><select id="chatRoom" class="mpick" aria-label="Choose a chat room"></select><div id="chatBox"></div></div></div></section>
+    <div class="community-layout"><aside class="community-side"><div class="battle-card"><span class="community-eyebrow">YOUR NEXT MATCHUP</span><h3>A friendly rivalry<br>starts here.</h3><div class="battle-art" aria-hidden="true"><span>M</span><b>VS</b><span>YOU</span></div><p>Tap a player’s name in chat to send a private fantasy invitation.</p><button type="button" class="btn" data-go="fantasy">Build your lineup <span aria-hidden="true">↗</span></button><small>Nightly matchups · No entry fees or prizes</small></div><div id="challengeInbox"></div><details class="community-rules"><summary>Keep the lounge welcoming</summary><p>Be respectful. No selling picks, links, referral codes, or guaranteed-win claims. Moderators can remove messages and mute accounts. 18+.</p></details></aside><div class="community-conversation"><div class="lounge-heading"><div><span class="community-eyebrow">THE CONVERSATION</span><h3>Courtside & beyond</h3></div><span class="lounge-label">ALL SPORTS</span></div><select id="chatRoom" class="mpick" aria-label="Choose a chat room"></select><div id="chatBox"></div></div></div></section>
   <section class="panel" id="fantasy" role="tabpanel" aria-label="Nightly NBA fantasy"><button class="back" data-go="play">‹ Play</button>
     <h2>🏀 Nightly NBA fantasy</h2><p class="hint small">Draft 8 real NBA players under a $50,000 cap. Every night Mohjeta plays the whole league with the same player ratings behind her picks. Members only · free to play · no entry fees, no prizes.</p><button type="button" class="hubbtn wkjump" data-go="weekly"><span class="hi">🏈</span><b>Looking for NFL?</b><small>Weekly fantasy has NFL, NHL, college football and basketball, WNBA and two-sport combos ›</small></button><div id="fantasyBox"></div></section>
   <section class="panel" id="draft" role="tabpanel" aria-label="Draft with friends"><button class="back" data-go="play">‹ Play</button>
@@ -1080,7 +1080,7 @@ main{padding-bottom:56px!important;padding-left:max(12px,env(safe-area-inset-lef
       <button type="button" data-go="hub"><span>🏟 Sports hub<small>Standings, trade center, injury report, highlights and daily trivia</small></span>›</button>
       <button type="button" data-go="radio"><span>🎧 Sports radio<small>Free live sports talk: ESPN Radio, Fox Sports Radio and more</small></span>›</button>
       <button type="button" data-go="feed"><span>📰 Live feed<small>Injuries, lineups, foul trouble and price moves as they happen</small></span>›</button>
-      <button type="button" data-go="combos"><span>Combos &amp; parlays<small>Team combos, prop parlays, heavy favorites, your builder</small></span>›</button>
+      <button type="button" data-go="combos"><span>Combos<small>Her multi-game calls, player combos, your builder</small></span>›</button>
       <button type="button" data-go="score"><span>Scorecard<small>Every source she uses, graded against real results</small></span>›</button>
       <button type="button" data-go="games"><span>📅 All games<small>Every game she's watching, by sport</small></span>›</button>
       <button type="button" data-go="ratings"><span>🏆 Team & player ratings<small>Who's strongest right now</small></span>›</button>
@@ -1088,82 +1088,62 @@ main{padding-bottom:56px!important;padding-left:max(12px,env(safe-area-inset-lef
     </div></details>
     <details class="tfold mfold"><summary><span>📘 Help &amp; legal</span></summary><div class="menu">
       <button type="button" data-go="how"><span>How she picks<small>Plain-English explanation of her method</small></span>›</button>
-      <button type="button" data-go="odds"><span>Using her picks anywhere<small>Fair odds and the price where a pick has value, for any sportsbook or market</small></span>›</button>
-      <button type="button" data-go="safe"><span>Play responsibly<small>21+, limits and where to get help</small></span>›</button>
+      <button type="button" data-go="safe"><span>Keep it fun<small>18+, and why she is often wrong</small></span>›</button>
       <button type="button" data-go="terms"><span>Terms of use<small>What this site is and is not</small></span>›</button>
       <button type="button" data-go="privacy"><span>Privacy<small>How we use your information</small></span>›</button>
     </div></details>
-    <div class="notice">Entertainment and information only. Mohjeta's numbers are model estimates, not betting, financial or investment advice, and her bets use <span data-live="real money on Kalshi (a small test bankroll)">paper money</span>. 21+ only. If you bet, follow the law where you live and never bet more than you can afford to lose. Gambling problem? Call 1-800-GAMBLER.</div>
+    <div class="notice">Entertainment only. Mohjeta's picks are a computer model's estimates, made for fun and shown win or lose. They are not advice of any kind. 18+.</div>
   </section>
-  <section class="panel" id="combos" role="tabpanel" aria-label="Combo ideas"><button class="back" data-go="more">‹ My Mohjeta</button><h2>🎲 Combos &amp; parlays</h2><p class="hint">Every multi-leg idea in one place: her team combos, her prop parlays, heavy-favorite legs and your own builder. Every leg has to win, so these lose most of the time. For fun, not betting advice.</p><p class="hint small" id="comboUpd"></p><div class="chips cmbtabs" id="cmbTabs"></div><div class="grid" id="comboList"></div></section>
+  <section class="panel" id="combos" role="tabpanel" aria-label="Combo ideas"><button class="back" data-go="more">‹ My Mohjeta</button><h2>🎲 Combos</h2><p class="hint">Every multi-game call in one place: her team combos, her player combos, heavy favorites and your own builder. Every pick in a combo has to be right, so these miss most of the time. Just for fun.</p><p class="hint small" id="comboUpd"></p><div class="chips cmbtabs" id="cmbTabs"></div><div class="grid" id="comboList"></div></section>
   <section class="panel" id="score" role="tabpanel" aria-label="Scorecard"><button class="back" data-go="more">‹ My Mohjeta</button><h2>Scorecard</h2><p class="hint">Every finished pick is graded against the official result. Hit = picked side won. Accuracy (Brier): 0 is perfect, 0.25 is a coin flip, lower is better.</p><div id="scoreBox"></div></section>
   <section class="panel how" id="how" role="tabpanel" aria-label="How she picks">
     <button class="back" data-go="more">‹ My Mohjeta</button>
     <h2>How she picks</h2>
-    <p>Mohjeta is a computer model that runs on one home PC. For every game she covers, she works out how likely each side is to win, compares that with the price on Kalshi (a regulated prediction market), and places a small bet. Everything she does is shown here, wins and losses alike.</p>
+    <p>Mohjeta is a computer model that runs on one home PC. For every game she covers, she works out how likely each side is to win, and checks it against what the rest of the sports world expects. Every pick is shown here and graded, right or wrong.</p>
     <h3>1. She gathers the evidence</h3>
     <ul>
-      <li><b>Markets:</b> Kalshi, sportsbook lines and other prediction markets: what the betting world already thinks.</li>
+      <li><b>The crowd:</b> what public prediction markets and forecasts already expect.</li>
       <li><b>Team strength:</b> ratings built from real final scores, plus offense and defense.</li>
       <li><b>Players:</b> every basketball player rated by what happens to the score while he is on the floor, who is injured tonight, and who will play the minutes.</li>
       <li><b>The situation:</b> rest, back-to-backs, travel, referees, weather and late news.</li>
     </ul>
     <h3>2. She turns it into one number</h3>
     <p>She blends the evidence into one chance for each side, for example "Knicks 71%". The Scorecard grades every source against real results, so you can see which ones have earned their place.</p>
-    <h3>3. She compares it with the price</h3>
-    <p>A Kalshi price of 59¢ means the market gives that side about a 59% chance. Each game shows both numbers so you can see the gap yourself.</p>
-    <h3>4. She bets small and the same every time</h3>
-    <p>Every game in her main sports counts the same on her record, so no single game can swing it. Other sports are practice: she still picks them, but does not bet. <span data-live="Her game bets are now placed with real money on Kalshi (a small test bankroll); a paper copy of the same bets runs alongside for comparison.">Right now all bets are <b>paper bets</b>: real Kalshi prices, pretend money, while the record builds.</span></p>
+    <h3>3. She compares it with the crowd</h3>
+    <p>Each game shows her chance next to the market's chance (a 59¢ price means about 59%), so you can see where she agrees and where she goes her own way.</p>
+    <h3>4. Every game counts the same</h3>
+    <p>Every game in her main sports counts the same on her record, so no single game can swing it. Other sports are practice picks.</p>
     <h3>5. Everything is recorded and sealed</h3>
-    <p>Each recorded bet has a fingerprint linked to the preceding entry. The Record tab checks the saved chain and reports whether current entry fields match their seals. This is a consistency check, not proof that an entire history could never be replaced.</p>
+    <p>Each recorded pick has a fingerprint linked to the preceding entry. The Record tab checks the saved chain and reports whether current entry fields match their seals. This is a consistency check, not proof that an entire history could never be replaced.</p>
     <h3>What to keep in mind</h3>
     <ul>
-      <li>Favorites win more often, but they pay less: a 60¢ bet wins about $4 and loses $6.</li>
       <li>A few days of results is mostly luck. Judge her over hundreds of games.</li>
       <li>She dropped soccer in October 2026 after it lost money. Its record is shown on the Record tab.</li>
     </ul>
   </section>
-  <section class="panel how" id="odds" role="tabpanel" aria-label="Using her picks anywhere">
+  <section class="panel how" id="safe" role="tabpanel" aria-label="Keep it fun">
     <button class="back" data-go="more">‹ My Mohjeta</button>
-    <h2>Using her picks anywhere</h2>
-    <p>Her picks are not tied to one site. Each pick shows three numbers you can check against any sportsbook or prediction market:</p>
+    <h2>Keep it fun</h2>
     <ul>
-      <li><b>Her chance:</b> how likely she thinks the side is to win, for example 53%.</li>
-      <li><b>Fair odds:</b> the same chance written as American odds (53% ≈ −113). At fair odds a bet breaks even over time.</li>
-      <li><b>Value at:</b> the price where the pick has some value, with a 3-point cushion for fees and her own errors. If your site offers that price or better, the pick has value <i>if her number is right</i>. If not, it is a pass.</li>
+      <li><b>18+ only.</b> Mohjeta is made for adults.</li>
+      <li><b>She is wrong a lot.</b> Even good models miss often. Her full record and the Scorecard show every miss.</li>
+      <li><b>Not advice.</b> Her picks are a computer model's guesses for fun, not advice for any decision.</li>
+      <li><b>Take breaks.</b> If it stops being fun, step away.</li>
     </ul>
-    <h3>Reading the price</h3>
-    <ul>
-      <li>American odds: −150 means bet $150 to win $100; +130 means bet $100 to win $130. A bigger plus number or a smaller minus number is a better price.</li>
-      <li>Prediction markets: a 48¢ price is the same as about 48%. Lower is a better price.</li>
-    </ul>
-    <h3>Be honest with yourself</h3>
-    <p>So far the betting markets have been about as accurate as she is, or more. Her record and the Scorecard show where she stands. Until her record shows she beats the market over hundreds of games, treat "value at" as a guide, not a promise.</p>
-  </section>
-  <section class="panel how" id="safe" role="tabpanel" aria-label="Play responsibly">
-    <button class="back" data-go="more">‹ My Mohjeta</button>
-    <h2>Play responsibly</h2>
-    <ul>
-      <li><b>21+ only.</b> Betting is only legal for adults, and only in some places. Follow the law where you live.</li>
-      <li><b>Expect to lose.</b> Even good models lose often, and most bettors lose money over time.</li>
-      <li><b>Set a limit before you start</b> and stop when you hit it. Never chase losses or bet money you need.</li>
-      <li><b>Take breaks.</b> If betting stops being fun, stop.</li>
-    </ul>
-    <p>Need help? Call or text <b>1-800-GAMBLER</b> (free, confidential, 24/7), or visit <a href="https://www.ncpgambling.org/help-treatment/" rel="noopener">ncpgambling.org</a>.</p>
   </section>
   <section class="panel how" id="terms" role="tabpanel" aria-label="Terms of use">
     <button class="back" data-go="more">‹ My Mohjeta</button>
     <h2>Terms of use</h2>
-    <p class="hint small">Last updated October 31, 2026.</p>
+    <p class="hint small">Last updated November 28, 2026.</p>
     <ul>
       <li><b>Information and entertainment only.</b> Mohjeta is a computer model. Her picks, chances, odds and ratings are estimates and opinions, not betting, financial, investment or legal advice, and not a recommendation that any person place any bet.</li>
       <li><b>No guarantees.</b> Past results do not predict future results. Data can be late, missing or wrong. You use this site at your own risk.</li>
-      <li><b>We do not take bets or hold money.</b> This site does not accept wagers, hold funds or place bets for anyone. Any bet you make is your own decision, on a site you choose.</li>
-      <li><b>21+ and legal use only.</b> You must be at least 21 and follow the laws where you live.</li>
+      <li><b>We do not take bets or hold money.</b> This site does not accept wagers, hold funds or place bets for anyone.</li>
+      <li><b>18+ only.</b> You must be at least 18 to use Mohjeta.</li>
       <li><b>Paper bets.</b> The bets shown are paper bets at real market prices, recorded and sealed the moment they are made.</li>
       <li><b>Not affiliated.</b> Mohjeta is independent and not affiliated with or endorsed by Kalshi, any sportsbook, league or team. Team and league names are used only to identify games.</li>
       <li><b>Limitation of liability.</b> To the fullest extent the law allows, Mohjeta and its owner are not liable for any loss or damage from using this site or acting on anything shown here.</li>
-      <li><b>Community chat.</b> Be respectful. No harassment, hate, spam, links, referral codes, selling picks, or claims that any pick is "guaranteed". You must be 21+. You are responsible for what you post. Moderators may remove messages and mute or ban accounts at any time.</li>
+      <li><b>Community chat.</b> Be respectful. No harassment, hate, spam, links, referral codes, selling picks, or claims that any pick is "guaranteed". You must be 18+. You are responsible for what you post. Moderators may remove messages and mute or ban accounts at any time.</li>
       <li><b>Changes.</b> These terms and the site may change at any time. Using the site means you accept the current terms.</li>
       <li><b>Contact.</b> Questions, reports or requests: <a href="mailto:mohjozojo@gmail.com">mohjozojo@gmail.com</a>.</li>
     </ul>
@@ -1180,7 +1160,7 @@ main{padding-bottom:56px!important;padding-left:max(12px,env(safe-area-inset-lef
   <div class="sheetbody" id="sheetBody"></div>
 </div>
 <footer id="disclaimer">Entertainment only. Model estimates, not betting advice.</footer>
-<div id="ageGate" class="gate" role="dialog" aria-modal="true" aria-label="Age check" hidden><div class="gatebox"><h2>21+ only</h2><p>Mohjeta shows sports picks and betting odds. Her numbers are model estimates for information and entertainment, not betting advice.</p><p>By continuing you confirm you are at least 21 and will follow the law where you live.</p><button type="button" class="btn" id="ageYes">I am 21 or older</button><p class="hint small">Gambling problem? Call 1-800-GAMBLER.</p></div></div>
+<div id="ageGate" class="gate" role="dialog" aria-modal="true" aria-label="Age check" hidden><div class="gatebox"><h2>18+ only</h2><p>Mohjeta is an AI that picks every game and grades herself in public. Her picks are a computer model's estimates, for fun and entertainment.</p><p>By continuing you confirm you are at least 18.</p><button type="button" class="btn" id="ageYes">I am 18 or older</button></div></div>
 <script>
 (function(){'use strict';
 const $=id=>document.getElementById(id);
@@ -1827,7 +1807,7 @@ function shareCard(c){const W=1080,H=1350,cv=document.createElement('canvas');cv
   x.fillStyle='#f6f0ff';x.font='700 56px system-ui,Segoe UI,Arial';(c.lines||[]).forEach((l,i)=>x.fillText(l,W/2,800+i*90));
   x.fillStyle='#ffd34d';x.font='800 40px system-ui,Segoe UI,Arial';x.fillText('JOIN THE FREE BETA',W/2,H-235);   // fix449: every shared card carries the way in
   x.fillStyle='#ff8be6';x.font='900 64px system-ui,Segoe UI,Arial';x.fillText('mohjeta.com/beta',W/2,H-160);
-  x.fillStyle='#9d8fb5';x.font='500 34px system-ui,Segoe UI,Arial';x.fillText('Model estimates for entertainment · not betting advice · 21+',W/2,H-80);
+  x.fillStyle='#9d8fb5';x.font='500 34px system-ui,Segoe UI,Arial';x.fillText('Model estimates for entertainment · 18+',W/2,H-80);
   const link='https://mohjeta.com/beta?from=share';
   cv.toBlob(async blob=>{const file=new File([blob],'mohjeta.png',{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Mohjeta',text:c.title+(c.big?' · '+c.big:'')+' · '+link});return;}}catch(e){if(e&&e.name==='AbortError')return;}
@@ -1948,7 +1928,7 @@ const BADGE_HOW={first_pick:'Make your first Pick’em pick.',five_picks:'Make 5
   fantasy:'Draft a nightly fantasy team.',alerts:'Turn on phone alerts.',beat_her_fantasy:'Outscore Mohjeta’s weekly fantasy lineup.',tester:'Finish every step of the beta tester challenge.',
   prop_pick:'Make your first Prop Pick’em pick (Play).',props10:'Make 10 Prop Pick’em picks.',pk25:'Make 25 Pick’em picks.',streak3:'Win 3 Pick’em picks in a row.',
   upset:'Win a Pick’em pick on a game where Mohjeta picked the other team.',champion:'Win a weekly Pick’em, Prop Pick’em or fantasy title.',sim_watch:'Watch a simulated game play out (Simulate → Watch).',
-  voice:'Play her spoken rundown or a pick in her voice.',film:'Open 10 full game breakdowns.',scout:'Open 5 different team pages.',slip:'Copy a pick or parlay as a bet slip.',
+  voice:'Play her spoken rundown or a pick in her voice.',film:'Open 10 full game breakdowns.',scout:'Open 5 different team pages.',slip:'Copy a pick or combo to share.',
   regular:'Open Mohjeta on 7 different days.',night_owl:'Check her picks between midnight and 4 a.m.'};
 // Legendary achievement art (fix384). Each: badge frame + character. viewBox 0 0 120 140.
 const LFRAME=(id,c1,c2,rim,inner)=>`<defs><radialGradient id="bg${id}" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient>
@@ -2261,7 +2241,7 @@ function partnerDash(m){const {box,x}=sheetGate('🤝 Partner dashboard');
   if((m.recent||[]).length){const ul=el('ul',null,'plain');for(const r of m.recent)ul.append(el('li',new Date(r.at).toLocaleDateString()+' · '+r.name+' · '+r.source+' · +'+money(r.commission)));box.append(el('h4','Latest earnings'),ul);}
   else box.append(el('p','No earnings yet. You earn each time someone who joined through you pays for a month.','hint small'));
   if((m.payouts||[]).length){const ul=el('ul',null,'plain');for(const r of m.payouts)ul.append(el('li',new Date(r.paid_at).toLocaleDateString()+' · '+money(r.amount)+' · '+r.method));box.append(el('h4','Payouts'),ul);}
-  box.append(el('p','Rules: say you earn a commission (#ad) every time you post, show her full record, keep it 21+, and present it as a model’s estimate, not betting advice.','hint small'),x);}
+  box.append(el('p','Rules: say you earn a commission (#ad) every time you post, show her full record, keep it 18+, and present it as a model’s estimate.','hint small'),x);}
 async function ownerAffiliates(){const {box,x}=sheetGate('💼 Affiliates');const list=el('div');box.append(list);
   const draw=async()=>{list.replaceChildren(el('p','Loading…','hint'));const {data}=await sb.rpc('affiliates_report');const rows=data||[];list.replaceChildren();
     if(!rows.length){list.append(el('p','No affiliates yet. Add your team below (they must sign in once first).','hint small'));return;}
@@ -2657,7 +2637,8 @@ function drawSim(run){const g=simGames().find(x=>(x.id||x.name)===simId)||(custo
 function amer(p){if(!(p>0&&p<1))return null;const v=p>=0.5?-100*p/(1-p):100*(1-p)/p;const r=Math.round(v);return (r>0?'+':'')+r;}
 // the price where a pick has value: her chance minus a 3-point cushion for fees and her own errors
 function valueAt(p){const q=p-0.03;return q>0.02&&q<0.98?{odds:amer(q),cents:Math.floor(q*100)}:null;}
-function oddsLine(g){if(!g.pick||g.state!=='UPCOMING')return null;const f=amer(g.pick.chance),v=valueAt(g.pick.chance);if(!f)return null;
+function oddsLine(g){return null;   // fix630: no sportsbook prices on the public site
+  if(!g.pick||g.state!=='UPCOMING')return null;const f=amer(g.pick.chance),v=valueAt(g.pick.chance);if(!f)return null;
   return 'Fair odds '+f+(v?' · value at '+v.odds+' or better ('+v.cents+'¢ or less)':'');}
 (function(){let ok=false;try{ok=localStorage.getItem('mohjeta.21')==='1';}catch(e){}const gate=$('ageGate');if(!ok)gate.hidden=false;
   $('ageYes').onclick=()=>{try{localStorage.setItem('mohjeta.21','1');}catch(e){}gate.hidden=true;};})();
@@ -2944,7 +2925,7 @@ function renderMine(){const box=$('mineBox');if(!box)return;box.replaceChildren(
     try{body.append(myTeamsSection(D,true));}catch(e){}d.append(body);box.append(d);}
   // fantasy & leagues
   {const d=el('details',null,'tfold mfold');const sm=el('summary');sm.append(el('span','🏀 My fantasy & leagues'));d.append(sm);const m=el('div',null,'menu');
-    for(const [go,t,sub] of [['fantasy','🏀 Fantasy league','Your nightly NBA team'],['weekly','🏈 Weekly fantasy','Your NFL, NBA and college lineups'],['combos','🎲 My combos','Combos and parlays you built']]){const b=el('button');b.type='button';b.dataset.go=go;b.append(el('span',null));b.firstChild.append(document.createTextNode(t),el('small',sub));b.append(document.createTextNode('›'));b.onclick=()=>show(go);m.append(b);}
+    for(const [go,t,sub] of [['fantasy','🏀 Fantasy league','Your nightly NBA team'],['weekly','🏈 Weekly fantasy','Your NFL, NBA and college lineups'],['combos','🎲 My combos','Combos you built']]){const b=el('button');b.type='button';b.dataset.go=go;b.append(el('span',null));b.firstChild.append(document.createTextNode(t),el('small',sub));b.append(document.createTextNode('›'));b.onclick=()=>show(go);m.append(b);}
     d.append(m);box.append(d);}
   // account extras
   {const d=el('details',null,'tfold mfold');const sm=el('summary');sm.append(el('span','✨ Plan, referrals & tester'));d.append(sm);const body=el('div');
@@ -2973,8 +2954,7 @@ function gameView(g){const b=el('div');const ln=laneOf(g);
     const tiles=el('div',null,'tiles');const tile=(l,v)=>{const t=el('div',null,'tile');t.append(l,el('b',v));tiles.append(t);};
     const k=kal(g);if(k!=null)tile('Kalshi price',k+'¢');const gt=gapText(g);if(gt)tile('Gap',gt[0].replace('She is ','').replace('She agrees with Kalshi','none'));
     if(g.pregame)tile('Pregame call',g.pregame.team+' '+pct(g.pregame.chance));
-    if(g.state==='UPCOMING'){const f=amer(g.pick.chance),v=valueAt(g.pick.chance);if(f)tile('Fair odds',f);if(v)tile('Value at',v.odds+' or better');}c.append(tiles);
-    if(g.state==='UPCOMING')c.append(el('p','Works on any sportsbook or market: the pick has value if your site pays at least the "value at" price, assuming her number is right. ','hint small'));
+    c.append(tiles);
     if(g.pick.held)c.append(el('p','Too close to call right now, so her earlier pick stays shown.','hint small'));
     if(g.trend&&g.pregame){const msg={up:'▲ More confident than before the game',down:'▼ Less confident than before the game',steady:'● Holding steady since the start',flipped:'⇄ Changed her pick during the game'}[g.trend];if(msg)c.append(el('p',msg,g.trend==='up'?'up':g.trend==='flipped'?'down':'hint'));}
     if(g.own_team)c.append(el('p','Her own read favored '+g.own_team+'; her final number leans on Kalshi’s price, so the two can differ.','hint small'));
@@ -3038,19 +3018,19 @@ function legGames(d){const now=Date.now();return (d.games||[]).filter(g=>g.state
 function renderCopyAll(d){const box=$('copyBox');if(!box)return;box.replaceChildren();const now=Date.now();
   const gs=(d.games||[]).filter(g=>g.state==='UPCOMING'&&g.pick&&g.pick.team&&Date.parse(g.start)>now&&Date.parse(g.start)-now<36*3600e3).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
   if(!gs.length)return;const bet=gs.filter(isBetLane);
-  const w=el('div',null,'cpall');w.append(copyBtn('📋 Copy her bets ('+bet.length+')',()=>copySlip('Mohjeta: her bets',bet.map(g=>teamSlip(g.pick.team,g)+' — she says '+pct(g.pick.chance)))),
+  const w=el('div',null,'cpall');w.append(copyBtn('📋 Copy her top picks ('+bet.length+')',()=>copySlip('Mohjeta: her top picks',bet.map(g=>teamSlip(g.pick.team,g)+' — she says '+pct(g.pick.chance)))),
     copyBtn('📋 Copy all her picks ('+gs.length+')',()=>copySlip('Mohjeta: all her picks',gs.map(g=>teamSlip(g.pick.team,g)+' — she says '+pct(g.pick.chance)))));
   if(!bet.length)w.firstChild.remove();box.append(w);}
 function renderLegs(d){try{renderCopyAll(d);}catch(e){}const box=$('legsBox');if(!box)return;box.replaceChildren();
   {// fix403 (owner: "where did the [🧩] button go ... it showed the parlays she bet"): a fixed way in from Tonight
     const C=d.combo_record&&d.combo_record.overall;const n=(d.combos||[]).length;const cb=el('button',null,'card cmblink');cb.type='button';
-    const t=el('div');t.append(el('b','🧩 Her combos & parlays'),el('small',(C&&(C.won+C.lost)?'Combo record '+C.won+'-'+C.lost+(C.open?' · '+C.open+' open':'')+' · ':(C&&C.open?C.open+' open · ':''))+(n?n+' combo idea'+(n>1?'s':'')+' tonight':'Team combos, prop parlays and your own builder'),'hint'));
+    const t=el('div');t.append(el('b','🧩 Her combos'),el('small',(C&&(C.won+C.lost)?'Combo record '+C.won+'-'+C.lost+(C.open?' · '+C.open+' open':'')+' · ':(C&&C.open?C.open+' open · ':''))+(n?n+' combo idea'+(n>1?'s':'')+' tonight':'Team combos, player combos and your own builder'),'hint'));
     cb.append(el('span','🎲','cmbli'),t,el('span','›','cmbgo'));cb.onclick=()=>openCombos('teams');box.append(cb);}
   const gs=legGames(d);if(!gs.length)return;   // fix377: lives in Combos & parlays now
-  const b=el('button',null,'card cmblink');b.type='button';b.append(el('span','🔗','cmbli'),(()=>{const t=el('div');t.append(el('b','Parlay legs: '+gs.length+' heavy favorite'+(gs.length===1?'':'s')+' tonight'),el('small','Her picks on 95%+ favorites, in Combos & parlays','hint'));return t;})(),el('span','›','cmbgo'));
+  const b=el('button',null,'card cmblink');b.type='button';b.append(el('span','🔗','cmbli'),(()=>{const t=el('div');t.append(el('b','Heavy favorites: '+gs.length+' game'+(gs.length===1?'':'s')+' tonight'),el('small','Her picks on 95%+ favorites, in Combos','hint'));return t;})(),el('span','›','cmbgo'));
   b.onclick=()=>openCombos('legs');box.append(b);}
 function legsCard(d){const gs=legGames(d);const S=d.skipped&&d.skipped.record;const box=el('div');
-  box.append(el('p','Her picks on heavy favorites: games where the market prices the favorite above 95%. Her pick is tracked on each. Use them as legs on any betting site.','hint small'));
+  box.append(el('p','Her picks on heavy favorites: games where the market prices the favorite above 95%. Her pick is tracked on each.','hint small'));
   const c=el('div',null,'card legs');
   if(S&&S.n)c.append(el('div','Her record on these legs: '+S.won+'-'+(S.n-S.won)+' ('+pct(S.won/S.n)+')','legrec'));
   // fix439 (owner: "can she show here what she would have made"): the money side of that record, same $5-a-leg math as Results
@@ -3063,7 +3043,7 @@ function legsCard(d){const gs=legGames(d);const S=d.skipped&&d.skipped.record;co
     const rt=el('span',null,'legodds');rt.append(el('b',pct(p)),el('span','fair '+(amer(p)||'—'),'hint small'));r.append(l,rt);c.append(r);}
   if(!gs.length)c.append(el('p','No heavy favorites on the schedule right now. They show up here before their games.','hint small'));
   if(gs.length>=2){const n=Math.min(gs.length,12);c.append(el('div','All '+n+' legs together: about '+pct(all)+' to hit','legall'));}
-  if(gs.length)c.append(copyBtn('📋 Copy all legs',()=>copySlip('Mohjeta heavy-favorite legs',gs.slice(0,12).map(g=>teamSlip(g.pick.team,g)))));
+  if(gs.length)c.append(copyBtn('📋 Copy all',()=>copySlip('Mohjeta heavy favorites',gs.slice(0,12).map(g=>teamSlip(g.pick.team,g)))));
   c.append(el('p','Each leg can still lose, and the risk adds up: five 97% legs together hit only about 86% of the time. Chances shown are the lower of her number and the market\'s.','hint small'));
   box.append(c);return box;}
 // ---------------- every open bet in one place (on the Tonight page), whatever kind it is or wherever its game is shown
@@ -3309,9 +3289,9 @@ async function proof(){if(Date.now()-proofAt<600000)return;proofAt=Date.now();co
 // fix380 (owner: "copy picks and parlays and place them on another site effortlessly"): one tap copies a clean bet slip
 // (sportsbook wording: moneyline / over-under lines) for pasting into any betting app. Nothing is placed for anyone.
 function propSlip(player,stat,line,side){const nm=STATNAME[stat]||stat;return player+' '+(side==='NO'?'Under ':'Over ')+(Number(line)-0.5)+' '+nm+' ('+(side==='NO'?'under ':'')+line+(side==='NO'?'':'+')+')';}
-function teamSlip(team,g){if(/^(tie|draw)$/i.test(String(team)))return 'Draw: '+((g&&g.name)||'')+(g?' · '+sname(g.league)+' · '+when(g.start):'');const opp=g?(g.teams||[]).find(t=>t.name!==team):null;return team+((g&&_SOC(g))?' to win (3-way)':' moneyline')+(opp?' ('+(opp.home?'@ ':'vs ')+opp.name+')':'')+(g?' · '+sname(g.league)+' · '+when(g.start):'');}
-async function copySlip(title,lines){const t=title+'\n'+lines.map((l,i)=>(i+1)+') '+l).join('\n')+'\n(Mohjeta · mohjeta.com · for fun, not betting advice)';
-  if(await copyText(t)){toast('📋 Copied '+lines.length+' leg'+(lines.length===1?'':'s')+'. Paste it into any betting app.');try{award('slip');}catch(e){}}else shareIt({title,text:t});}
+function teamSlip(team,g){if(/^(tie|draw)$/i.test(String(team)))return 'Draw: '+((g&&g.name)||'')+(g?' · '+sname(g.league)+' · '+when(g.start):'');const opp=g?(g.teams||[]).find(t=>t.name!==team):null;return team+' to win'+(opp?' ('+(opp.home?'@ ':'vs ')+opp.name+')':'')+(g?' · '+sname(g.league)+' · '+when(g.start):'');}
+async function copySlip(title,lines){const t=title+'\n'+lines.map((l,i)=>(i+1)+') '+l).join('\n')+'\n(Mohjeta · mohjeta.com · just for fun)';
+  if(await copyText(t)){toast('📋 Copied '+lines.length+' pick'+(lines.length===1?'':'s')+'. Share it with your friends.');try{award('slip');}catch(e){}}else shareIt({title,text:t});}
 const _SOC=g=>/^(EPL|MLS|UCL|LA LIGA|SERIE A|BUNDESLIGA|LIGUE 1|UEL|UECL|EFL CHAMP)$/.test(g.league||'');
 // fix381 (owner: "Open on Kalshi" + "do it for DraftKings and FanDuel too"): website only (hidden in the iPhone app, Apple's
 // rules on gambling links). Kalshi: the exact event page (kalshi_url from site_extras / a prop's ticker). DraftKings and
@@ -3319,7 +3299,8 @@ const _SOC=g=>/^(EPL|MLS|UCL|LA LIGA|SERIE A|BUNDESLIGA|LIGUE 1|UEL|UECL|EFL CHA
 const DK_LG={NFL:'football/nfl',NCAAF:'football/ncaaf',NBA:'basketball/nba',NCAAB:'basketball/ncaab',WNBA:'basketball/wnba',NHL:'hockey/nhl',MLB:'baseball/mlb',UFC:'mma/ufc'};
 const FD_LG={NFL:'nfl',NCAAF:'ncaaf',NBA:'nba',NCAAB:'ncaab',WNBA:'wnba',NHL:'nhl',MLB:'mlb',UFC:'ufc'};
 function kalshiFromTicker(t){const p=String(t||'').toLowerCase().split('-');return p.length>=2&&/^kx[a-z0-9]+$/.test(p[0])&&/^[a-z0-9.]+$/.test(p[1])?'https://kalshi.com/markets/'+p[0]+'/game/'+p[0]+'-'+p[1]:null;}
-function bookLinks(lg,kurl,opts){if(isIOSApp())return null;opts=opts||{};const w=el('div',null,'booklinks');w.append(el('small',opts.label||'Open on','hint'));
+function bookLinks(lg,kurl,opts){return null;   // fix630: no Kalshi / sportsbook links on the public site
+  if(isIOSApp())return null;opts=opts||{};const w=el('div',null,'booklinks');w.append(el('small',opts.label||'Open on','hint'));
   const a=(txt,href,cls)=>{const x=el('a',txt,'bk '+cls);x.href=href;x.target='_blank';x.rel='noopener noreferrer';x.onclick=e=>e.stopPropagation();w.append(x);};
   if(kurl&&/^https:\/\/kalshi\.com\//.test(kurl))a('Kalshi ↗',kurl,'bk-k');
   if(!opts.kalshiOnly){a('DraftKings ↗','https://sportsbook.draftkings.com/'+(DK_LG[lg]?'leagues/'+DK_LG[lg]:''),'bk-dk');a('FanDuel ↗','https://sportsbook.fanduel.com/'+(FD_LG[lg]?'navigation/'+FD_LG[lg]:''),'bk-fd');}
@@ -3343,7 +3324,7 @@ function comboCard(c,i){const a=el('article',null,'card cmb');const n=c.legs.len
     tx.append(el('b',(/^(NBA|NFL|NHL|MLB|WNBA|NCAAF|NCAAB)$/.test(l.league||'')?teamNick(nm):nm)+(against?' not to win':' to win')),el('small',sportIcon(l.league)+' '+sname(l.league)+(opp?' · '+(opp.home?'@ ':'vs ')+shortTeam(opp.name):'')+(g?' · '+(g.state==='LIVE'?'LIVE':when(g.start)):''),'hint'));
     const nums=el('div',null,'cmbnum');nums.append(el('b',pct(l.chance),'cmbher'),el('small','Kalshi '+Math.round(l.kalshi*100)+'¢','hint'));
     row.append(tx,nums);if(g){row.onclick=()=>openGame(g.id||g.name);row.title='Open this game';}legs.append(row);
-    if(g&&g.kalshi_url&&!isIOSApp()){const k=el('a','Kalshi ↗','bk bk-k cmbk');k.href=g.kalshi_url;k.target='_blank';k.rel='noopener noreferrer';k.onclick=e=>e.stopPropagation();tx.append(k);}});
+    if(false&&g&&g.kalshi_url){const k=el('a','Kalshi ↗','bk bk-k cmbk');k.href=g.kalshi_url;k.target='_blank';k.rel='noopener noreferrer';k.onclick=e=>e.stopPropagation();tx.append(k);}});
   a.append(legs);
   const cmp=el('div',null,'cmbcmp');const edge=Math.round((her-kal)*100);
   const bar=(lab,v,cls)=>{const r=el('div',null,'cmbbar');const f=el('i',null,cls);f.style.width=Math.max(3,Math.min(100,v*100))+'%';const t=el('span');t.append(el('small',lab),el('b',pct(v)));const tr=el('div',null,'cmbtrack');tr.append(f);r.append(t,tr);return r;};
@@ -3351,7 +3332,7 @@ function comboCard(c,i){const a=el('article',null,'card cmb');const n=c.legs.len
     el('p',edge>0?'She likes it '+edge+' point'+(edge===1?'':'s')+' more than Kalshi’s prices do.':'Kalshi’s prices like it about as much as she does.','hint small'));
   a.append(cmp);
   const sh=el('button','📤 Share combo','btn ghost small');sh.type='button';sh.onclick=e=>{e.stopPropagation();shareIt({title:'Mohjeta combo',text:'Mohjeta’s '+n+'-leg combo ('+c.pays_x+'x): '+c.legs.map(l=>shortTeam(l.team)).join(' + ')+'. She gives every leg hitting '+pct(her)+'.',url:siteLink('#combos')});};
-  const cp=copyBtn('📋 Copy parlay',()=>copySlip('Mohjeta '+n+'-leg parlay (pays about '+c.pays_x+'x)',c.legs.map(l=>teamSlip(l.team,comboGame(l.team))+' — she says '+pct(l.chance))));
+  const cp=copyBtn('📋 Copy combo',()=>copySlip('Mohjeta '+n+'-pick combo',c.legs.map(l=>teamSlip(l.team,comboGame(l.team))+' — she says '+pct(l.chance))));
   const ac=el('div',null,'cpacts');ac.append(cp,sh);a.append(ac);return a;}
 // fix377 (owner: "combine them"): Combo ideas + her prop parlays + parlay legs + the prop builder on one page, in tabs.
 const CMB_TABS=[['teams','🧩 Teams'],['props','🎲 Props'],['legs','🔗 Heavy favorites'],['build','🧱 Build your own']];
@@ -3401,7 +3382,7 @@ function renderCombos(d){const cl=$('comboList');if(!cl||!d)return;const bar=$('
     b.onclick=()=>{cmbTab=k;try{localStorage.setItem('mohjeta.cmbTab',k);}catch(e){}renderCombos(D);};return b;}));}
   const empty=(t,m)=>{const e=el('div',null,'card cmbempty');e.append(el('b',t),el('p',m,'hint small'));return e;};
   if(cmbTab==='props'){const pp=(()=>{try{return propParlaysCard(d);}catch(e){return null;}})();
-    cl.replaceChildren(pp||empty('No prop parlays yet today','She puts up to 3 two-leg prop parlays together about an hour before the first game, from her best threes and assists picks.'));return;}
+    cl.replaceChildren(pp||empty('No player combos yet today','She puts up to 3 two-pick player combos together about an hour before the first game, from her best threes and assists picks.'));return;}
   if(cmbTab==='legs'){cl.replaceChildren(legsCard(d));return;}
   if(cmbTab==='build'){const w=el('div');const pb=el('div',null,'card');pb.id='propBuilder';
     const go=el('button','➕ Add props from the Props page','btn ghost small');go.type='button';go.onclick=()=>show('props');w.append(pb,go);cl.replaceChildren(w);try{drawBuilder();}catch(e){}needDet();return;}
@@ -3444,9 +3425,9 @@ const PAGES=[['picks','⭐','Tonight','Her bets and best picks','#5a3a12','bets 
  ['fantasy','🏀','Fantasy','Draft and battle','#4a2a10','fantasy league draft'],['weekly','🏈','Weekly fantasy','Real stats, every week','#123a4a','weekly fantasy nfl nba college football lineup salary cap'],['guess','🔮','Guess her number','Quick game','#2e1650','guess game'],
  ['feed','📰','Live feed','News as it happens','#3a1a3a','news feed injuries lineups live updates foul'],['ratings','🏆','Ratings','Teams and players','#4a3a08','ratings players teams grades'],['games','📅','All games','Every game she watches','#4a1a20','schedule games all'],
  ['chat','💬','Chat','Talk with fans','#142a50','chat community fans'],['news','🆕',"What's new",'Latest updates','#4a1238','news updates'],
- ['combos','🎲','Combos & parlays','Teams, props, favorites','#4a1218','combos parlay props legs builder'],['score','📊','Scorecard','Her sources, graded','#103a30','scorecard sources accuracy'],
- ['trophies','🏆','Trophy case','Your badges and titles','#4a3a08','badges trophies medals titles champions'],['tester','🛠️','Tester challenge','Earn the Beta tester medal','#4a3010','beta tester challenge testflight'],['how','🤖','How she picks','Her method','#14304a','method how explanation'],['odds','⚖️','Use her picks','Fair odds anywhere','#2a2a40','odds sportsbook value'],
- ['safe','⚠️','Play responsibly','21+ and help','#4a3208','responsible help limits'],['terms','📋','Terms','What this is','#2a2236','terms legal'],['privacy','🔒','Privacy','Your information','#232a36','privacy data']];
+ ['combos','🎲','Combos','Teams, players, favorites','#4a1218','combos props legs builder'],['score','📊','Scorecard','Her sources, graded','#103a30','scorecard sources accuracy'],
+ ['trophies','🏆','Trophy case','Your badges and titles','#4a3a08','badges trophies medals titles champions'],['tester','🛠️','Tester challenge','Earn the Beta tester medal','#4a3010','beta tester challenge testflight'],['how','🤖','How she picks','Her method','#14304a','method how explanation'],
+ ['safe','🎈','Keep it fun','18+ and her misses','#4a3208','fun help limits age'],['terms','📋','Terms','What this is','#2a2236','terms legal'],['privacy','🔒','Privacy','Your information','#232a36','privacy data']];
 function goPage(k){closeQJ();if(k==='trophies'){openTrophies();return;}if(k==='tester'){openTester();return;}if(k==='live'){show('picks');setTimeout(()=>{const l=$('liveBox');if(l&&l.childElementCount)l.scrollIntoView({behavior:'smooth',block:'start'});},60);return;}
   if(k==='fantasy'){show('fantasy');return;}if(k==='guess'){show('guess');if(typeof drawGuess==='function')drawGuess();return;}show(k);}
 function pageCount(k,d){d=d||D;if(!d)return '';const gs=d.games||[];const t=d.bets&&d.bets.totals;
@@ -3732,19 +3713,19 @@ function openPropHistory(stat){const P=propData(D);if(!P)return;
     draw();return w;});}
 // ---------------- her $2 paper prop parlays (prop_parlays.py): threes + assists, legs from different games
 function propParlaysCard(d){const P=d.prop_parlays;if(!P||!P.rows||!P.rows.length)return null;const R=P.record||{};
-  const c=el('div',null,'card');c.append(iel('h4','🎲 Her prop parlays'));
+  const c=el('div',null,'card');c.append(iel('h4','🎲 Her player combos'));
   const st=el('div',null,'stats');const stat=(l,v,cl)=>{const s=el('div',null,'stat');s.append(el('small',l),el('strong',v,cl||''));st.append(s);};
   stat('Record',(R.won||0)+'-'+(R.lost||0));if(R.open)stat('Open',String(R.open));c.append(st);
   for(const x of P.rows.slice(0,6)){const r=el('div',null,'brow parlay');const legs=el('div',null,'fn');
     x.legs.forEach(l=>legs.append(el('div',(STATICON[l.stat]||'')+' '+l.player+' '+(l.side==='YES'?'over ':'under ')+l.line+' '+(STATNAME[l.stat]||l.stat)+' · '+Math.round(l.price*100)+'¢','small')));
     legs.append(el('div',x.result==='OPEN'?'Her chance all hit: '+Math.round(x.her*100)+'%':(x.result==='WON'?'✅ Won':'❌ Lost'),'hint small'));
-    if(x.result==='OPEN')legs.append(copyBtn('📋 Copy',()=>copySlip('Mohjeta prop parlay',x.legs.map(l=>propSlip(l.player,l.stat,l.line,l.side)))));
+    if(x.result==='OPEN')legs.append(copyBtn('📋 Copy',()=>copySlip('Mohjeta player combo',x.legs.map(l=>propSlip(l.player,l.stat,l.line,l.side)))));
     r.append(legs);c.append(r);}
   c.append(el('p',P.rule||'','hint small'));return c;}
 function renderProps(d){const box=$('propsBox');if(!box)return;const P=propData(d);box.replaceChildren();
   if(!P){box.append(el('p','Her props will show here within a few minutes of the next update.','hint'));return;}
   if(d.prop_parlays&&(d.prop_parlays.rows||[]).length){const b=el('button',null,'card cmblink');b.type='button';const R0=d.prop_parlays.record||{};
-    b.append(el('span','🎲','cmbli'),(()=>{const t=el('div');t.append(el('b','Her prop parlays · '+(R0.won||0)+'-'+(R0.lost||0)),el('small','Now in Combos & parlays, with her team combos and the builder','hint'));return t;})(),el('span','›','cmbgo'));
+    b.append(el('span','🎲','cmbli'),(()=>{const t=el('div');t.append(el('b','Her player combos · '+(R0.won||0)+'-'+(R0.lost||0)),el('small','Now in Combos, with her team combos and the builder','hint'));return t;})(),el('span','›','cmbgo'));
     b.onclick=()=>openCombos('props');box.append(b);}   // fix377
   const R=P.record||{},n=(R.won||0)+(R.lost||0);
   // report card (separate from her game bets)
@@ -3802,7 +3783,7 @@ function drawBuilder(){const pb=$('propBuilder');if(!pb)return;const P=propData(
       r.append(el('span',propName(g)+' · '+g.side,'ln'),el('span',null,'sp'),el('span',pct(g.her)+' · '+Math.round(g.price*100)+'¢','hint small'),x);ul.append(r);}
     pb.append(ul);
     {const sv=el('button','📋 Save to My props','btn ghost small');sv.type='button';sv.onclick=()=>mypAdd(propLegs);pb.append(sv);}   // fix476
-    pb.append(copyBtn('📋 Copy my parlay',()=>copySlip('My Mohjeta prop parlay',propLegs.map(g=>propSlip(g.player,g.stat,g.line,g.side)))));
+    pb.append(copyBtn('📋 Copy my combo',()=>copySlip('My Mohjeta player combo',propLegs.map(g=>propSlip(g.player,g.stat,g.line,g.side)))));
     const herP=propLegs.reduce((a,g)=>a*g.her,1),kp=propLegs.reduce((a,g)=>a*g.price,1);
     const sr=el('div',null,'row');const lab=el('label','Stake $','hint small');const inp=el('input');inp.type='number';inp.min='1';inp.step='1';inp.value=String(propStake);inp.className='stake';
     inp.oninput=()=>{const v=parseFloat(inp.value);if(v>0){propStake=v;drawOut();}};lab.append(inp);sr.append(lab);sr.hidden=NO_MONEY;pb.append(sr);
@@ -3847,9 +3828,9 @@ function renderUnits(d){const box=$('unitsBox');if(!box)return;box.replaceChildr
     for(const x of LG)x.win_rate=x.won+x.lost?x.won/(x.won+x.lost):null;LG.sort((a,b)=>(b.won+b.lost)-(a.won+a.lost));}
   for(const L of LG){const tr=el('tr');tr.append(el('td',L.league==='Combo'?'Combos':sname(L.league)),el('td',L.won+'-'+L.lost),el('td',L.win_rate==null?'—':pct(L.win_rate)),
     ...(NO_MONEY?[]:[el('td',u(L.units),L.units>0?'up':L.units<0?'down':''),el('td',r(L.roi),(L.roi||0)>0?'up':(L.roi||0)<0?'down':'')]));tb.append(tr);}
-  tw.append(tb);c.append(tw,el('p',(NO_MONEY?'Her picks':'Tracked paper results')+(U.since?' since '+new Date(U.since).toLocaleDateString([], {month:'short',day:'numeric'}):'')+'. Entertainment only · not betting advice · 21+.','hint small'));box.append(c);}
+  tw.append(tb);c.append(tw,el('p',(NO_MONEY?'Her picks':'Tracked paper results')+(U.since?' since '+new Date(U.since).toLocaleDateString([], {month:'short',day:'numeric'}):'')+'. Entertainment only · 18+.','hint small'));box.append(c);}
 function renderSkipped(d){const box=$('skipBox');if(!box)return;box.replaceChildren();const S=d.skipped;if(NO_MONEY||!S||!S.record||!S.record.n)return;   // fix508: counted in her record now
-  const R=S.record;const c=el('div',null,'card');c.append(iel('h4','🔗 Parlay legs: her record (95¢+ favorites she doesn\'t bet)'),el('p','Games where Kalshi had her side above 95¢. She did not bet them, but her pick is still graded here. Not part of her betting record.','hint small'));
+  const R=S.record;const c=el('div',null,'card');c.append(iel('h4','🔗 Heavy favorites: her record (95¢+ favorites she doesn\'t bet)'),el('p','Games where Kalshi had her side above 95¢. She did not bet them, but her pick is still graded here. Not part of her betting record.','hint small'));
   const st=el('div',null,'stats');const stat=(l,v,cl)=>{const s=el('div',null,'stat');s.append(el('small',l),el('strong',v,cl||''));st.append(s);};
   stat('Record',R.won+'-'+(R.n-R.won));stat('Win rate',pct(R.won/R.n));c.append(st);
   const det=el('details');det.append(el('summary','Every skipped pick'));const tw=el('div',null,'tablewrap');const tb=el('table');const hr=el('tr');for(const x of ['Pick','Result'])hr.append(el('th',x));tb.append(hr);
@@ -4074,7 +4055,7 @@ async function openPlans(){if(isIOSApp())return;if(isPlayApp()){playButton().cli
   const wrap=el('div',null,'plans');for(const [id,name,price,per,note] of PLANS){if(id==='founding'&&!(left>0))continue;
     const b=el('button',null,'plan'+(id==='founding'?' best':''));b.type='button';const l=el('span',null,'pl');const t=el('b',name);if(id==='founding'&&left!=null){t.append(el('span',left+' left','tag'));}
     l.append(t,el('span',note,'hint small'));const pr=el('span',price,'pr');pr.append(el('small',per));b.append(l,pr);b.onclick=()=>stripeGo('checkout',id,b);wrap.append(b);}
-  box.append(wrap,el('p',(trialOk?'Your card is saved now and charged after the 7-day trial unless you cancel. ':'')+'Pay with card, Apple Pay or Google Pay on Stripe’s secure page. Renews automatically until you cancel; cancel anytime from your account. 21+.','hint small'),x);}
+  box.append(wrap,el('p',(trialOk?'Your card is saved now and charged after the 7-day trial unless you cancel. ':'')+'Pay with card, Apple Pay or Google Pay on Stripe’s secure page. Renews automatically until you cancel; cancel anytime from your account. 18+.','hint small'),x);}
 function manageBtn(){const b=el('button','💳 Manage subscription','btn ghost');b.type='button';b.onclick=()=>stripeGo('portal',null,b);return b;}
 (function(){const q=new URLSearchParams(location.search);const paid=q.get('paid');if(paid==null&&q.get('paytest')==null)return;
   if(paid!=null){q.delete('paid');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}
