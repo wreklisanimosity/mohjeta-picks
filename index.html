@@ -1318,7 +1318,11 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
     .sort((a,b)=>a._dk-b._dk||(a.state==='LIVE'?0:1)-(b.state==='LIVE'?0:1)||String(a.start).localeCompare(String(b.start)));
   const gs=(gs0.filter(g=>g._dk<2).length>=6?gs0.filter(g=>g._dk<2):gs0).slice(0,12);
   if(!gs.length)return null;deckCss();
-  const w=el('div',null,'mjdeckw');w.append(el('h3',"Tonight’s deck",'sect'));const deck=el('div',null,'mjdeck');const dots=el('div',null,'mjdots');
+  // fix652 (owner: "it keeps doing this every couple seconds"): Home re-renders on every live refresh (~10s) and rebuilt the deck,
+  // so the moving portraits and name plates reloaded/flashed. Reuse the same deck while nothing on it changed.
+  {const sig=JSON.stringify(gs.map(g=>[g.id||g.start,g.state,g.pick.team,g.pick.chance,(g.teams||[]).map(t=>[t.name,t.record,t.score])]));
+   if(window.__mjDeckEl&&window.__mjDeckSig===sig)return window.__mjDeckEl;window.__mjDeckSig=sig;}
+  const w=el('div',null,'mjdeckw');window.__mjDeckEl=w;w.append(el('h3',"Tonight’s deck",'sect'));const deck=el('div',null,'mjdeck');const dots=el('div',null,'mjdots');
   const col=n=>(typeof NHL_COLORS!=='undefined'&&NHL_COLORS[n]&&NHL_COLORS[n][0])||TEAM_COLORS[teamNick(n)]||'#5a2d81';
   const cards=gs.map((g,i)=>{const [a,h]=g.teams;const c=el('div',null,'dk');c.tabIndex=0;c._gid=g.id||g.name;c.style.setProperty('--c1',col(a.name)+'55');c.style.setProperty('--c2',col(h.name)+'55');
     const chance=Math.round((g.pick.chance>1?g.pick.chance:g.pick.chance*100)||0);
