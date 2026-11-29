@@ -951,6 +951,13 @@ main{padding-bottom:56px!important;padding-left:max(12px,env(safe-area-inset-lef
 @keyframes airpulse{50%{opacity:.35}}.airmin{font-size:18px;line-height:1;padding:4px 10px}
 .airt{flex:1;display:flex;flex-direction:column;min-width:0}.airt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.airic{font-size:18px}
 </style>
+<style id="nameartcss">/* fix639 team name art */
+.nameart{display:block;max-width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}
+.nameart.card{height:clamp(30px,8vw,46px);width:auto;margin:4px auto 2px}
+.nameart.inline{height:34px;width:auto;margin:0 auto}
+.nameart.tile{height:30px;width:auto;margin:6px auto 2px}
+h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:min(100%,520px);height:auto}
+</style>
 </head>
 <body>
 <script src="sounds.js?v=2"></script>
@@ -1239,6 +1246,10 @@ function teamNick(name){const n=String(name||'');const m=n.match(/(Trail Blazers
 // Tonight's deck on Home: raised 3D game cards you swipe through and tap to turn over. Team portraits that have a moving
 // version (portraits/<file>.mp4, made from the same portrait) play as short silent loops; the rest show the still portrait.
 const LIVE_PORTRAITS=new Set(["brooklyn-nets","toronto-raptors","sacramento-kings","new-orleans-pelicans","portland-trail-blazers","utah-jazz","washington-wizards","philadelphia-76ers","charlotte-hornets","chicago-bulls","los-angeles-lakers","boston-celtics","golden-state-warriors","new-york-knicks","milwaukee-bucks","denver-nuggets","dallas-mavericks","phoenix-suns","cleveland-cavaliers","oklahoma-city-thunder","minnesota-timberwolves","la-clippers","houston-rockets","san-antonio-spurs","orlando-magic","indiana-pacers","atlanta-hawks","memphis-grizzlies","detroit-pistons","arizona-cardinals","atlanta-falcons","baltimore-ravens","buffalo-bills","carolina-panthers","chicago-bears","cincinnati-bengals","cleveland-browns","dallas-cowboys","denver-broncos","detroit-lions","green-bay-packers","houston-texans","indianapolis-colts","jacksonville-jaguars","kansas-city-chiefs","las-vegas-raiders","los-angeles-chargers","los-angeles-rams","miami-dolphins","miami-heat","minnesota-vikings","new-england-patriots","new-orleans-saints","new-york-giants","new-york-jets","philadelphia-eagles","pittsburgh-steelers","san-francisco-49ers","seattle-seahawks","tampa-bay-buccaneers","tennessee-titans","washington-commanders","anaheim-ducks","boston-bruins","buffalo-sabres","calgary-flames","carolina-hurricanes","columbus-blue-jackets","toronto-maple-leafs","vegas-golden-knights","ottawa-senators","vancouver-canucks","washington-capitals","winnipeg-jets","new-jersey-devils","nashville-predators","philadelphia-flyers","seattle-kraken","tampa-bay-lightning","st-louis-blues","pittsburgh-penguins","new-york-islanders","utah-mammoth","new-york-rangers","san-jose-sharks","montreal-canadiens","minnesota-wild","los-angeles-kings","florida-panthers","edmonton-oilers","detroit-red-wings","dallas-stars","colorado-avalanche","chicago-blackhawks"]);
+// fix639 (owner: "have meta take the team names and colors and make them look cool"): Meta-made team name lettering.
+// names/<slug>.webp = wide banner (team page), names/<slug>-plate.webp = tight plate (cards, game views, Teams grid). Falls back to text.
+const NAME_ART=new Set(["anaheim-ducks","arizona-cardinals","atlanta-falcons","atlanta-hawks","baltimore-ravens","boston-bruins","boston-celtics","brooklyn-nets","buffalo-bills","buffalo-sabres","calgary-flames","carolina-hurricanes","carolina-panthers","charlotte-hornets","chicago-bears","chicago-blackhawks","chicago-bulls","cincinnati-bengals","cleveland-browns","cleveland-cavaliers","colorado-avalanche","columbus-blue-jackets","dallas-cowboys","dallas-mavericks","dallas-stars","denver-broncos","denver-nuggets","detroit-lions","detroit-pistons","detroit-red-wings","edmonton-oilers","florida-panthers","golden-state-warriors","green-bay-packers","houston-rockets","houston-texans","indiana-pacers","indianapolis-colts","jacksonville-jaguars","kansas-city-chiefs","la-clippers","las-vegas-raiders","los-angeles-chargers","los-angeles-kings","los-angeles-lakers","los-angeles-rams","memphis-grizzlies","miami-dolphins","miami-heat","milwaukee-bucks","minnesota-timberwolves","minnesota-vikings","minnesota-wild","montreal-canadiens","nashville-predators","new-england-patriots","new-jersey-devils","new-orleans-pelicans","new-orleans-saints","new-york-giants","new-york-islanders","new-york-jets","new-york-knicks","new-york-rangers","oklahoma-city-thunder","orlando-magic","ottawa-senators","philadelphia-76ers","philadelphia-eagles","philadelphia-flyers","phoenix-suns","pittsburgh-penguins","pittsburgh-steelers","portland-trail-blazers","sacramento-kings","san-antonio-spurs","san-francisco-49ers","san-jose-sharks","seattle-kraken","seattle-seahawks","st-louis-blues","tampa-bay-buccaneers","tampa-bay-lightning","tennessee-titans","toronto-maple-leafs","toronto-raptors","utah-jazz","utah-mammoth","vancouver-canucks","vegas-golden-knights","washington-capitals","washington-commanders","washington-wizards","winnipeg-jets"]);
+function nameArt(name,kind,fb){const team=name==='Los Angeles Clippers'?'LA Clippers':name;const f=teamPortraits.has(team)?String(teamPortraits.file(team)).replace(/\.webp$/,''):'';if(!f||!NAME_ART.has(f))return fb||null;const i=document.createElement('img');i.className='nameart '+(kind||'plate');i.alt=name;i.decoding='async';i.src='names/'+f+(kind==='banner'?'':'-plate')+'.webp?v=1';if(fb)i.onerror=()=>{i.onerror=null;i.replaceWith(fb);};return i;}
 // fix621: lazy=true -> loads and plays only while on screen (the Teams page shows up to 32 at once)
 const LIVE_IO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){if(v.preload!=='auto'){v.preload='auto';v.src=v.dataset.src;}v.play().catch(()=>{});}else v.pause();}},{threshold:.35}):null;
 function teamLive(name,lazy){const team=name==='Los Angeles Clippers'?'LA Clippers':name;
@@ -1307,7 +1318,7 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
       const pro=/^(NBA|NFL|NHL|MLB|WNBA)$/.test(String(g.league||''));const nk=pro?teamNick(t.name):'';const city=nk&&t.name.endsWith(nk)?t.name.slice(0,-nk.length).trim():'';
       const nm=el('div',null,'nm');nm.style.setProperty('--tc',col(t.name));if(city)nm.append(el('i',city));nm.append(el('b',city?nk:t.name));
       const mine=t.name===g.pick.team;const rec=el('small',t.record||'');if(mine)rec.append(el('em','Her pick','mjhp'));
-      s.append(pf,nm,rec);return s;};
+      s.append(pf,nameArt(t.name,'plate card',nm),rec);return s;};
     const fr=el('div',null,'fc fr');const tl=el('div',null,'tl');const mt=el('div',null,'mt');
     mt.append(el('span',sname(g.league)),g.state==='LIVE'?el('b','● LIVE','lv'):el('b',hm(g.start)));
     const ar=el('div',null,'ar');ar.append(side(a),el('div','VS','vs'),side(h));
@@ -1357,6 +1368,7 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
   requestAnimationFrame(lay);return w;}
 
 function teamPlate(name,full){const team=name==='Los Angeles Clippers'?'LA Clippers':name;
+  {const na=nameArt(name,'plate inline');if(na)return na;}   // fix639
   if(!teamPortraits.has(team))return el(full?'span':'b',full||String(name).length<=16?name:teamNick(name));
   const p=el('span',full?name:teamNick(name),'tplate');p.style.setProperty('--tc',(typeof NHL_COLORS!=='undefined'&&NHL_COLORS[name]&&NHL_COLORS[name][0])||TEAM_COLORS[teamNick(name)]||'#333');return p;}   // fix425: NHL plates use NHL colors (Kings/Panthers/Jets/Ducks share nicknames)
 function ratingTeamName(name){
@@ -2569,7 +2581,7 @@ function ordinal(n){n=Number(n);const s=['th','st','nd','rd'],v=n%100;return n+(
 async function openTeam(name,league){try{award('team');}catch(e){}try{txpEarn(name,'v'+tday(),5,league);}catch(e){}openSheet(()=>{const w=el('div',null,'teampage');w.id='teamView';w.append(el('p','Loading '+name+'…','hint'));return w;},'Team');
   const T=await loadTeams2();const w=$('teamView');if(!w)return;const f=findTeam(T,name,league);w.replaceChildren();
   const head=el('div',null,'tphead');const cl=simColor(name)||(f&&f.t.c?'#'+f.t.c:null);if(cl)head.style.setProperty('--tc',cl);const b=teamLive(name);b.classList.add('big');
-  const tx=el('div');tx.append(el('span',(f?sname(f.lg):sname(league||'')).toUpperCase(),'simeyebrow'),el('h2',f?f.t.n:name),el('b',f?(f.t.rec||'')+(f.t.st?' · '+f.t.st:''):'','tprec'));head.append(b,tx);w.append(head);
+  const tx=el('div');tx.append(el('span',(f?sname(f.lg):sname(league||'')).toUpperCase(),'simeyebrow'),(()=>{const h=el('h2',f?f.t.n:name);const na=nameArt(f?f.t.n:name,'banner');if(na){h.replaceChildren(na);h.classList.add('hasart');}return h;})(),el('b',f?(f.t.rec||'')+(f.t.st?' · '+f.t.st:''):'','tprec'));head.append(b,tx);w.append(head);
   if(!f){w.append(el('p','Schedule for this team isn’t available yet (NFL, NBA, WNBA, NHL, MLB, FBS college football and Division I college basketball are covered). Check back after her next update.','hint'));return;}
   const lg=f.lg,t=f.t,r=teamRating(t.n,lg);const nextG=(D&&D.games||[]).filter(g=>g.state!=='FINAL'&&(!g.league||g.league===lg)&&(g.teams||[]).some(x=>sameTeam(x.name,t.n))).sort((a,b)=>String(a.start).localeCompare(String(b.start)))[0];
   const syn=el('div',null,'card tpsyn');syn.append(el('span','THE SYNOPSIS','simeyebrow'),el('p',teamSynopsis(t.n,lg,t,r,nextG),'tpsyntext'));w.append(syn);
@@ -6121,7 +6133,7 @@ async function drawTeamsDir(){const box=$('tdBox'),chips=$('tdChips'),find=$('td
   const by=new Map();for(const t of teams){const g=tdGroup(t.st)||'Teams';if(!by.has(g))by.set(g,[]);by.get(g).push(t);}
   const keys=[...by.keys()].sort((a,b)=>a==='Teams'?1:b==='Teams'?-1:a.localeCompare(b));const parts=[];
   for(const g of keys){parts.push(el('h4',g+' · '+by.get(g).length,'tdgrp'));const grid=el('div',null,'tdgrid');
-    for(const t of by.get(g)){const b=el('button',null,'tdtile');b.type='button';const bd=teamLive(t.n,true);bd.classList.add('big');b.append(bd,el('b',t.n),el('span',t.rec||'','hint small'));b.onclick=()=>openTeam(t.n,tdLg);grid.append(b);}
+    for(const t of by.get(g)){const b=el('button',null,'tdtile');b.type='button';const bd=teamLive(t.n,true);bd.classList.add('big');b.append(bd,nameArt(t.n,'plate tile',el('b',t.n)),el('span',t.rec||'','hint small'));b.onclick=()=>openTeam(t.n,tdLg);grid.append(b);}
     parts.push(grid);}
   box.replaceChildren(...parts);}
 
