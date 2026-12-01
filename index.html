@@ -1058,6 +1058,12 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 .hudt1 .hud .hsw{animation-duration:4s}.hudt1 .hud .hgl{opacity:.7}
 .hudt2 .hud .hsw{animation-duration:3s}.hudt2 .hud .hgl{opacity:.9}.hudt2 .hud{--ht:4px}
 .hudt3 .hud .hsw{animation-duration:2s}.hudt3 .hud .hgl{opacity:1;filter:blur(10px)}
+
+/* fix672: Teams page tiles get their team's frame (light runs only on hover/focus there: 30+ tiles on one page) */
+.tdtile.hashud{position:relative;border-color:transparent!important;background:linear-gradient(170deg,#25143f,#150b25)!important;box-shadow:0 14px 26px -16px #000;--hc:12px;--ht:2.5px}
+.hudtile .hud{animation:none;--hwb:0%}.hudtile .hud .hsw{animation:none;opacity:0;transition:opacity .2s}.hudtile .hud .hgl{will-change:opacity}.tdtile:nth-child(3n+2) .hud .hgl{animation-delay:-.9s}.tdtile:nth-child(3n) .hud .hgl{animation-delay:-1.7s}
+.hudtile:hover .hud .hsw,.hudtile:focus-visible .hud .hsw{opacity:1;animation:hudspin 2.5s linear infinite}.hudtile:hover .hud .hgl{opacity:.95}
+.hudtile>*:not(.hud){position:relative;z-index:2}
 </style>
 <script id="fix656">/* fix656: dropdowns stayed open only a second. Live refresh rebuilt the page every few seconds:
    (1) fold-outs (<details>) came back closed -> remember each one's open/closed state and re-apply it to the rebuilt copy;
@@ -2907,6 +2913,8 @@ function hudFrame(c,g,big,cls){try{const ts=(g&&g.teams)||[];if(ts.length!==2)re
   let a=hudLift(hudCol(ts[0].name))||'#ff4fd8',b=hudLift(hudCol(ts[1].name))||'#8a2be2';if(a.toLowerCase()===b.toLowerCase())b='#ffc83d';
   let mx=50;const p=g.pick;if(p&&typeof p.chance==='number'&&p.team){const s=Math.max(p.chance,1-p.chance);const lean=Math.min(22,(s-.5)*44);mx=p.team===ts[0].name?50+lean:p.team===ts[1].name?50-lean:50;}
   hudMake(c,a,b,mx,(big?'hudbig ':'')+(g.state==='LIVE'?'live ':'')+(cls||''));}catch(e){}}
+function hudTeamTile(b,n){try{let a=hudLift(hudCol(n))||'#ff4fd8';let c2=null;try{c2=typeof NHL_COLORS!=='undefined'&&NHL_COLORS[n]&&NHL_COLORS[n][1]?hudLift(NHL_COLORS[n][1]):null;}catch(e){}
+  hudMake(b,a,c2&&c2.toLowerCase()!==a.toLowerCase()?c2:a,50,'hudsm hudtile');}catch(e){}}   // fix672: Teams page tiles, each in its own team's colors
 function hudSolo(c,col,col2,cls){try{const a=hudLift(col)||'#ff4fd8';let b=hudLift(col2)||'#ffc83d';if(a.toLowerCase()===b.toLowerCase())b='#ffc83d';hudMake(c,a,b,50,cls);}catch(e){}}
 function miniCard(g){const c=el('article',null,'card tap mini');c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',(g.name||'Game')+': open the full breakdown');
   c.onclick=()=>openGame(g.id||g.name);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGame(g.id||g.name);}};
@@ -6356,7 +6364,7 @@ async function drawTeamsDir(){const box=$('tdBox'),chips=$('tdChips'),find=$('td
   const by=new Map();for(const t of teams){const g=tdGroup(t.st)||'Teams';if(!by.has(g))by.set(g,[]);by.get(g).push(t);}
   const keys=[...by.keys()].sort((a,b)=>a==='Teams'?1:b==='Teams'?-1:a.localeCompare(b));const parts=[];
   for(const g of keys){parts.push(el('h4',g+' · '+by.get(g).length,'tdgrp'));const grid=el('div',null,'tdgrid');
-    for(const t of by.get(g)){const b=el('button',null,'tdtile');b.type='button';const bd=teamLive(t.n,true);bd.classList.add('big');b.append(bd,nameArt(t.n,'plate na-tile',el('b',t.n)),el('span',t.rec||'','hint small'));b.onclick=()=>openTeam(t.n,tdLg);grid.append(b);}
+    for(const t of by.get(g)){const b=el('button',null,'tdtile');b.type='button';const bd=teamLive(t.n,true);bd.classList.add('big');b.append(bd,nameArt(t.n,'plate na-tile',el('b',t.n)),el('span',t.rec||'','hint small'));b.onclick=()=>openTeam(t.n,tdLg);hudTeamTile(b,t.n);grid.append(b);}
     parts.push(grid);}
   box.replaceChildren(...parts);}
 
