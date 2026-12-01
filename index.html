@@ -147,7 +147,7 @@ main{max-width:1100px;margin:auto;padding:14px 16px}
 h2{font-size:22px;margin:6px 0 10px}h3{font-size:18px;margin:22px 0 10px}h4{font-size:15px;margin:14px 0 6px;color:var(--yellow)}
 .hint{color:var(--muted);font-size:14px}.small{font-size:13px}.dim{color:var(--dim)}
 .up{color:var(--green)}.down{color:var(--red)}.open{color:var(--yellow)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.card{background:linear-gradient(170deg,#25143f 0%,#1a0f2e 55%,#140a23 100%);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.grid .card{margin:0}
 .tap{cursor:pointer;transition:border-color .15s,transform .1s}.tap:active{transform:scale(.99)}.tap:hover{border-color:#b44dff99}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1009,6 +1009,46 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 .rteaser,.stile{border-color:transparent!important}
 .mpick{border-color:transparent!important;background:linear-gradient(160deg,#21113a,#140b22) padding-box,linear-gradient(135deg,#ff4fd8aa,#8a2be255 45%,#39ff88aa) border-box!important;box-shadow:inset 0 1px 0 #ffffff14,0 0 14px -6px #39ff8866}
 @media (prefers-reduced-motion:reduce){.card.tap::before,.airdot{animation:none}.card.tap:hover{transform:none}}
+/* fix670 (owner: "the border is so subtle ... something unique to us and animated, one for each team and when teams face off you blend them, make it dope"):
+   game tiles get a stream-overlay style HUD frame: chamfered corners, 3px neon edge in BOTH teams' colors that meet in a white-hot
+   clash point (it leans toward her pick: the stronger her pick, the further her team's color pushes), a light that runs around the
+   frame, notch tabs top and bottom, /// slashes in the corners, and a breathing glow in both colors. */
+@property --hmx{syntax:'<percentage>';inherits:true;initial-value:50%}
+@property --hwb{syntax:'<percentage>';inherits:true;initial-value:0%}
+@property --hsp{syntax:'<angle>';inherits:false;initial-value:0deg}
+.card.hashud{border-radius:26px;--hc:14px;--ht:3px}
+.card.hashud::before,.card.hashud::after{display:none!important}
+.hud{position:absolute;inset:0;pointer-events:none;z-index:3;--hx:calc(var(--hmx) + var(--hwb));animation:hudtug 3.2s ease-in-out infinite}
+.hud>i{position:absolute;inset:0;display:block}
+.hud .hgl{inset:-1px;filter:blur(7px);opacity:.75;animation:hudbreath 2.6s ease-in-out infinite}
+.hud .hr,.hud .hsw{clip-path:polygon(evenodd,var(--hc) 0,calc(100% - var(--hc)) 0,100% var(--hc),100% calc(100% - var(--hc)),calc(100% - var(--hc)) 100%,var(--hc) 100%,0 calc(100% - var(--hc)),0 var(--hc),var(--hc) 0,
+  calc(var(--hc) + 1px) var(--ht),calc(100% - var(--hc) - 1px) var(--ht),calc(100% - var(--ht)) calc(var(--hc) + 1px),calc(100% - var(--ht)) calc(100% - var(--hc) - 1px),calc(100% - var(--hc) - 1px) calc(100% - var(--ht)),calc(var(--hc) + 1px) calc(100% - var(--ht)),var(--ht) calc(100% - var(--hc) - 1px),var(--ht) calc(var(--hc) + 1px),calc(var(--hc) + 1px) var(--ht))}
+.hud .hr{background:linear-gradient(90deg,var(--ca) 0%,var(--ca) calc(var(--hx) - 14%),#fff var(--hx),var(--cb) calc(var(--hx) + 14%),var(--cb) 100%)}
+.hud .hgl{clip-path:none;background:linear-gradient(90deg,var(--ca),var(--ca) calc(var(--hmx) - 10%),#fff var(--hmx),var(--cb) calc(var(--hmx) + 10%),var(--cb));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:4px;border-radius:20px}
+.hud .hsw{background:conic-gradient(from var(--hsp),transparent 0 78%,#ffffff00 80%,#fff 90%,#ffffff00 97%,transparent 100%);animation:hudspin 4.5s linear infinite;mix-blend-mode:screen}
+.hud .hn{position:absolute;left:30%;right:30%;height:6px;background:linear-gradient(90deg,var(--ca),#fff var(--hx),var(--cb));box-shadow:0 0 10px #fff8}
+.hud .hn.t{top:0;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,7px 100%)}
+.hud .hn.b{bottom:0;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 100%,0 100%)}
+.hud .hk{position:absolute;width:22px;height:6px;background:repeating-linear-gradient(115deg,var(--k) 0 3px,transparent 3px 6px);opacity:.95}
+.hud .hk.tl{--k:var(--ca);top:9px;left:calc(var(--hc) + 10px)}
+.hud .hk.br{--k:var(--cb);bottom:9px;right:calc(var(--hc) + 10px)}
+.hud .hk.tr{--k:var(--cb);top:9px;right:calc(var(--hc) + 10px);transform:scaleX(-1)}
+.hud .hk.bl{--k:var(--ca);bottom:9px;left:calc(var(--hc) + 10px);transform:scaleX(-1)}
+.hud .hp{position:absolute;top:50%;width:3px;height:26%;transform:translateY(-50%);border-radius:2px;box-shadow:0 0 8px currentColor}
+.hud .hp.l{left:-1px;background:var(--ca);color:var(--ca)}.hud .hp.r{right:-1px;background:var(--cb);color:var(--cb)}
+.card.hashud.live .hud .hsw{animation-duration:2.2s}
+.card.hashud:hover .hud .hgl,.card.hashud:focus-visible .hud .hgl{opacity:1}
+@keyframes hudspin{to{--hsp:360deg}}
+@keyframes hudtug{0%,100%{--hwb:-3%}50%{--hwb:3%}}
+@keyframes hudbreath{0%,100%{opacity:.5}50%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.hud,.hud .hsw,.hud .hgl{animation:none}}
+
+.fc.fr.hashud{border-color:transparent!important}.hudbig{--hc:20px;--ht:3.5px}.hudbig .hud .hn{left:34%;right:34%;height:7px}.hudbig .hud .hk{width:30px;height:7px;top:12px}
+.hudbig .hud .hk.bl,.hudbig .hud .hk.br{top:auto;bottom:12px}
+/* fix670: panels lift off the page (owner: "all the panels kinda blend in to the background"): a lighter, violet-tinted surface and a darker drop shadow */
+.card{box-shadow:inset 0 1px 0 #ffffff1c,0 0 24px -8px #ff4fd855,0 18px 36px -14px #000}
+.card:not(.airc)::before{opacity:1}
 </style>
 <script id="fix656">/* fix656: dropdowns stayed open only a second. Live refresh rebuilt the page every few seconds:
    (1) fold-outs (<details>) came back closed -> remember each one's open/closed state and re-apply it to the rebuilt copy;
@@ -1444,7 +1484,7 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
     tl.append(mt,ar,pk);fr.append(tl);
     const bk=el('div',null,'fc bk');const pd=el('div',null,'pd op');const lg=el('img');lg.src='logo-cut.webp?v=2';lg.alt='';
     pd.append(lg,el('b',(g.teams||[]).map(t=>teamNick(t.name)).join(' vs ')),el('small','Opening the game…'));bk.append(pd);
-    const inn=el('div',null,'in');inn.append(fr,bk);c.append(inn);deck.append(c);dots.append(el('i'));return c;});
+    hudFrame(fr,g,true);const inn=el('div',null,'in');inn.append(fr,bk);c.append(inn);deck.append(c);dots.append(el('i'));return c;});
   let order=cards.map((_,i)=>i);
   if(!window.__mjDeckNudged){window.__mjDeckNudged=1;setTimeout(()=>{const t=cards[order[0]];if(!t||t.classList.contains('drag'))return;t.style.transform='translate3d(-46px,0,0) rotateZ(-5deg)';setTimeout(()=>{if(!t.classList.contains('drag'))t.style.transform='';},420);},1300);}   // fix614: a little nudge shows the cards swipe
   {const k=cards.findIndex(c=>c._gid===window.__mjDeckTop);if(k>0)order=order.slice(k).concat(order.slice(0,k));}   // fix611: keep your place when Home refreshes
@@ -2839,6 +2879,17 @@ function scoreBug(g,big){const ts=g.teams||[];const a=ts[0]||{},h=ts[1]||{};cons
     if(w.querySelector('.bump')){const bu=el('div',null,'sbburst no-icons');for(let i=0;i<10;i++){const s2=tfxIcon(m,'sbbi',mc);s2.style.setProperty('--dx',(Math.random()*160-80).toFixed(0)+'px');s2.style.setProperty('--dy',(-40-Math.random()*60).toFixed(0)+'px');s2.style.animationDelay=(i*40)+'ms';bu.append(s2);}w.append(bu);}
     {const tg=el('span',null,'sbtag no-icons');tg.append(tfxIcon(m,'sbti',mc),document.createTextNode('STADIUM'));w.append(tg);}}}catch(e){}   // fix479 Diehard unlock
   return w;}
+// fix670: team-vs-team HUD frame on game tiles (see the .hud CSS). Colors from TEAM_COLORS (simColor); a team without a color
+// gets the Mohjeta pink / violet. The clash point leans toward her pick: 50% + up to 22% for a 100% pick.
+function hudFrame(c,g,big){try{const hcol=n=>{try{return (typeof NHL_COLORS!=='undefined'&&NHL_COLORS[n]&&NHL_COLORS[n][0])||simColor(n);}catch(e){return null;}};const ts=(g&&g.teams)||[];if(ts.length!==2||c.querySelector('.hud'))return;
+  const fix=v=>{if(!v||!/^#[0-9a-f]{6}/i.test(v))return v;const r=[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)),sum=r[0]+r[1]+r[2];if(sum<60)return null;   // near-black: use Mohjeta's colors
+    if(sum>=330)return v.slice(0,7);const k=Math.min(.55,(330-sum)/330*.7);return '#'+r.map(x=>Math.round(x+(255-x)*k).toString(16).padStart(2,'0')).join('');};   // dark team colors (navy, wine) are lifted so they glow on the dark page
+  let a=fix(hcol(ts[0].name))||'#ff4fd8',b=fix(hcol(ts[1].name))||'#8a2be2';if(a.toLowerCase()===b.toLowerCase())b='#ffc83d';
+  let mx=50;const p=g.pick;if(p&&typeof p.chance==='number'&&p.team){const s=Math.max(p.chance,1-p.chance);const lean=Math.min(22,(s-.5)*44);mx=p.team===ts[0].name?50+lean:p.team===ts[1].name?50-lean:50;}
+  const h=el('i',null,'hud');h.setAttribute('aria-hidden','true');h.style.cssText=`--ca:${a};--cb:${b};--hmx:${mx.toFixed(1)}%`;
+  for(const k of ['hgl','hr','hsw'])h.append(el('i',null,k));
+  for(const k of ['hn t','hn b','hk tl','hk tr','hk bl','hk br','hp l','hp r'])h.append(el('b',null,k));
+  c.classList.add('hashud');if(big)c.classList.add('hudbig');if(g.state==='LIVE')c.classList.add('live');c.append(h);}catch(e){}}
 function miniCard(g){const c=el('article',null,'card tap mini');c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',(g.name||'Game')+': open the full breakdown');
   c.onclick=()=>openGame(g.id||g.name);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGame(g.id||g.name);}};
   const top=el('div',null,'mtop');top.append(el('span',sportIcon(g.league)+' '+sname(g.league).toUpperCase(),'league'));
@@ -2861,7 +2912,7 @@ function miniCard(g){const c=el('article',null,'card tap mini');c.tabIndex=0;c.s
     {const vc=voiceFor(g);if(vc&&g.state==='UPCOMING')c.append(voiceButton(vc,'Hear her'));}
     if(g.no_bet&&!g.bet)c.append(el('div','🚫 '+g.no_bet.charAt(0).toUpperCase()+g.no_bet.slice(1),'hint small nobet'));
     if(g.teams.length===2&&(g.state==='UPCOMING'||pkLoad()[pkKey(g)])){const pr=pickemRow(g);const cd=countdown(g);if(cd)pr.append(cd);c.append(pr);}}
-  c.append(el('div','Full breakdown ›','chev'));return c;}
+  c.append(el('div','Full breakdown ›','chev'));hudFrame(c,g);return c;}
 
 // ---------------- cards
 function pickCard(g,opts){opts=opts||{};const c=el('article',null,'card tap');if(pw().on&&String(g.id)===String(pw().pod))c.append(el('div','⭐ Free Pick of the Day','podtag'));c.tabIndex=0;c.setAttribute('role','button');
@@ -2883,7 +2934,7 @@ function pickCard(g,opts){opts=opts||{};const c=el('article',null,'card tap');if
     {const vc=voiceFor(g);if(vc&&g.state==='UPCOMING')c.append(voiceButton(vc,'Hear her'));}
     if(g.no_bet&&!g.bet)c.append(el('div','🚫 '+g.no_bet.charAt(0).toUpperCase()+g.no_bet.slice(1),'hint small nobet'));}
   else c.append(el('p','Her pick is coming soon.','hint'));
-  c.append(el('div','Full breakdown ›','more'));return c;}
+  c.append(el('div','Full breakdown ›','more'));hudFrame(c,g);return c;}
 
 // ---------------- game sheet
 let sheetGame=null;
