@@ -1473,7 +1473,7 @@ const icon=r=>r==='WON'||String(r).startsWith('SOLD')?'✅':r==='LOST'?'❌':r==
 const firstLine=t=>{const s=String(t||'').replace(/\s+/g,' ').trim();const m=s.match(/^.{20,180}?[.!?](\s|$)/);return m?m[0].trim():s.slice(0,160)+(s.length>160?'…':'');};
 const kal=g=>typeof g.kalshi==='number'?Math.round(g.kalshi*100):null;
 function gapText(g){const k=kal(g);if(k==null||!g.pick)return null;const gp=Math.round(g.pick.chance*100)-k;
-  return gp>0?['She is '+plural(gp,'point')+' above Kalshi','up']:gp<0?['She is '+plural(-gp,'point')+' below Kalshi','']:['She agrees with Kalshi',''];}
+  return gp>0?['She is '+plural(gp,'point')+' above the market','up']:gp<0?['She is '+plural(-gp,'point')+' below the market','']:['She agrees with the market',''];}
 const PRACTICE_NOTE='🧪 Practice pick: she is still learning this sport, so there is less information behind it. These picks are tracked while she learns this sport. Use with caution.';
 // is this a game she bets? (placed, will bet, or practice)
 function laneOf(g){if(g.bet&&g.bet.error&&g.bet.result!=='OPEN')return {t:'SYSTEM ERROR',c:'p-prac'};if(g.bet&&g.bet.sold!=null&&g.bet.result!=='OPEN')return {t:'SOLD EARLY',c:'p-prac'};if(g.bet)return g.bet.result==='OPEN'?{t:'PICK LOCKED',c:'p-placed'}:g.bet.result==='WON'?{t:'PICK WON',c:'p-won'}:g.bet.result==='LOST'?{t:'PICK LOST',c:'p-lost'}:{t:'PICK '+g.bet.result,c:'p-prac'};
@@ -2719,7 +2719,7 @@ function drawSim(run){const g=simGames().find(x=>(x.id||x.name)===simId)||(custo
   const again=el('button','Run again','btn ghost');again.type='button';rollButton(again,()=>drawSim(true));acts.append(watch,again,shareBtn(()=>simShareLines(s,pH,m0,null,null,Object.keys(st.trades).length)));
   if(Object.keys(st.sits).length||Object.keys(st.trades).length){const reset=el('button','↺ Reset lineups','btn ghost');reset.type='button';reset.onclick=()=>{st.sits={};st.trades={};drawSim(true);};acts.append(reset);}
   hero.append(acts);box.append(hero);award('sim');
-  if(g.pick)box.append(el('p','Her pick tonight: '+g.pick.team+' '+pct(g.pick.chance)+(g.kalshi!=null?' · Kalshi '+Math.round(g.kalshi*100)+'¢':'')+'. Her pick also weighs the markets, Elo and more, so it can differ from this player-only simulation.','hint small simherpick'));
+  if(g.pick)box.append(el('p','Her pick tonight: '+g.pick.team+' '+pct(g.pick.chance)+(g.kalshi!=null?' · market '+Math.round(g.kalshi*100)+'%':'')+'. Her pick also weighs the markets, Elo and more, so it can differ from this player-only simulation.','hint small simherpick'));
   const anyPlayers=[s.home,s.away].some(t=>((s.players||{})[t]||[]).length);
   if(anyPlayers){const mk=team=>((s.players||{})[team]||[]).map(r0=>{const key=team+'|'+r0.name;const sits=key in st.sits?st.sits[key]:r0.out;const traded=!!st.trades[key]&&!sits;
       return {name:r0.name,state:sits?'sits':'plays',changed:(key in st.sits&&st.sits[key]!==r0.out)||traded,moved:traded,label:sits?'Sits':traded?'Traded':'Plays',
@@ -2809,7 +2809,7 @@ function miniCard(g){const c=el('article',null,'card tap mini');c.tabIndex=0;c.s
   if(g.bet){c.append(betBlock(g,false));if(g.pick&&(g.state==='LIVE'||flipped(g)))c.append(el('div',(flipped(g)?'⇄ ':'')+'Her read now: '+shortTeam(g.pick.team)+' '+pct(g.pick.chance),'mread'));}
   else if(g.pick){const p=el('div',null,'mpick');p.append(el('span',laneOf(g).t==='PRACTICE'?'🧪 HER PICK':'HER PICK','lbl'),el('b',shortTeam(g.pick.team)),el('span',pct(g.pick.chance)+' · '+SURE(g.pick.chance),'mpct'));c.append(p);}
   else c.append(el('div','Pick coming soon','hint small'));
-  if(g.pick){const k=kal(g),gt=gapText(g);if(k!=null||gt)c.append(el('div',[k!=null?'Kalshi '+k+'¢':'',gt?gt[0].replace('She is ','').replace('She agrees with Kalshi','same as Kalshi'):''].filter(Boolean).join(' · '),'mread'));
+  if(g.pick){const k=kal(g),gt=gapText(g);if(k!=null||gt)c.append(el('div',[k!=null?'Market '+k+'%':'',gt?gt[0].replace('She is ','').replace('She agrees with the market','same as the market'):''].filter(Boolean).join(' · '),'mread'));
     const ol=oddsLine(g);if(ol)c.append(el('div',ol,'mread'));
     const wm=winMeter(g);if(wm)c.append(wm);
     if(laneOf(g).t==='PRACTICE')c.append(el('div','🧪 Practice: still learning this sport, use with caution','mread prac-note'));
@@ -2829,7 +2829,7 @@ function pickCard(g,opts){opts=opts||{};const c=el('article',null,'card tap');if
   const tms=el('div',null,'teams');for(const t of g.teams){const r=el('div',null,'tm'+(g.pick&&g.pick.team===t.name?' mine':''));r.append(teamBadge(t.name),el('span',t.name,'nm'),el('b',g.state==='LIVE'?String(t.score??0):(t.record||''),'hint'));tms.append(r);}c.append(tms);
   if(g.bet)c.append(betBlock(g,true));
   if(g.pick){const pl=el('div',null,'pickline'+(g.bet?' minor':''));pl.append(el('span',g.bet?'Her read now':'Her pick','hint'),el('b',g.pick.team),el('span',null,'sp'),el('span',pct(g.pick.chance),'big'),el('span',SURE(g.pick.chance),'hint small sure'));c.append(pl);
-    const gt=gapText(g);const k=kal(g);const sub=el('div',null,'row small xp');if(k!=null)sub.append(el('span','Kalshi '+k+'¢','hint'));if(gt)sub.append(el('span','· '+gt[0],'gap '+gt[1]));c.append(sub);
+    const gt=gapText(g);const k=kal(g);const sub=el('div',null,'row small xp');if(k!=null)sub.append(el('span','Market '+k+'%','hint'));if(gt)sub.append(el('span','· '+gt[0],'gap '+gt[1]));c.append(sub);
     const ol=oddsLine(g);if(ol)c.append(el('div',ol,'small odds xp'));
     const wm=winMeter(g);if(wm)c.append(wm);
     if(g.teams.length===2&&(g.state==='UPCOMING'||pkLoad()[pkKey(g)])){const pr=pickemRow(g);const cd=countdown(g);if(cd)pr.append(cd);c.append(pr);}
@@ -3007,7 +3007,7 @@ function renderMine(){const box=$('mineBox');if(!box)return;box.replaceChildren(
   const prof=el('div',null,'card mhead');const av=el('div',null,'mav');
   if(me){const pic=avatarOf(me);if(pic){const im=document.createElement('img');im.src=pic;im.alt='';im.referrerPolicy='no-referrer';im.onerror=()=>im.replaceWith(badge(displayOf(me)));av.append(im);}else av.append(badge(displayOf(me)));}
   else av.append(el('span','👤','mguest'));
-  const who=el('div',null,'mwho');const show=badgeShowList();const row=el('div',null,'mbadges');for(const k of show.slice(0,3)){const md=medalOf(k,false);if(md)row.append(md);}
+  const who=el('div',null,'mwho');const shownB=badgeShowList();const row=el('div',null,'mbadges');for(const k of shownB.slice(0,3)){const md=medalOf(k,false);if(md)row.append(md);}
   who.append(el('b',me?displayOf(me):'Guest'),el('small',me?(me.email||'Signed in'):'Sign in to save your record, badges and teams to your account'),row);
   const act=el('button',me?'Account':'Sign in','btn '+(me?'ghost':''));act.type='button';act.onclick=()=>{if(me){const a=$('acct');if(a&&a._sheet)a._sheet();}else show('chat');};
   prof.append(av,who,act);box.append(prof);
@@ -3023,6 +3023,12 @@ function renderMine(){const box=$('mineBox');if(!box)return;box.replaceChildren(
   {const d=el('details',null,'tfold mfold');d.open=true;const sm=el('summary');sm.append(el('span','⭐ My teams ('+myTeams().length+')'));d.append(sm);const body=el('div');
     const mine=myTeams();if(mine.length){const chips=el('div',null,'mtchips');for(const k of mine){const [lg,nm]=k.split('|');const ch=el('button',null,'mtchip');ch.type='button';ch.title='Unfollow '+nm;ch.append(teamBadge(nm),el('span',shortTeam(nm)),el('i','✕'));ch.onclick=()=>{toggleTeam(lg,nm);renderMine();};chips.append(ch);}body.append(chips);}
     try{body.append(myTeamsSection(D,true));}catch(e){}d.append(body);box.append(d);}
+  // fix665 (owner, Dec 1 2026: "give them a profile page that can help with cleaning up the app"): your Home, your way
+  {const d=el('details',null,'tfold mfold');const sm=el('summary');sm.append(el('span','🏠 My home screen'));d.append(sm);const body=el('div');
+    body.append(el('p','Choose what shows on Home and in what order. Everything you hide stays one tap away under All pages.','hint small'));
+    const eb=el('button','✏️ Edit my Home','btn');eb.type='button';eb.onclick=()=>{homeEditing=true;show('home');try{renderHome(D);}catch(e){}window.scrollTo(0,0);};
+    const rb=el('button','↺ Back to the simple Home','btn ghost small');rb.type='button';rb.onclick=()=>{homeLayoutSave(null);homeEditing=false;show('home');try{renderHome(D);}catch(e){}window.scrollTo(0,0);};
+    body.append(eb,rb);d.append(body);box.append(d);}
   // fantasy & leagues
   {const d=el('details',null,'tfold mfold');const sm=el('summary');sm.append(el('span','🏀 My fantasy & leagues'));d.append(sm);const m=el('div',null,'menu');
     for(const [go,t,sub] of [['fantasy','🏀 Fantasy league','Your nightly NBA team'],['weekly','🏈 Weekly fantasy','Your NFL, NBA and college lineups'],['combos','🎲 My combos','Combos you built']]){const b=el('button');b.type='button';b.dataset.go=go;b.append(el('span',null));b.firstChild.append(document.createTextNode(t),el('small',sub));b.append(document.createTextNode('›'));b.onclick=()=>show(go);m.append(b);}
@@ -3160,7 +3166,7 @@ function renderOpenBets(d,into){const box=into||$('openBets');if(!box)return;if(
   sm.append(tx,el('span',null,'obchev'));c.append(sm);
   rows.slice().sort((a,b)=>String(b.opened).localeCompare(String(a.opened))).forEach(r=>{
     const g=games.find(x=>key(x.bet.opened)===key(r.opened));const row=el('button',null,'obrow');row.type='button';
-    const kn=r.now!=null?' · Kalshi now '+Math.round(r.now*100)+'¢'+(r.now<=0.03?' (likely lost)':r.now>=0.97?' (likely won)':''):'';
+    const kn=r.now!=null?' · market now '+Math.round(r.now*100)+'%'+(r.now<=0.03?' (likely lost)':r.now>=0.97?' (likely won)':''):'';
     const st=g&&g.state!=='FINAL'?(g.state==='LIVE'?'🟢 Live'+(g.detail?' · '+g.detail:''):g.state==='UPCOMING'?'Starts '+when(g.start):'Waiting for the result'):
       r.state==='over'?'🏁 '+(r.what||'Game')+' over, waiting for Kalshi to confirm'+kn:'Waiting for the result'+kn;
     const left=el('span',null,'obl');left.append(el('b',r.bet||r.title),el('span',(r.league?sname(r.league)+' · ':'')+st,'hint small'));
@@ -3225,7 +3231,7 @@ function renderGames(d){const gs=d.games.slice().sort((a,b)=>(a.state==='LIVE'?0
     else mid.append(el('div',g.state==='LIVE'?g.teams.map(t=>t.name+' '+(t.score??0)).join(' – '):(g.name||g.teams.map(t=>t.name).join(' vs '))));
     mid.append(tt);it.append(mid);
     const pc=el('div',null,'pc');if(g.bet){pc.append(el('div','⭐ Locked pick','small'),el('b',teamNick(g.bet.team)),el('div',Math.round(g.bet.price*100)+'¢'+(g.bet.result==='OPEN'?'':' · '+(g.bet.sold!=null?'sold early':g.bet.result.toLowerCase())),'hint small'));}
-    else if(g.pick){pc.append(el('div',g.pick.team.split(' ').slice(-1)[0],'small'),el('b',pct(g.pick.chance)));const k=kal(g);if(k!=null)pc.append(el('div','Kalshi '+k+'¢','hint small'));}else pc.append(el('span',g.locked?'🔒':'soon','hint small'));
+    else if(g.pick){pc.append(el('div',g.pick.team.split(' ').slice(-1)[0],'small'),el('b',pct(g.pick.chance)));const k=kal(g);if(k!=null)pc.append(el('div','Market '+k+'%','hint small'));}else pc.append(el('span',g.locked?'🔒':'soon','hint small'));
     it.append(pc,el('span','›','chev'));box.append(it);}
   if(!shown.length)list.append(el('p','No games here in the next 24 hours.','empty'));}
 
@@ -3791,7 +3797,7 @@ const statLabel=st=>{const n=STATNAME[st]||st;return n[0].toUpperCase()+n.slice(
 const STATICON={pts:'🏀',ast:'🤝',fg3:'🎯',reb:'🧲',nfl_pass_yds:'🏈',nfl_rush_yds:'🏃',nfl_rec_yds:'🙌',nfl_rec:'🧤',nfl_pass_td:'🎯',nfl_td:'🏈',nhl_goals:'🥅',nhl_points:'🏒',nhl_sog:'🏒'};
 function miniProp(o){const c=el('div',null,'card mprop');c.append(el('div',o.player,'pn'),el('div',o.line+'+ '+(STATNAME[o.stat]||o.stat)+' · '+o.game,'pl2'));
   const r=el('div',null,'row');r.append(el('span',o.side==='YES'?'YES · '+o.line+'+':'NO · under '+o.line,'pk'),el('span',pct(o.her),'mpct'));c.append(r);
-  c.append(el('div','Her chance '+pct(o.her)+' · Kalshi '+Math.round(o.price*100)+'¢ (about '+pct(o.price)+')','hint small'));
+  c.append(el('div','Her chance '+pct(o.her)+' · market '+pct(o.price),'hint small'));
   const add=el('button','+ Add to builder','btn ghost small add');add.type='button';add.onclick=e=>{e.stopPropagation();addLeg({player:o.player,stat:o.stat,line:o.line,side:o.side,her:o.her,price:o.price,game:o.game});};
   c.append(add);return c;}
 function openBuilder(){openSheet(()=>{const w=el('div');w.append(el('h2','🧱 Prop builder'));const pb=el('div',null,'card');pb.id='propBuilder';w.append(pb);return w;});drawBuilder();}
@@ -5556,17 +5562,17 @@ function tradePopup(){if(document.querySelector('.trpop'))return;let seen=[];try
   setTimeout(()=>{p.classList.add('out');setTimeout(()=>p.remove(),400);},9000);}
 // ---------------- fix420 (owner: "give customers the option to customize their own home page" -> yes): ✏️ Edit Home.
 // Every Home section is a block people can show / hide and move; three presets; reset. Saved on this phone.
-const HOME_BLOCKS=[['deck','🃏 Tonight’s deck','Swipe through tonight’s games on 3D cards'],['twin','💵 Real vs paper','Real-money results next to the paper copy'],['favs','⭐ Your teams','Favorite team in each league + team rewards'],['asks','🗳 Mohjeta asks','Her question of the day: vote, see the split'],['today','🎯 Today’s picks','Every game she picks today'],['bets','⭐ Locked picks','Her locked picks and how they did'],['teams','⭐ My teams','Your followed teams tonight'],['voice','🎙 Her rundown','Her top picks in her own voice'],['stats','📊 Her numbers','Record, radio, tonight, combos'],
+const HOME_BLOCKS=[['deck','🃏 Tonight’s deck','Swipe through tonight’s games on 3D cards'],['favs','⭐ Your teams','Favorite team in each league + team rewards'],['asks','🗳 Mohjeta asks','Her question of the day: vote, see the split'],['today','🎯 Today’s picks','Every game she picks today'],['bets','⭐ Locked picks','Her locked picks and how they did'],['teams','⭐ My teams','Your followed teams tonight'],['voice','🎙 Her rundown','Her top picks in her own voice'],['stats','📊 Her numbers','Record, radio, tonight, combos'],
   ['next','⏰ Next up','Her next pick and the countdown'],['allteams','🏟 Teams','Every team by sport, with stats and rosters'],['live','● Live now','Every game being played right now'],['combos','🎟 Her open combos','Her combos waiting on results'],
   ['trades','🔁 Latest trades','New trades and her read'],['trivia','🧠 Daily trivia','5 quick questions a day'],['hub','🏟 Sports hub','Standings, trades, injuries, highlights'],
   ['board','🏆 Leaderboard','Pick’em leaders and the champion'],['tiles','🧭 Go to','Shortcuts to every page']];
-const HOME_DEFAULT={v:2,order:['deck','favs','stats','asks','twin','next','today','bets','teams','voice','allteams','live','combos','trades','trivia','hub','board','tiles'],hidden:['allteams','live','combos','trades','trivia','hub','board','tiles']};   // fix476 (owner): Home = today's picks and her bets; teams, hub, trivia, leaderboard live in Teams / All pages
+const HOME_DEFAULT={v:3,order:['live','deck','voice','next','favs','stats','asks','today','teams','bets','allteams','combos','trades','trivia','hub','board','tiles'],hidden:['teams','bets','allteams','combos','trades','trivia','hub','board','tiles']};   // fix665 (owner, Dec 1 2026: simpler home): live games first (only when a game is on), then tonight's deck, her rundown (Listen), next up, your teams, her numbers; the rest one tap away   // fix476 (owner): Home = today's picks and her bets; teams, hub, trivia, leaderboard live in Teams / All pages
 const HOME_PRESETS={picks:['⚡ Picks first',['stats','next','combos','live','voice','tiles']],fan:['📺 Fan mode',['teams','live','stats','trades','hub','voice','tiles']],
   comp:['🏆 Competitor',['board','trivia','stats','combos','hub','tiles']]};
 let homeEditing=false;
-function homeLayout(){let L=null;try{L=JSON.parse(localStorage.getItem('mohjeta.homeLayout')||'null');}catch(e){}if(!L||!Array.isArray(L.order)||L.v!==2)L=JSON.parse(JSON.stringify(HOME_DEFAULT));
+function homeLayout(){let L=null;try{L=JSON.parse(localStorage.getItem('mohjeta.homeLayout')||'null');}catch(e){}if(!L||!Array.isArray(L.order)||L.v!==3)L=JSON.parse(JSON.stringify(HOME_DEFAULT));
   const ids=HOME_BLOCKS.map(b=>b[0]);L.order=L.order.filter(k=>ids.includes(k));for(const k of ids)if(!L.order.includes(k)){if(k==='asks'){const j=L.order.indexOf('stats');L.order.splice(j<0?1:j+1,0,k);}else if(k==='deck')L.order.unshift(k);else L.order.push(k);if(HOME_DEFAULT.hidden.includes(k))(L.hidden=L.hidden||[]).push(k);}L.hidden=(L.hidden||[]).filter(k=>ids.includes(k));return L;}
-function homeLayoutSave(L){if(L)L.v=2;try{if(L)localStorage.setItem('mohjeta.homeLayout',JSON.stringify(L));else localStorage.removeItem('mohjeta.homeLayout');}catch(e){}}
+function homeLayoutSave(L){if(L)L.v=3;try{if(L)localStorage.setItem('mohjeta.homeLayout',JSON.stringify(L));else localStorage.removeItem('mohjeta.homeLayout');}catch(e){}}
 function homeLayoutApply(box,B){const L=homeLayout();if(homeEditing){box.append(homeEditor(L));return;}
   for(const k of L.order){if(L.hidden.includes(k))continue;const n=B[k];if(n)box.append(n);}
   const ed=el('button','✏️ Edit Home','btn ghost small hedit');ed.type='button';ed.onclick=()=>{homeEditing=true;renderHome(D);window.scrollTo(0,0);};box.append(ed);}
