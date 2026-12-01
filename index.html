@@ -1097,6 +1097,14 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 .tphead{position:relative}.tphead .mjcrest.tpc{position:absolute;top:4px;right:4px;width:64px;z-index:3}
 .favhero .mjcrest.fvc{position:absolute;right:14px;bottom:62px;width:54px;z-index:3}
 .badge.mjcrest.big{width:min(132px,100%)!important;height:auto!important}
+
+/* fix675: league emblems */
+.mjleague{display:inline-block;overflow:visible}.mjleague .mjcsh{animation:mjcshine 5s ease-in-out infinite;animation-delay:inherit}
+.mjleague.mjl-art{width:100%;height:100%}.hnext .mjleague.sport-art{width:54px;height:54px}
+.league .mjl-mini{width:22px;height:22px;vertical-align:-6px;margin-right:6px;filter:drop-shadow(0 2px 4px #000a)}
+.mjl-chip{width:26px;height:26px;vertical-align:-8px;margin:-6px 7px -6px -8px;filter:drop-shadow(0 2px 4px #000a)}
+.mjleague text{user-select:none}
+@media (prefers-reduced-motion:reduce){.mjleague .mjcsh{animation:none;opacity:0}}
 </style>
 <script id="fix656">/* fix656: dropdowns stayed open only a second. Live refresh rebuilt the page every few seconds:
    (1) fold-outs (<details>) came back closed -> remember each one's open/closed state and re-apply it to the rebuilt copy;
@@ -1659,6 +1667,66 @@ function mjCrest(name,league,cls,opt){const n=String(name||'?'),h=mjcHash(n),[a,
       <text x="50" y="${85+rfs*0.36}" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${rfs.toFixed(1)}" letter-spacing=".6" fill="${ribTxt}">${rib}</text></g>`;
   sv.style.animationDelay=(-(h%4000)/1000)+'s';return sv;}
 window.MJ_crest=mjCrest;
+// fix675 (owner: "Can we get logos for ... all the leagues" -> "Not the official logo but just one unique to us" -> "No I meant for the
+// different leagues"): mjLeague(league) draws Mohjeta's own emblem for each league: its own shape, two colors, a sport glyph, a short
+// label and a ribbon, with the crest shine. Our drawing (no league marks); shown in the sport tiles (SportArt), game tile headers and the
+// Teams page league chips.
+const MJL_OCT='M32 2 H68 L98 32 V76 L68 106 H32 L2 76 V32 Z';
+const MJL_CIRCLE='M50 2 A52 52 0 1 1 49.9 2 Z';
+MJC_GLYPH.glove=MJC_GLYPH.glove||'<path d="M-6-8 C-6-11 6-11 7-6 L8 2 C8 6 5 8 1 8 H-4 C-7 8-8 6-8 3 V-1 C-8-3-6-3-6-1 Z" fill="currentColor"/><path d="M-6-1 H4" stroke="#0b0712" stroke-width="1.2"/>';
+MJC_GLYPH.tennis=MJC_GLYPH.tennis||'<circle r="7.5" fill="currentColor"/><path d="M-5.5-5 C-1-2-1 2-5.5 5M5.5-5 C1-2 1 2 5.5 5" fill="none" stroke="#0b0712" stroke-width="1.4"/>';
+const MJL={
+  NFL:{l:'NFL',s:'PRO FOOTBALL',sh:0,a:'#0f6b3a',b:'#ffc83d',g:'football'},
+  NCAAF:{l:'CFB',s:'COLLEGE FOOTBALL',sh:3,a:'#7a1f2b',b:'#f2c14e',g:'football'},
+  NBA:{l:'NBA',s:'PRO HOOPS',sh:'c',a:'#ff6a1a',b:'#2a0f4a',g:'basketball'},
+  WNBA:{l:'WNBA',s:'PRO HOOPS',sh:'c',a:'#ff5f7e',b:'#14b8a6',g:'basketball'},
+  NCAAB:{l:'CBB',s:'COLLEGE HOOPS',sh:1,a:'#5b2a9a',b:'#ffc83d',g:'basketball'},
+  NCAAW:{l:'WCBB',s:'COLLEGE HOOPS',sh:1,a:'#c2187a',b:'#ffc83d',g:'basketball'},
+  NHL:{l:'NHL',s:'PRO HOCKEY',sh:1,a:'#0b1d3a',b:'#39d0ff',g:'hockey'},
+  MLB:{l:'MLB',s:'BASEBALL',sh:4,a:'#b3122e',b:'#f3ead7',g:'baseball'},
+  EPL:{l:'EPL',s:'PREMIER',sh:2,a:'#1d3fa8',b:'#d7dde8',g:'soccer'},
+  MLS:{l:'MLS',s:'SOCCER',sh:0,a:'#0e7c7b',b:'#101418',g:'soccer'},
+  UCL:{l:'UCL',s:'CHAMPIONS',sh:'c',a:'#0b1640',b:'#c9d3e6',g:'star'},
+  UEL:{l:'UEL',s:'EUROPA',sh:'c',a:'#ff7a00',b:'#14100c',g:'soccer'},
+  UECL:{l:'UECL',s:'CONFERENCE',sh:'c',a:'#22a35a',b:'#0d1a12',g:'soccer'},
+  'LA LIGA':{l:'LIGA',s:'SPAIN',sh:2,a:'#e8452c',b:'#ffd23f',g:'soccer'},
+  'SERIE A':{l:'SERIE A',s:'ITALY',sh:0,a:'#1a73e8',b:'#e9f1ff',g:'soccer'},
+  BUNDESLIGA:{l:'BUND',s:'GERMANY',sh:3,a:'#d10f1f',b:'#141414',g:'soccer'},
+  'LIGUE 1':{l:'L1',s:'FRANCE',sh:2,a:'#0e1a4f',b:'#d7ff3a',g:'soccer'},
+  'EFL CHAMP':{l:'EFL',s:'CHAMPIONSHIP',sh:0,a:'#12224f',b:'#e8b923',g:'soccer'},
+  UFC:{l:'UFC',s:'FIGHT NIGHT',sh:'o',a:'#141414',b:'#e10600',g:'glove'},
+  MMA:{l:'MMA',s:'FIGHT NIGHT',sh:'o',a:'#1b1b22',b:'#ff4fd8',g:'glove'},
+  BOXING:{l:'BOX',s:'BOXING',sh:'c',a:'#7a0a14',b:'#e8c252',g:'glove'},
+  ATP:{l:'ATP',s:'TENNIS',sh:'c',a:'#0f2a5c',b:'#d7ff3a',g:'tennis'},
+  WTA:{l:'WTA',s:'TENNIS',sh:'c',a:'#5b1d8a',b:'#d7ff3a',g:'tennis'}};
+let mjlUid=0;
+function mjLeague(lg,cls){const k=String(lg||'').toUpperCase(),d=MJL[k]||{l:k.slice(0,4)||'?',s:(typeof sname==='function'?sname(lg):k).toUpperCase().slice(0,14),sh:0,a:'#3a1f6b',b:'#ff4fd8',g:'star'};
+  const id='mjl'+(++mjlUid),shape=d.sh==='c'?MJL_CIRCLE:d.sh==='o'?MJL_OCT:MJC_SHAPES[d.sh];const txt=mjcDark(d.b)?'#fff':'#120a1c';
+  const lfs=d.l.length>4?17:d.l.length>3?22:28,sfs=Math.max(6.5,Math.min(9.5,80/(d.s.length*0.7+0.5)));
+  const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','-6 -2 112 114');sv.setAttribute('class','mjleague'+(cls?' '+cls:''));
+  sv.setAttribute('role','img');sv.setAttribute('aria-label',(typeof sname==='function'?sname(lg):k)+' emblem');
+  sv.innerHTML=`<defs><clipPath id="${id}c"><path d="${shape}"/></clipPath>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+    <radialGradient id="${id}r" cx=".5" cy=".3" r=".6"><stop offset="0" stop-color="${d.b}" stop-opacity=".45"/><stop offset="1" stop-color="${d.b}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <path d="${shape}" fill="#0b0712" transform="translate(50 54) scale(1.09) translate(-50 -54)"/>
+    <g clip-path="url(#${id}c)"><rect x="-10" y="-10" width="120" height="130" fill="${d.a}"/><rect x="-10" y="-10" width="120" height="130" fill="url(#${id}r)"/>
+      <path d="M-10 62 H110 V68 H-10Z M-10 72 H110 V74 H-10Z" fill="${d.b}" opacity=".9"/><rect x="-10" y="-10" width="120" height="130" fill="url(#${id}g)"/>
+      <rect class="mjcsh" x="-60" y="-10" width="38" height="130" fill="url(#${id}s)" transform="skewX(-18)"/></g>
+    <path d="${shape}" fill="none" stroke="${d.b}" stroke-width="3.4"/>
+    <path d="${shape}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" transform="translate(50 54) scale(.9) translate(-50 -54)"/>
+    <g transform="translate(50 23) scale(1.35)" color="${mjcDark(d.b)?'#fff':d.b}" style="filter:drop-shadow(0 1px 1px #000a)">${MJC_GLYPH[d.g]||MJC_GLYPH.star}</g>
+    <text x="50" y="${57+lfs*0.05}" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${lfs}" letter-spacing="1"
+      fill="#fff" stroke="#0b0712" stroke-width="4" paint-order="stroke" style="font-style:italic">${d.l}</text>
+    <g fill="${d.b}">${[38,50,62].map(x=>`<path transform="translate(${x} 70) scale(.32)" d="M0-8 L2.4-2.5 L8.3-2.5 L3.5 1.2 L5.3 7 L0 3.6 L-5.3 7 L-3.5 1.2 L-8.3-2.5 L-2.4-2.5 Z"/>`).join('')}</g>
+    <g style="filter:drop-shadow(0 2px 2px #000a)"><path d="M-4 80 L8 80 L8 96 L-4 96 L2 88 Z M104 80 L92 80 L92 96 L104 96 L98 88 Z" fill="${d.b}" opacity=".7"/>
+      <path d="M6 78 H94 V94 H6 Z" fill="${d.b}"/><text x="50" y="${86+sfs*0.36}" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${sfs.toFixed(1)}" letter-spacing=".5" fill="${txt}">${d.s.replace(/[<&]/g,'')}</text></g>`;
+  sv.style.animationDelay=(-(mjcHash(k)%4000)/1000)+'s';return sv;}
+window.MJ_league=mjLeague;
+
+(function mjlHook(n){if(window.SportArt&&SportArt.el&&!SportArt.__mj){const o=SportArt.el;SportArt.el=(lg,lab)=>{try{return mjLeague(lg,'sport-art mjl-art')}catch(e){return o(lg,lab)}};SportArt.__mj=1;}
+  else if(!window.SportArt&&n<40)setTimeout(()=>mjlHook(n+1),250);})(0);
+
 
 function badge(name){const n=String(name||'?');let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;
   {const c=NHL_COLORS[n];if(c){const words=n.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean);const nick=words[words.length-1];
@@ -3017,7 +3085,7 @@ function hudTeamTile(b,n){try{let a=hudLift(hudCol(n))||'#ff4fd8';let c2=null;tr
 function hudSolo(c,col,col2,cls){try{const a=hudLift(col)||'#ff4fd8';let b=hudLift(col2)||'#ffc83d';if(a.toLowerCase()===b.toLowerCase())b='#ffc83d';hudMake(c,a,b,50,cls);}catch(e){}}
 function miniCard(g){const c=el('article',null,'card tap mini');c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',(g.name||'Game')+': open the full breakdown');
   c.onclick=()=>openGame(g.id||g.name);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGame(g.id||g.name);}};
-  const top=el('div',null,'mtop');top.append(el('span',sportIcon(g.league)+' '+sname(g.league).toUpperCase(),'league'));
+  const top=el('div',null,'mtop');{const lgl=el('span',null,'league');try{lgl.append(mjLeague(g.league,'mjl-mini'));}catch(e){lgl.append(sportIcon(g.league)+' ');}lgl.append(sname(g.league).toUpperCase());top.append(lgl);}
   top.append(g.state==='LIVE'?el('span','● LIVE','lv'):el('span',when(g.start),'when'));c.append(top);
   {const ts=g.teams||[];const face=el('div',null,'mface');   // fix367 (owner): big logos, one each side; name under one, over the other
     ts.slice(0,2).forEach((t,i)=>{const sd=el('div',null,'mside '+(i?'mright':'mleft')+(g.pick&&g.pick.team===t.name?' mine':''));const nm=el('span',shortTeam(t.name),'mnm');{const lw=Math.max(0,...String(shortTeam(t.name)).split(/\s+/).map(x=>x.length));if(lw>=11)nm.classList.add('lw2');else if(lw>=8)nm.classList.add('lw');}   // fix385: long names shrink, never split mid-word
@@ -6456,7 +6524,7 @@ async function drawTeamsDir(){const box=$('tdBox'),chips=$('tdChips'),find=$('td
   const lgs=TD_ORDER.filter(k=>L[k]&&Object.keys(L[k]).length).concat(Object.keys(L).filter(k=>!TD_ORDER.includes(k)&&Object.keys(L[k]||{}).length));
   if(!lgs.length){box.replaceChildren(el('p','Teams will show up after her next update.','hint'));return;}
   if(!tdLg||!lgs.includes(tdLg))tdLg=lgs[0];
-  chips.replaceChildren(...lgs.map(k=>{const b=el('button',sname(k)+' · '+Object.keys(L[k]).length);b.type='button';b.setAttribute('aria-pressed',String(k===tdLg));b.onclick=()=>{tdLg=k;drawTeamsDir();};return b;}));
+  chips.replaceChildren(...lgs.map(k=>{const b=el('button',sname(k)+' · '+Object.keys(L[k]).length);try{b.prepend(mjLeague(k,'mjl-chip'));b.classList.add('haslg');}catch(e){}b.type='button';b.setAttribute('aria-pressed',String(k===tdLg));b.onclick=()=>{tdLg=k;drawTeamsDir();};return b;}));
   find.oninput=()=>drawTeamsDir();const q=plNorm(find.value);
   const teams=Object.entries(L[tdLg]).map(([ab,t])=>Object.assign({ab},t)).filter(t=>!q||plNorm(t.n).includes(q)||plNorm(t.ab)===q).sort((a,b)=>String(a.n).localeCompare(String(b.n)));
   if(!teams.length){box.replaceChildren(el('p','No team matches.','hint'));return;}
