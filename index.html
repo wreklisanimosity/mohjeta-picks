@@ -1064,6 +1064,27 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 .hudtile .hud{animation:none;--hwb:0%}.hudtile .hud .hsw{animation:none;opacity:0;transition:opacity .2s}.hudtile .hud .hgl{will-change:opacity}.tdtile:nth-child(3n+2) .hud .hgl{animation-delay:-.9s}.tdtile:nth-child(3n) .hud .hgl{animation-delay:-1.7s}
 .hudtile:hover .hud .hsw,.hudtile:focus-visible .hud .hsw{opacity:1;animation:hudspin 2.5s linear infinite}.hudtile:hover .hud .hgl{opacity:.95}
 .hudtile>*:not(.hud){position:relative;z-index:2}
+
+/* fix673 (owner, Simulate "Who plays?" screenshot: "And here"): the box gets the two teams' HUD frame; the team tabs glow in the team's
+   color (picked one filled + pulsing edge); every player chip wears the shown team's color: gradient edge, color bar on the left, soft glow. */
+.simlu.hashud{border-color:transparent!important}.simlu>*:not(.hud){position:relative;z-index:2}
+.lutab{border-color:color-mix(in srgb,var(--tc,#ff4fd8) 45%,transparent);background:linear-gradient(180deg,#24143b,#170d27);transition:transform .15s,box-shadow .2s}
+.lutab:active{transform:scale(.97)}
+.lutab.on{border-color:transparent;color:#fff;text-shadow:0 1px 6px #0008;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 70%,#1b1229),color-mix(in srgb,var(--tc) 30%,#120a1e)) padding-box,linear-gradient(135deg,#fff,var(--tc) 40%,var(--tc) 70%,#fff) border-box;
+  box-shadow:0 0 18px -2px color-mix(in srgb,var(--tc) 70%,transparent),inset 0 1px 0 #ffffff40;animation:lutabp 2.4s ease-in-out infinite}
+@keyframes lutabp{0%,100%{box-shadow:0 0 14px -4px color-mix(in srgb,var(--tc) 60%,transparent),inset 0 1px 0 #ffffff40}50%{box-shadow:0 0 24px 0 color-mix(in srgb,var(--tc) 85%,transparent),inset 0 1px 0 #ffffff40}}
+.lubody .luchip{border-color:transparent;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 16%,#1d1130),#140b22) padding-box,linear-gradient(135deg,var(--tc),color-mix(in srgb,var(--tc) 35%,#2a1840) 55%,var(--tc)) border-box;
+  box-shadow:0 0 14px -8px var(--tc),inset 0 1px 0 #ffffff14;transition:transform .15s,box-shadow .2s}
+.lubody .luchip::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--tc);box-shadow:0 0 8px var(--tc);z-index:1}
+.lubody .luchip:active{transform:scale(.98)}.lubody .luchip:hover{box-shadow:0 0 18px -4px var(--tc),inset 0 1px 0 #ffffff1c}
+.lubody .luchip .lutr{border-left-color:color-mix(in srgb,var(--tc) 35%,transparent);background:color-mix(in srgb,var(--tc) 10%,transparent)}
+.lubody .luchip.sits{background:linear-gradient(160deg,#1a1126,#120a1c) padding-box,repeating-linear-gradient(135deg,#ff6b8b 0 6px,transparent 6px 11px) border-box;box-shadow:none}
+.lubody .luchip.sits::before{background:#ff6b8b;box-shadow:none}
+.lubody .luchip.changed{background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 16%,#1d1130),#140b22) padding-box,linear-gradient(135deg,#ffc83d,#fff3,#ffc83d) border-box;box-shadow:0 0 16px -6px #ffc83d}
+.lubody .luchip.moved{background:linear-gradient(160deg,#16213a,#0f1424) padding-box,linear-gradient(135deg,#8fd3ff,#8fd3ff33,#8fd3ff) border-box}
+@media (prefers-reduced-motion:reduce){.lutab.on{animation:none}}
 </style>
 <script id="fix656">/* fix656: dropdowns stayed open only a second. Live refresh rebuilt the page every few seconds:
    (1) fold-outs (<details>) came back closed -> remember each one's open/closed state and re-apply it to the rebuilt copy;
@@ -1843,9 +1864,9 @@ function simBoxScore(s,model,sits,result){const ctr=NbaSim.project(model,sits);i
 // injury report; ⇄ = trade him to the other team)
 function simLineup(s,teams,mk,note){const c=el('div',null,'card simlu');c.append(el('h4','🧢 Who plays?'),el('p',note,'hint small'));
   const tabs=el('div',null,'lutabs');const body=el('div');const st=simState[simId]||{};let cur=st.luTeam&&teams.includes(st.luTeam)?st.luTeam:teams[0];
-  const draw=()=>{tabs.replaceChildren();for(const t of teams){const b=el('button',null,'lutab'+(t===cur?' on':''));b.type='button';const cl=simColor(t);if(cl)b.style.setProperty('--tc',cl);
+  const draw=()=>{tabs.replaceChildren();for(const t of teams){const b=el('button',null,'lutab'+(t===cur?' on':''));b.type='button';const cl=hudLift(simColor(t))||(t===teams[0]?'#ff4fd8':'#8a2be2');b.style.setProperty('--tc',cl);
       const ch=mk(t).filter(x=>x.changed).length;b.append(el('span',simNick(t)+(t===s.home&&!s.neutral?' (home)':'')),ch?el('i',String(ch),'luct'):'');b.onclick=()=>{cur=t;st.luTeam=t;draw();};tabs.append(b);}
-    body.replaceChildren();const ps=mk(cur);const on=ps.filter(x=>x.state!=='sits'),off=ps.filter(x=>x.state==='sits');
+    body.replaceChildren();body.className='lubody';body.style.setProperty('--tc',hudLift(simColor(cur))||(cur===teams[0]?'#ff4fd8':'#8a2be2'));const ps=mk(cur);const on=ps.filter(x=>x.state!=='sits'),off=ps.filter(x=>x.state==='sits');
     const grp=(label,list)=>{if(!list.length)return;body.append(el('div',label,'lugrp'));const g=el('div',null,'luchips');for(const x of list)g.append(chip(x));body.append(g);};
     grp(on.length>5?'Starters':'Playing',on.slice(0,5));grp('Bench',on.slice(5));grp('Sitting',off);};
   const chip=x=>{const b=el('div',null,'luchip '+x.state+(x.changed?' changed':'')+(x.moved?' moved':''));const main=el('button',null,'lumain');main.type='button';
@@ -1853,7 +1874,7 @@ function simLineup(s,teams,mk,note){const c=el('div',null,'card simlu');c.append
     const dot=el('span',x.label,'lustate');b.append(dot);
     if(x.onTrade){const tr=el('button',x.moved?'↩':'⇄','lutr');tr.type='button';tr.title=x.moved?'Undo trade':'Trade him to the other team';tr.disabled=!!x.tradeOff;tr.onclick=x.onTrade;b.append(tr);}
     return b;};
-  draw();c.append(tabs,body);return c;}
+  draw();c.append(tabs,body);try{hudFrame(c,{teams:teams.map(n=>({name:n}))},false,'hudsm');}catch(e){}return c;}
 function drawNbaSim(g,box,rerun){
   const s=g.sim;let model=s.nba_model;
   const st=simState[simId]||(simState[simId]={sits:{},spread:s.market_spread!=null?String(s.market_spread):'',total:s.market_total!=null?String(s.market_total):'',seed:20261030});
