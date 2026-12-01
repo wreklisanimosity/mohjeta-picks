@@ -1093,9 +1093,9 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 .badge.mjcrest{border-radius:0!important;background:none!important;box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){.mjcrest .mjcsh{animation:none;opacity:0}}
 
-.tdtile .mjcrest.tdc{position:absolute;top:6px;left:6px;width:34px;z-index:4}
+.tdtile .mjcrest.tdc{position:absolute;top:4px;left:4px;width:50px;z-index:4;filter:drop-shadow(0 4px 10px #000)}
 .tphead{position:relative}.tphead .mjcrest.tpc{position:absolute;top:4px;right:4px;width:64px;z-index:3}
-.favhero .mjcrest.fvc{position:absolute;right:14px;bottom:62px;width:44px;z-index:3}
+.favhero .mjcrest.fvc{position:absolute;right:14px;bottom:62px;width:54px;z-index:3}
 .badge.mjcrest.big{width:min(132px,100%)!important;height:auto!important}
 </style>
 <script id="fix656">/* fix656: dropdowns stayed open only a second. Live refresh rebuilt the page every few seconds:
@@ -1631,9 +1631,9 @@ function mjcLeague(name){try{if(typeof NHL_COLORS!=='undefined'&&NHL_COLORS[name
   const g=(typeof D!=='undefined'&&D&&D.games||[]).find(x=>(x.teams||[]).some(t=>t.name===name));if(g)return g.league;}catch(e){}return '';}
 function mjcDark(c){const m=String(c).match(/^#([0-9a-f]{6})/i);if(!m)return true;const v=parseInt(m[1],16),r=v>>16,g=v>>8&255,b2=v&255;return (r*299+g*587+b2*114)/1000<150;}
 function mjcPortrait(name){try{const t=name==='Los Angeles Clippers'?'LA Clippers':name;if(typeof teamPortraits!=='undefined'&&teamPortraits.has(t))return 'portraits/'+teamPortraits.file(t)+'?v=2';}catch(e){}return null;}
-function mjCrest(name,league,cls){const n=String(name||'?'),h=mjcHash(n),[a,b]=mjcColors(n);const id='mjc'+(++mjcUid);
+function mjCrest(name,league,cls,opt){const n=String(name||'?'),h=mjcHash(n),[a,b]=mjcColors(n);const id='mjc'+(++mjcUid);
   league=league||mjcLeague(n);const shape=MJC_SHAPES[h%MJC_SHAPES.length],pat=(h>>>3)%4,glyph=MJC_GLYPH[MJC_SPORT[String(league||'').toUpperCase()]||(/soccer|league|liga|serie|bundes|ligue|mls|epl/i.test(league)?'soccer':'star')];
-  const nick=mjcNick(n),nw=nick.split(' ');const mono=(nw.length>1?nw[0][0]+nw[1][0]:nick[0]||'?').toUpperCase();const art=mjcPortrait(n);
+  const nick=mjcNick(n),nw=nick.split(' ');const mono=(nw.length>1?nw[0][0]+nw[1][0]:nick[0]||'?').toUpperCase();const art=opt&&opt.mono?null:mjcPortrait(n);
   const rib=nick.toUpperCase().replace(/[<&]/g,''),rfs=Math.max(7,Math.min(12,92/(rib.length*0.72+0.5)));const ribTxt=mjcDark(b)?'#fff':'#120a1c';
   const patSvg=pat===0?`<path d="M-10 70 L70 -10 H96 L-10 96 Z" fill="${b}" opacity=".9"/>`
     :pat===1?`<path d="M0 50 L50 68 L100 50 V64 L50 82 L0 64 Z" fill="${b}"/>`
@@ -2855,7 +2855,7 @@ function ordinal(n){n=Number(n);const s=['th','st','nd','rd'],v=n%100;return n+(
 async function openTeam(name,league){try{award('team');}catch(e){}try{txpEarn(name,'v'+tday(),5,league);}catch(e){}openSheet(()=>{const w=el('div',null,'teampage');w.id='teamView';w.append(el('p','Loading '+name+'…','hint'));return w;},'Team');
   const T=await loadTeams2();const w=$('teamView');if(!w)return;const f=findTeam(T,name,league);w.replaceChildren();
   const head=el('div',null,'tphead');const cl=simColor(name)||(f&&f.t.c?'#'+f.t.c:null);if(cl)head.style.setProperty('--tc',cl);const b=teamLive(name);b.classList.add('big');
-  const tx=el('div');tx.append(el('span',(f?sname(f.lg):sname(league||'')).toUpperCase(),'simeyebrow'),(()=>{const h=el('h2',f?f.t.n:name);const na=nameArt(f?f.t.n:name,'banner');if(na){h.replaceChildren(na);h.classList.add('hasart');}return h;})(),el('b',f?(f.t.rec||'')+(f.t.st?' · '+f.t.st:''):'','tprec'));head.append(b,tx);try{if(b.tagName!=='svg')head.append(mjCrest(f?f.t.n:name,f?f.lg:league,'tpc'));}catch(e){}
+  const tx=el('div');tx.append(el('span',(f?sname(f.lg):sname(league||'')).toUpperCase(),'simeyebrow'),(()=>{const h=el('h2',f?f.t.n:name);const na=nameArt(f?f.t.n:name,'banner');if(na){h.replaceChildren(na);h.classList.add('hasart');}return h;})(),el('b',f?(f.t.rec||'')+(f.t.st?' · '+f.t.st:''):'','tprec'));head.append(b,tx);try{if(b.tagName!=='svg')head.append(mjCrest(f?f.t.n:name,f?f.lg:league,'tpc',{mono:true}));}catch(e){}
   if(tx.querySelector('h2.hasart')){tx.insertBefore(b,tx.querySelector('.tprec'));head.classList.add('tpart');}
   {const lv=el('div',null,'tplive');lv.hidden=true;tx.append(lv);window.__tpLive={name:f?f.t.n:name,el:lv};teamLiveStrip();}   // fix653   // fix649: portrait is the focal point, name above it
   w.append(head);
@@ -6308,7 +6308,7 @@ function favHero(t,lg,stage){const c=tfxColor(t),m=tfxMotif(t),xp=teamXP(t),tier
   if(g){line.onclick=e=>{e.stopPropagation();openGame(g.id||g.name);};line.classList.add('tap');}h.append(line);
   const foot=el('div',null,'favfoot');foot.append(el('span',next?(next[0]-xp)+' XP to '+next[1]+' · unlocks '+(tier===0?'the '+TFX_WORD[m]+' border':tier===1?'the stadium scoreboard':'the full storm'):'Every unlock earned','favnext'));
   const tp=el('button','Team ›','favbtn');tp.type='button';tp.onclick=e=>{e.stopPropagation();openTeam(t,lg);};const rw=el('button','Rewards ›','favbtn main');rw.type='button';rw.onclick=e=>{e.stopPropagation();openFavRewards(t,lg);};
-  foot.append(tp,rw);h.append(foot);try{h.append(mjCrest(t,lg,'fvc'));}catch(e){}hudSolo(h,c,'#ffc83d','hudteam hudt'+Math.min(3,tier));return h;}
+  foot.append(tp,rw);h.append(foot);try{h.append(mjCrest(t,lg,'fvc',{mono:true}));}catch(e){}hudSolo(h,c,'#ffc83d','hudteam hudt'+Math.min(3,tier));return h;}
 const pct0=v=>Math.round(v*100)+'%';
 // fix591 (owner: "it would be cool if she asked questions like that and let guests weigh in"; vote for everyone, written replies
 // for Premium members, "as long as there are no threats, shit talking is ok"): Mohjeta asks. Supabase takes / take_vote /
@@ -6463,7 +6463,7 @@ async function drawTeamsDir(){const box=$('tdBox'),chips=$('tdChips'),find=$('td
   const by=new Map();for(const t of teams){const g=tdGroup(t.st)||'Teams';if(!by.has(g))by.set(g,[]);by.get(g).push(t);}
   const keys=[...by.keys()].sort((a,b)=>a==='Teams'?1:b==='Teams'?-1:a.localeCompare(b));const parts=[];
   for(const g of keys){parts.push(el('h4',g+' · '+by.get(g).length,'tdgrp'));const grid=el('div',null,'tdgrid');
-    for(const t of by.get(g)){const b=el('button',null,'tdtile');b.type='button';const bd=teamLive(t.n,true);bd.classList.add('big');b.append(bd,nameArt(t.n,'plate na-tile',el('b',t.n)),el('span',t.rec||'','hint small'));b.onclick=()=>openTeam(t.n,tdLg);hudTeamTile(b,t.n);if(teamPortraits.has(t.n==='Los Angeles Clippers'?'LA Clippers':t.n)){try{b.append(mjCrest(t.n,tdLg,'tdc'));}catch(e){}}grid.append(b);}
+    for(const t of by.get(g)){const b=el('button',null,'tdtile');b.type='button';const bd=teamLive(t.n,true);bd.classList.add('big');b.append(bd,nameArt(t.n,'plate na-tile',el('b',t.n)),el('span',t.rec||'','hint small'));b.onclick=()=>openTeam(t.n,tdLg);hudTeamTile(b,t.n);if(teamPortraits.has(t.n==='Los Angeles Clippers'?'LA Clippers':t.n)){try{b.append(mjCrest(t.n,tdLg,'tdc',{mono:true}));}catch(e){}}grid.append(b);}
     parts.push(grid);}
   box.replaceChildren(...parts);}
 
