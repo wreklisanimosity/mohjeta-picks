@@ -937,6 +937,28 @@ main{padding-bottom:56px!important;padding-left:max(12px,env(safe-area-inset-lef
 .airbtn:not(:disabled):hover{background:#ffffff18}.airbtn:disabled{opacity:.55;cursor:default}.airbtn.on{border-color:transparent;background:linear-gradient(135deg,#8a2be2,#ff4fd8);box-shadow:0 4px 14px #ff4fd855}
 @media (prefers-reduced-motion:reduce){.aireq i,.airchip.on{animation:none}}
 .airi{flex:1;display:flex;flex-direction:column;min-width:0}
+/* fix668: Listen buttons that scream press me */
+.airbtn{display:inline-flex;align-items:center;gap:7px;position:relative;letter-spacing:.4px;transition:transform .15s}.airbtn:active{transform:scale(.94)}.airbi{font-size:13px}
+.airbtn.go{border:0;font-size:15px;font-weight:900;padding:12px 18px;color:#fff;background:linear-gradient(135deg,#ff2d55,#ff4fd8 50%,#8a2be2);background-size:200% 200%;
+  box-shadow:0 6px 22px #ff4fd877,inset 0 1px 0 #ffffff55;animation:airgo 2.4s ease-in-out infinite,airshift 4s ease infinite}
+.airbtn.go::after{content:'';position:absolute;inset:-4px;border-radius:999px;border:2px solid #ff4fd8;animation:airring 1.6s ease-out infinite;pointer-events:none}
+.airbtn.go:hover{filter:brightness(1.1)}
+.airbtn.soon{border:1.5px solid transparent;font-weight:900;padding:10px 16px;color:#fff;
+  background:linear-gradient(#24103d,#24103d) padding-box,linear-gradient(135deg,#ff4fd8,#ffc83d,#8a2be2) border-box;box-shadow:0 0 16px #ff4fd833}
+.airbtn.soon::before{content:'';position:absolute;inset:0;border-radius:999px;background:linear-gradient(110deg,transparent 30%,#ffffff26 50%,transparent 70%);background-size:250% 100%;animation:airshine 2.8s linear infinite;pointer-events:none}
+.airbtn.wig{animation:airwig .45s}
+.airbtn.on{font-weight:900;padding:11px 16px;animation:airgo 2.4s ease-in-out infinite}
+.airbq{display:inline-flex;align-items:flex-end;gap:2px;height:14px;width:14px}.airbq i{flex:1;background:#fff;border-radius:1px;animation:aireq .8s ease-in-out infinite}.airbq i:nth-child(2){animation-delay:-.25s}.airbq i:nth-child(3){animation-delay:-.5s}
+.airc{border-color:#ff4fd877}.airc::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--aira,0deg),#ff4fd8,#8a2be2,#ffc83d,#ff4fd8);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.75;animation:airspin 6s linear infinite;pointer-events:none}
+@property --aira{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes airspin{to{--aira:360deg}}
+@keyframes airgo{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes airshift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes airring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes airshine{0%{background-position:150% 0}100%{background-position:-100% 0}}
+@keyframes airwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.airbtn.go,.airbtn.go::after,.airbtn.soon::before,.airbtn.on,.airbq i,.airc::before{animation:none}}
 .airteams{display:flex;flex-direction:column;align-items:flex-start;gap:5px}.airtm{display:flex;align-items:center;gap:9px;background:none;border:0;padding:1px 0;margin:0;font:inherit;font-weight:800;font-size:15px;color:inherit;cursor:pointer;text-align:left;max-width:100%}
 .airtm .badge{width:30px!important;height:30px!important;min-width:30px;font-size:10px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px #ffffff14}.airtn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px dashed #ff4fd855}
 .airtm:hover .airtn,.airtm:focus-visible .airtn{color:#ff9ce9;border-bottom-color:#ff9ce9}.airi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -5279,6 +5301,11 @@ function airClip(g){const key=g.id+'|'+g.vbrk,have=CLIPC[g.id];if(have&&have.key
   const snd=el('button','🔇 Tap for sound','airclipsnd');snd.type='button';snd.onclick=e=>{e.stopPropagation();v.muted=!v.muted;snd.textContent=v.muted?'🔇 Tap for sound':'🔊 Sound on';if(!v.muted)v.play().catch(()=>{});};
   v.onclick=e=>{e.stopPropagation();snd.click();};w.onclick=e=>e.stopPropagation();
   const box=el('div',null,'airclipv');box.append(v,snd);w.append(box);v.play().catch(()=>{});CLIPC[g.id]={key,el:w};return w;}
+function airBars(){const q=el('span',null,'airbq');q.setAttribute('aria-hidden','true');q.append(el('i'),el('i'),el('i'));return q;}
+function airSoon(g){let st=null;try{const x=(D.games||[]).find(y=>(y.id||y.name)===g.id);st=x&&x.start?new Date(x.start):null;}catch(e){}   // fix668
+  if(!st||isNaN(st))return {txt:'At tip-off',at:''};const m=Math.round((st-Date.now())/6e4),at=st.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  return {txt:m<=1?'Any minute':m<60?'In '+m+'m':m<24*60?'In '+Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':at,at};}
+setInterval(()=>{try{document.querySelectorAll('.mjair').forEach(b=>{b.dataset.ak='';});if(typeof drawAir==='function'&&document.querySelector('.airbtn.soon'))drawAir();}catch(e){}},60000);   // fix668: the countdown ticks
 function drawAir(){const R=RAD.feed,gs=((R&&R.games)||[]).filter(g=>g.why!=='free'&&(g.state==='LIVE'||g.state==='UPCOMING'||(g.lines||[]).length));   // fix565: free-voice games live on their game cards
   const ak=JSON.stringify([gs.map(g=>[g.id,g.state,g.why,((g.lines||[]).slice(-1)[0]||{}).id||'',g.teams,(g.take||{}).id||0,g.vbrk||'']),RAD.gid,!!(R&&R.on_air),RAD.cur&&RAD.cur.id]);   // fix566: last line's id (the feed keeps 14 lines, so the count stopped changing and the box froze)   // fix541: redraw only when something changed (no flicker)
   const boxes=[...document.querySelectorAll('.mjair')].filter(b=>b.dataset.ak!==ak||!b.firstChild===!!gs.length);
@@ -5290,7 +5317,14 @@ function drawAir(){const R=RAD.feed,gs=((R&&R.games)||[]).filter(g=>g.why!=='fre
       if(g.state==='LIVE'&&(g.lines||[]).length)info.append(el('span','“'+(g.lines[g.lines.length-1].text||'').slice(0,90)+'”','airq'));
       if(g.state==='LIVE'){const al=airVizLine(g);const vz=al&&airViz(Object.assign({},al,{league:g.league}),g.teams,'air'+bi+'|'+g.id);if(vz)info.append(vz);}
       if(g.state==='LIVE'&&g.vbrk&&bi===0){try{const cv=airClip(g);if(cv)info.append(cv);}catch(e){}}   // fix596: her videos during breaks (one box only, so it never plays twice)   // fix562: the play, animated
-      const b=el('button',g.id===RAD.gid?'■ Stop':'▶ Listen','airbtn'+(g.id===RAD.gid?' on':''));b.type='button';b.disabled=g.state==='UPCOMING';b.onclick=e=>{e.stopPropagation();g.id===RAD.gid?radioStop():radioListen(g.id);};r.append(info,b);
+      // fix668 (owner: "can we jazz this up a bit it doesn't scream press me"): before tip-off the button was a greyed-out
+      // "Listen". Now: live = big glowing "LISTEN LIVE" with a pulse ring and moving bars; upcoming = a bright countdown
+      // you can tap (tells you when she goes on); playing = Stop with live bars.
+      const on=g.id===RAD.gid,soon=g.state==='UPCOMING';const b=el('button',null,'airbtn'+(on?' on':soon?' soon':' go'));b.type='button';
+      if(on){b.append(airBars(),el('span','Stop'));b.setAttribute('aria-label','Stop Mohjeta Live');}
+      else if(soon){const cd=airSoon(g);b.append(el('span','⏰','airbi'),el('span',cd.txt));b.setAttribute('aria-label','She goes live at tip-off '+cd.at);}
+      else{b.append(el('span','▶','airbi'),el('span','LISTEN LIVE'));b.setAttribute('aria-label','Listen to Mohjeta Live');}
+      b.onclick=e=>{e.stopPropagation();if(soon){const cd=airSoon(g);b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');try{toast('🎙 She goes live at tip-off'+(cd.at?' ('+cd.at+')':'')+'. Come back then and tap Listen.');}catch(x){}return;}on?radioStop():radioListen(g.id);};r.append(info,b);
       if(typeof openGame==='function'){r.classList.add('tap');r.tabIndex=0;r.setAttribute('role','button');r.setAttribute('aria-label','Open the game card: '+(g.name||''));   // fix528: tap the row -> game card
         r.onclick=()=>openGame(g.id);r.onkeydown=e=>{if(e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openGame(g.id);}};}c.append(r);
       if(g.take&&g.take.id){try{c.append(takeCard(g.take,{live:true}));}catch(e){}}}   // fix591: her live question
