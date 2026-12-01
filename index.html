@@ -988,6 +988,27 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 .tphead.tpart .big{width:min(300px,74vw)!important;height:min(300px,74vw)!important;object-fit:cover;border-radius:24px;margin:0 auto 10px;display:block;box-shadow:0 18px 36px -12px rgba(0,0,0,.85),0 0 0 2px var(--tc,#444),0 0 28px -6px var(--tc,#444)}
 .tplive{margin:4px 0 8px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-size:14px}
 .tplive.on{background:rgba(255,79,216,.12);box-shadow:0 0 0 1px #ff4fd855}.tplivetag{font-size:11px;font-weight:800;letter-spacing:.1em;color:#ff4fd8}.tplive:not(.on) .tplivetag{color:var(--dim,#9d8fb5)}
+
+/* fix669 (owner: "maybe give the borders around panels a makeover"): every panel gets a lit 1.5px gradient edge (pink -> violet -> gold),
+   a top highlight and a soft pink glow; game tiles' edges have a slowly travelling light (conic, @property --edg; staggered);
+   hover/tap lifts them. Motion off for reduced-motion. */
+@property --edg{syntax:'<angle>';inherits:false;initial-value:0deg}
+.airdot{width:8px;height:8px;border-radius:50%;background:#ffc83d;animation:airdotp 1.8s ease-out infinite;flex:none}
+@keyframes airdotp{0%{box-shadow:0 0 0 0 #ffc83daa}100%{box-shadow:0 0 0 8px #ffc83d00}}
+.card,.rteaser,.stile{position:relative}
+.card{border-color:transparent!important;border-radius:18px;box-shadow:inset 0 1px 0 #ffffff14,0 0 22px -8px #ff4fd866,0 14px 30px -16px #8a2be2aa;transition:box-shadow .25s,transform .2s}
+.card:not(.airc)::before,.rteaser::before,.stile::before{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:linear-gradient(140deg,#ff4fd8,#b44dff 30%,#5b2a9a 50%,#b44dff 70%,#ffc83d);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.card.tap::before{background:conic-gradient(from var(--edg),#ff4fd8,#b44dff 18%,#4a2280 35%,#4a2280 55%,#ffc83d 70%,#ff4fd8 85%,#ff4fd8);animation:edgespin 7s linear infinite}
+.card.tap:nth-child(3n+2)::before{animation-delay:-2.3s}.card.tap:nth-child(3n)::before{animation-delay:-4.6s}
+@keyframes edgespin{to{--edg:360deg}}
+.card:not(.airc)::after{content:'';position:absolute;top:0;left:24px;right:24px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,#fff,transparent);opacity:.45}
+.card.tap:hover,.card.tap:focus-visible{box-shadow:inset 0 1px 0 #ffffff1a,0 0 28px -6px #ff4fd899,0 16px 34px -14px #8a2be2cc;transform:translateY(-2px)}
+.card.tap:active{transform:scale(.985)}
+.rteaser,.stile{border-color:transparent!important}
+.mpick{border-color:transparent!important;background:linear-gradient(160deg,#21113a,#140b22) padding-box,linear-gradient(135deg,#ff4fd8aa,#8a2be255 45%,#39ff88aa) border-box!important;box-shadow:inset 0 1px 0 #ffffff14,0 0 14px -6px #39ff8866}
+@media (prefers-reduced-motion:reduce){.card.tap::before,.airdot{animation:none}.card.tap:hover{transform:none}}
 </style>
 <script id="fix656">/* fix656: dropdowns stayed open only a second. Live refresh rebuilt the page every few seconds:
    (1) fold-outs (<details>) came back closed -> remember each one's open/closed state and re-apply it to the rebuilt copy;
@@ -5302,7 +5323,9 @@ function airClip(g){const key=g.id+'|'+g.vbrk,have=CLIPC[g.id];if(have&&have.key
   v.onclick=e=>{e.stopPropagation();snd.click();};w.onclick=e=>e.stopPropagation();
   const box=el('div',null,'airclipv');box.append(v,snd);w.append(box);v.play().catch(()=>{});CLIPC[g.id]={key,el:w};return w;}
 function airBars(){const q=el('span',null,'airbq');q.setAttribute('aria-hidden','true');q.append(el('i'),el('i'),el('i'));return q;}
-function airSoon(g){let st=null;try{const x=(D.games||[]).find(y=>(y.id||y.name)===g.id);st=x&&x.start?new Date(x.start):null;}catch(e){}   // fix668
+function airSoon(g){let st=null;try{const nm=t=>String((t&&(t.name||t))||'').toLowerCase(),gt=(g.teams||[]).map(nm).filter(Boolean);   // fix668 (fix669: ids can be numbers; else match by teams / name)
+    const x=(D.games||[]).find(y=>String(y.id||y.name)===String(g.id))||(D.games||[]).find(y=>y.state==='UPCOMING'&&((g.name&&y.name===g.name)||(gt.length===2&&gt.every(t=>(y.teams||[]).some(u=>nm(u)===t||nm(u).includes(t)||t.includes(nm(u)))))));
+    st=x&&x.start?new Date(x.start):null;}catch(e){}
   if(!st||isNaN(st))return {txt:'At tip-off',at:''};const m=Math.round((st-Date.now())/6e4),at=st.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   return {txt:m<=1?'Any minute':m<60?'In '+m+'m':m<24*60?'In '+Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':at,at};}
 setInterval(()=>{try{document.querySelectorAll('.mjair').forEach(b=>{b.dataset.ak='';});if(typeof drawAir==='function'&&document.querySelector('.airbtn.soon'))drawAir();}catch(e){}},60000);   // fix668: the countdown ticks
@@ -5322,7 +5345,7 @@ function drawAir(){const R=RAD.feed,gs=((R&&R.games)||[]).filter(g=>g.why!=='fre
       // you can tap (tells you when she goes on); playing = Stop with live bars.
       const on=g.id===RAD.gid,soon=g.state==='UPCOMING';const b=el('button',null,'airbtn'+(on?' on':soon?' soon':' go'));b.type='button';
       if(on){b.append(airBars(),el('span','Stop'));b.setAttribute('aria-label','Stop Mohjeta Live');}
-      else if(soon){const cd=airSoon(g);b.append(el('span','⏰','airbi'),el('span',cd.txt));b.setAttribute('aria-label','She goes live at tip-off '+cd.at);}
+      else if(soon){const cd=airSoon(g);b.append(el('i',null,'airdot'),el('span',cd.txt));b.setAttribute('aria-label','She goes live at tip-off '+cd.at);}
       else{b.append(el('span','▶','airbi'),el('span','LISTEN LIVE'));b.setAttribute('aria-label','Listen to Mohjeta Live');}
       b.onclick=e=>{e.stopPropagation();if(soon){const cd=airSoon(g);b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');try{toast('🎙 She goes live at tip-off'+(cd.at?' ('+cd.at+')':'')+'. Come back then and tap Listen.');}catch(x){}return;}on?radioStop():radioListen(g.id);};r.append(info,b);
       if(typeof openGame==='function'){r.classList.add('tap');r.tabIndex=0;r.setAttribute('role','button');r.setAttribute('aria-label','Open the game card: '+(g.name||''));   // fix528: tap the row -> game card
