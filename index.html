@@ -1718,13 +1718,14 @@ const MJL_OCT='M32 2 H68 L98 32 V76 L68 106 H32 L2 76 V32 Z';
 const MJL_CIRCLE='M50 2 A52 52 0 1 1 49.9 2 Z';
 MJC_GLYPH.glove=MJC_GLYPH.glove||'<path d="M-6-8 C-6-11 6-11 7-6 L8 2 C8 6 5 8 1 8 H-4 C-7 8-8 6-8 3 V-1 C-8-3-6-3-6-1 Z" fill="currentColor"/><path d="M-6-1 H4" stroke="#0b0712" stroke-width="1.2"/>';
 MJC_GLYPH.tennis=MJC_GLYPH.tennis||'<circle r="7.5" fill="currentColor"/><path d="M-5.5-5 C-1-2-1 2-5.5 5M5.5-5 C1-2 1 2 5.5 5" fill="none" stroke="#0b0712" stroke-width="1.4"/>';
-const MJL={
+const MJL={   // fix683 (owner: "College should be ncaa"): college rings read NCAA / NCAAW
+
   NFL:{l:'NFL',s:'PRO FOOTBALL',sh:0,a:'#0f6b3a',b:'#ffc83d',g:'football'},
-  NCAAF:{l:'CFB',s:'COLLEGE FOOTBALL',sh:3,a:'#7a1f2b',b:'#f2c14e',g:'football'},
+  NCAAF:{l:'NCAA',s:'COLLEGE FOOTBALL',sh:3,a:'#7a1f2b',b:'#f2c14e',g:'football'},
   NBA:{l:'NBA',s:'PRO HOOPS',sh:'c',a:'#ff6a1a',b:'#2a0f4a',g:'basketball'},
   WNBA:{l:'WNBA',s:'PRO HOOPS',sh:'c',a:'#ff5f7e',b:'#14b8a6',g:'basketball'},
-  NCAAB:{l:'CBB',s:'COLLEGE HOOPS',sh:1,a:'#5b2a9a',b:'#ffc83d',g:'basketball'},
-  NCAAW:{l:'WCBB',s:'COLLEGE HOOPS',sh:1,a:'#c2187a',b:'#ffc83d',g:'basketball'},
+  NCAAB:{l:'NCAA',s:'COLLEGE HOOPS',sh:1,a:'#5b2a9a',b:'#ffc83d',g:'basketball'},
+  NCAAW:{l:'NCAAW',s:'COLLEGE HOOPS',sh:1,a:'#c2187a',b:'#ffc83d',g:'basketball'},
   NHL:{l:'NHL',s:'PRO HOCKEY',sh:1,a:'#0b1d3a',b:'#39d0ff',g:'hockey'},
   MLB:{l:'MLB',s:'BASEBALL',sh:4,a:'#b3122e',b:'#f3ead7',g:'baseball'},
   EPL:{l:'EPL',s:'PREMIER',sh:2,a:'#1d3fa8',b:'#d7dde8',g:'soccer'},
