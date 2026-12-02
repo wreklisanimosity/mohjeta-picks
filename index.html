@@ -2000,7 +2000,7 @@ const api={project,simulate,lineup};if(typeof module!=='undefined'&&module.expor
 
 function simulationScorecard(box,league){   // fix684 (owner: "how close is the simulator score versus the actual score" -> "Yes add that but why only nba"): plain scorecard, every league with graded games
   const sc=D&&D.sim_scorecard,ev=D&&D.simulation_evaluation;let L=(sc&&sc.leagues)||[];
-  if(!L.length&&ev&&ev.graded)L=[{league:'NBA',unit:'pts',games:ev.graded,margin_miss:ev.margin_mae,total_miss:ev.total_mae,legacy:true}];
+  if(!L.length&&ev&&ev.graded)L=[{league:'NBA',unit:'pts',games:ev.graded,margin_miss:Math.round(ev.margin_mae*10)/10,total_miss:Math.round(ev.total_mae*10)/10,legacy:true}];
   const card=el('div',null,'card simclose');const h=el('h4');h.append(el('span','📏 '),document.createTextNode('How close is the sim?'));card.append(h);
   card.append(el('p','Her first simulation for each game, saved before it starts, checked against the final score. Your what-if changes are not graded.','hint small'));
   if(!L.length){card.append(el('p','Grading starts as games finish. Check back after tonight.','hint'));box.append(card);return;}
