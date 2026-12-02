@@ -1196,6 +1196,9 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 
 /* fix689: chat list scrolls on its own on phones without dragging the page (and the newest message is in view) */
 #chatBox .chatlist{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:auto}
+
+/* fix690 (owner: "The site is also loading so slow"): animations pause off screen; the deck's hidden cards stay still */
+.hudoff .hud,.hudoff .hud *,.hudoff .mjleague *,.hudoff .mjcrest *{animation-play-state:paused!important}
 </style>
 <script id="fix656">/* fix656: dropdowns stayed open only a second. Live refresh rebuilt the page every few seconds:
    (1) fold-outs (<details>) came back closed -> remember each one's open/closed state and re-apply it to the rebuilt copy;
@@ -1556,7 +1559,8 @@ function teamLive(name,lazy){const team=name==='Los Angeles Clippers'?'LA Clippe
   if(!f||!LIVE_PORTRAITS.has(f)||matchMedia('(prefers-reduced-motion: reduce)').matches)return teamBadge(name);
   const v=document.createElement('video');v.className='badge team-portrait live';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');
   v.setAttribute('muted','');v.poster='portraits/'+f+'.webp?v=2';v.setAttribute('aria-hidden','true');
-  if(lazy&&LIVE_IO){v.preload='none';v.dataset.src='portraits/'+f+'.mp4?v=3';LIVE_IO.observe(v);}
+  if(lazy==='deck'){v.preload='none';v.dataset.src='portraits/'+f+'.mp4?v=3';}   // fix690: the deck loads a card's video only when it reaches the top 2
+  else if(lazy&&LIVE_IO){v.preload='none';v.dataset.src='portraits/'+f+'.mp4?v=3';LIVE_IO.observe(v);}
   else{v.autoplay=true;v.setAttribute('autoplay','');v.preload='metadata';v.src='portraits/'+f+'.mp4?v=3';}
   v.onerror=()=>{v.onerror=null;v.replaceWith(teamBadge(name));};return v;}
 function deckCss(){if(document.getElementById('mjdeckcss'))return;const s=document.createElement('style');s.id='mjdeckcss';s.textContent=`
@@ -1616,7 +1620,7 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
   const col=n=>(typeof NHL_COLORS!=='undefined'&&NHL_COLORS[n]&&NHL_COLORS[n][0])||TEAM_COLORS[teamNick(n)]||'#5a2d81';
   const cards=gs.map((g,i)=>{const [a,h]=g.teams;const c=el('div',null,'dk');c.tabIndex=0;c._gid=g.id||g.name;c.style.setProperty('--c1',col(a.name)+'55');c.style.setProperty('--c2',col(h.name)+'55');
     const chance=Math.round((g.pick.chance>1?g.pick.chance:g.pick.chance*100)||0);
-    const side=t=>{const s=el('div',null,'sd');const pf=el('div',null,'pf');pf.style.setProperty('--tc',col(t.name));pf.append(teamLive(t.name));
+    const side=t=>{const s=el('div',null,'sd');const pf=el('div',null,'pf');pf.style.setProperty('--tc',col(t.name));pf.append(teamLive(t.name,'deck'));
       // fix613 (owner: "better text for the team names"): city small and spaced, nickname big and bold with a team-color bar
       const pro=/^(NBA|NFL|NHL|MLB|WNBA)$/.test(String(g.league||''));const nk=pro?teamNick(t.name):'';const city=nk&&t.name.endsWith(nk)?t.name.slice(0,-nk.length).trim():'';
       const nm=el('div',null,'nm');nm.style.setProperty('--tc',col(t.name));if(city)nm.append(el('i',city));nm.append(el('b',city?nk:t.name));
@@ -1637,6 +1641,7 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
   {const k=cards.findIndex(c=>c._gid===window.__mjDeckTop);if(k>0)order=order.slice(k).concat(order.slice(0,k));}   // fix611: keep your place when Home refreshes
   function lay(){window.__mjDeckTop=cards[order[0]]._gid;order.forEach((ci,pos)=>{const c=cards[ci];c.style.zIndex=20-pos;c.style.opacity=pos>2?0:1;c.style.pointerEvents=pos?'none':'auto';
       c.style.transform=pos?`translate3d(${pos===1?-16:18}px,${pos*14}px,${-pos*70}px) rotateZ(${pos===1?-4.5:5}deg) scale(${1-pos*.04})`:'';c.style.filter=pos?`brightness(${pos===1?.72:.55})`:'';if(pos)c.classList.remove('flip');
+      if(pos<2)for(const v of c.querySelectorAll('video[data-src]')){v.src=v.dataset.src;v.removeAttribute('data-src');v.preload='auto';}   // fix690
       for(const v of c.querySelectorAll('video')){if(pos===0){v.play().catch(()=>{});}else v.pause();}
       if(pos<3)for(const im of c.querySelectorAll('img[data-src]')){im.src=im.dataset.src;im.removeAttribute('data-src');}});   // fix651
     [...dots.children].forEach((x,i)=>x.classList.toggle('on',i===order[0]));const b=cards[order[0]].querySelector('.bar i');requestAnimationFrame(()=>{b.style.width=b.dataset.w+'%';});}
@@ -3285,7 +3290,8 @@ function hudLift(v){if(!v||!/^#[0-9a-f]{6}/i.test(v))return v||null;let [r,g,b]=
   const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p;};
   return '#'+[f(h+1/3),f(h),f(h-1/3)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');}
 function hudCol(n){try{return (typeof NHL_COLORS!=='undefined'&&NHL_COLORS[n]&&NHL_COLORS[n][0])||simColor(n);}catch(e){return null;}}
-function hudMake(c,a,b,mx,cls){if(!c||c.querySelector(':scope>.hud'))return;const h=el('i',null,'hud');h.setAttribute('aria-hidden','true');h.style.cssText=`--ca:${a};--cb:${b};--hmx:${mx.toFixed(1)}%`;
+const HUDIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle('hudoff',!e.isIntersecting);},{rootMargin:'120px'}):null;   // fix690: frames off screen stop animating
+function hudMake(c,a,b,mx,cls){if(!c||c.querySelector(':scope>.hud'))return;if(HUDIO){c.classList.add('hudoff');HUDIO.observe(c);}const h=el('i',null,'hud');h.setAttribute('aria-hidden','true');h.style.cssText=`--ca:${a};--cb:${b};--hmx:${mx.toFixed(1)}%`;
   for(const k of ['hgl','hr','hsw'])h.append(el('i',null,k));
   for(const k of ['hn t','hn b','hk tl','hk tr','hk bl','hk br','hp l','hp r'])h.append(el('b',null,k));
   c.classList.add('hashud');for(const k of String(cls||'').split(' ').filter(Boolean))c.classList.add(k);c.append(h);}
