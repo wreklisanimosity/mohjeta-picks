@@ -65,7 +65,8 @@
     try{window.MJSound&&MJSound.play&&i>0&&MJSound.play('tap');}catch(e){}}
   function end(done){try{window.MJVoice&&MJVoice.stop();}catch(e){}try{localStorage.setItem(KEY,done?'done':'skipped');}catch(e){}
     if(box)box.remove();box=null;removeEventListener('keydown',onKey);removeEventListener('resize',onResize);
-    const b=$('#nav [data-tab="home"]');if(b&&done)b.click();}
+    const b=$('#nav [data-tab="home"]');if(b&&done)b.click();
+    try{dispatchEvent(new CustomEvent('mohjeta:tourEnd',{detail:{done}}));}catch(e){}}   // fix686: the page asks "Who's your team?" next
   function start(){if(box)return;css();i=0;
     box=document.createElement('div');box.id='mjTour';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','App tour');
     ring=document.createElement('div');ring.className='tr-ring none';card=document.createElement('div');card.className='tr-card';
