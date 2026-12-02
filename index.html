@@ -1165,6 +1165,17 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
    no blend mode, solid face. */
 .mjdeck .hud .hgl{display:none!important}.mjdeck .hud .hsw{mix-blend-mode:normal!important}
 .mjdeck .fc.fr{background-color:#0c0714!important}.mjdeck .fc.fr.hashud{isolation:auto}
+
+/* fix686: Who's your team? welcome */
+.welcomeban{display:flex;justify-content:center;gap:4px;margin:-4px 0 6px}.welcomeban .wbring{width:66px;height:66px}
+
+/* fix686: Mohjeta Live "Previously" */
+.aircatch{margin-top:8px;border-radius:12px;background:#0d0716;box-shadow:inset 0 0 0 1px #ffffff14;padding:2px 10px}
+.aircatch summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:7px 0;font-weight:800;font-size:13px;list-style:none}.aircatch summary::-webkit-details-marker{display:none}
+.aircatch summary::after{content:'⌄';margin-left:auto;transition:transform .2s}.aircatch[open] summary::after{transform:rotate(180deg)}
+.acrow{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-top:1px solid #ffffff10}
+.acplay{flex:none;width:28px;height:28px;border-radius:50%;border:0;color:#fff;font-size:11px;cursor:pointer;background:linear-gradient(135deg,#ff4fd8,#8a2be2);box-shadow:0 0 10px -2px #ff4fd8}
+.acplay.on{background:linear-gradient(135deg,#ff2d55,#ff4fd8)}.actx{font-size:12.5px;font-style:italic;color:#f3e6ff;line-height:1.35}.acdot{width:28px;text-align:center;opacity:.4}
 </style>
 <script id="fix656">/* fix656: dropdowns stayed open only a second. Live refresh rebuilt the page every few seconds:
    (1) fold-outs (<details>) came back closed -> remember each one's open/closed state and re-apply it to the rebuilt copy;
@@ -5727,6 +5738,18 @@ function airSoon(g){let st=null;try{const nm=t=>String((t&&(t.name||t))||'').toL
   if(!st||isNaN(st)){if(!airSoon._t&&(airSoon._n=(airSoon._n||0)+1)<=8)airSoon._t=setTimeout(()=>{airSoon._t=0;try{document.querySelectorAll('.mjair').forEach(b=>{b.dataset.ak='';});drawAir();}catch(e){}},2500);return {txt:'At tip-off',at:''};}   // fix681: the box can draw before the game list loads; try again shortlyconst m=Math.round((st-Date.now())/6e4),at=st.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   return {txt:m<=1?'Any minute':m<60?'In '+m+'m':m<24*60?'In '+Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':at,at};}
 setInterval(()=>{try{document.querySelectorAll('.mjair').forEach(b=>{b.dataset.ak='';});if(typeof drawAir==='function'&&document.querySelector('.airbtn.soon'))drawAir();}catch(e){}},60000);   // fix668: the countdown ticks
+// fix686 (owner: "Mohjeta Live 'previously' recap / Listen buttons"): a fold under each live game with her earlier calls, newest first,
+// each with its own ▶ (plays just that clip; does not touch the live stream). Open/closed is remembered per game.
+const AIRCATCH={};let airClipAu=null;
+function airCatch(g){const L=(g.lines||[]).slice(0,-1).slice(-6).reverse();const d=el('details',null,'aircatch');d.open=!!AIRCATCH[g.id];
+  d.addEventListener('toggle',()=>{AIRCATCH[g.id]=d.open;});d.onclick=e=>e.stopPropagation();
+  const sm=el('summary');sm.append(el('span','📜 Previously'),el('small',L.length+' earlier call'+(L.length===1?'':'s'),'hint'));d.append(sm);
+  for(const l of L){const r=el('div',null,'acrow');const t=el('span','“'+String(l.text||'').slice(0,120)+'”','actx');
+    if(l.url){const b=el('button','▶','acplay');b.type='button';b.setAttribute('aria-label','Play this call');
+      b.onclick=e=>{e.stopPropagation();try{if(airClipAu){airClipAu.pause();}airClipAu=new Audio(l.url);airClipAu.volume=RAD.au?.6:1;airClipAu.play().catch(()=>toast('Tap again to play'));
+        document.querySelectorAll('.acplay.on').forEach(x=>{x.classList.remove('on');x.textContent='▶';});b.classList.add('on');b.textContent='■';airClipAu.onended=()=>{b.classList.remove('on');b.textContent='▶';};}catch(x){}};r.append(b);}
+    else r.append(el('span','·','acdot'));r.append(t);d.append(r);}
+  return d;}
 function drawAir(){const R=RAD.feed,gs=((R&&R.games)||[]).filter(g=>g.why!=='free'&&(g.state==='LIVE'||g.state==='UPCOMING'||(g.lines||[]).length));   // fix565: free-voice games live on their game cards
   const ak=JSON.stringify([gs.map(g=>[g.id,g.state,g.why,((g.lines||[]).slice(-1)[0]||{}).id||'',g.teams,(g.take||{}).id||0,g.vbrk||'']),RAD.gid,!!(R&&R.on_air),RAD.cur&&RAD.cur.id]);   // fix566: last line's id (the feed keeps 14 lines, so the count stopped changing and the box froze)   // fix541: redraw only when something changed (no flicker)
   const boxes=[...document.querySelectorAll('.mjair')].filter(b=>b.dataset.ak!==ak||!b.firstChild===!!gs.length);
@@ -5736,6 +5759,7 @@ function drawAir(){const R=RAD.feed,gs=((R&&R.games)||[]).filter(g=>g.why!=='fre
     for(const g of gs){const r=el('div',null,'airrow'+(g.id===RAD.gid?' on':''));const info=el('div',null,'airi');info.append(airName(g),
         el('span',g.state==='LIVE'?(g.why==='crunch'?'🔥 Crunch time':'● Live now'):g.state==='UPCOMING'?'She calls this one tonight':'Final','airst'+(g.state==='LIVE'?' live':'')));
       if(g.state==='LIVE'&&(g.lines||[]).length)info.append(el('span','“'+(g.lines[g.lines.length-1].text||'').slice(0,90)+'”','airq'));
+      if(g.state==='LIVE'&&(g.lines||[]).length>1){try{info.append(airCatch(g));}catch(e){}}   // fix686: "Previously…" catch-up
       if(g.state==='LIVE'){const al=airVizLine(g);const vz=al&&airViz(Object.assign({},al,{league:g.league}),g.teams,'air'+bi+'|'+g.id);if(vz)info.append(vz);}
       if(g.state==='LIVE'&&g.vbrk&&bi===0){try{const cv=airClip(g);if(cv)info.append(cv);}catch(e){}}   // fix596: her videos during breaks (one box only, so it never plays twice)   // fix562: the play, animated
       // fix668 (owner: "can we jazz this up a bit it doesn't scream press me"): before tip-off the button was a greyed-out
@@ -6581,6 +6605,15 @@ function homeFavBlock(){const L=favList();const w=el('div',null,'favblock');
   if(EVO.score==null||!TEAMPG)Promise.all([evoScore(),loadTeams2()]).then(()=>{try{if(!w.isConnected)return;const nw=homeFavBlock();w.replaceWith(nw);tfxApply();}catch(e){}});
   return w;}
 
+// fix686 (owner: "first-time Who's your team? welcome"): right after the first-visit tour (or, for visitors who never picked a
+// team, once on a later visit), the favorite-team picker opens as a welcome: "Who's your team?". Asked once per phone.
+function welcomeTeams(why){try{if(favList().length||localStorage.getItem('mohjeta.askTeams'))return;localStorage.setItem('mohjeta.askTeams',why||'1');}catch(e){return;}
+  if(document.querySelector('#mjTour,.gate:not([hidden]),#sheet.on'))return;
+  openFavPicker();setTimeout(()=>{const w=$('favPick');if(!w)return;const h=w.querySelector('h2'),p=w.querySelector('p');
+    if(h)h.textContent="🏆 Who's your team?";if(p)p.textContent='Pick one per league. Mohjeta builds your Home around them: their games first, their ring and colors, alerts when they play, and team rewards.';
+    const ban=el('div',null,'welcomeban');try{for(const lg of ['NFL','NBA','NHL','NCAAB'])ban.append(mjLeague(lg,'wbring'));}catch(e){}w.insertBefore(ban,h);},60);}
+addEventListener('mohjeta:tourEnd',()=>setTimeout(()=>welcomeTeams('tour'),700));
+setTimeout(()=>{let t=null;try{t=localStorage.getItem('mohjeta.tour2');}catch(e){}if(t)welcomeTeams('later');},25000);
 async function openFavPicker(){openSheet(()=>{const w=el('div');w.id='favPick';w.append(el('h2','⭐ Your favorite teams'),el('p','One per league. Your favorites show on Home, get followed for alerts, and unlock team rewards as you use the site for them.','hint small'));
     const box=el('div');w.append(box);box.append(el('p','Loading teams…','hint'));return w;},'Favorite teams');
   const T=await loadTeams2();const box=$('favPick')&&$('favPick').lastChild;if(!box)return;let lg=Object.keys(T.leagues||{})[0]||'NBA';let q='';
