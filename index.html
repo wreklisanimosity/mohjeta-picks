@@ -1193,6 +1193,9 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 .socsb{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;padding:10px 14px;border-radius:12px;background:#000;font-weight:900;font-size:18px}.socsb b{color:#39ff88;font-family:ui-monospace,monospace}.socsb.fin b{color:#ffc83d}
 .soclog{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto}.socgoal{padding:6px 10px;border-radius:10px;font-weight:800;background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 45%,transparent),transparent)}
 .socft{padding:8px 10px;border-radius:10px;font-weight:900;color:#ffc83d;background:#1a1206}
+
+/* fix689: chat list scrolls on its own on phones without dragging the page (and the newest message is in view) */
+#chatBox .chatlist{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:auto}
 </style>
 <script id="fix656">/* fix656: dropdowns stayed open only a second. Live refresh rebuilt the page every few seconds:
    (1) fold-outs (<details>) came back closed -> remember each one's open/closed state and re-apply it to the rebuilt copy;
@@ -2847,20 +2850,21 @@ function applyLive(L){if(L&&L.radio){try{radioFeed(L.radio);}catch(e){}}if(!D||!
   const u=$('updated');u.classList.remove('stale');u.textContent='● Live '+hm(L.updated);u.classList.add('livedot');mjStale();}
 const BAD=/\b(fuck|shit|bitch|cunt|nigg\w*|fag\w*|retard\w*)\b/gi;
 function clean(t){return String(t).replace(BAD,m=>m[0]+'*'.repeat(m.length-1));}
-async function openChat(){chatRoom=window._nextRoom||'lobby';window._nextRoom=null;   // fix413: game chat rooms
+let chatGen=0;   // fix689: openChat can run several times at once (route, sign-in, refresh); only the newest one may draw
+async function openChat(){const gen=++chatGen;const stale=()=>gen!==chatGen;chatRoom=window._nextRoom||'lobby';window._nextRoom=null;   // fix413: game chat rooms
   const box=$('chatBox');box.replaceChildren(el('p','Loading chat…','hint'));
-  try{await supa();}catch(e){box.replaceChildren(el('p','Chat is being set up. Check back soon.','hint'));return;}
+  try{await supa();}catch(e){if(!stale())box.replaceChildren(el('p','Chat is being set up. Check back soon.','hint'));return;}if(stale())return;
   const sel=$('chatRoom');sel.replaceChildren();const rooms=[['lobby','🏟️ Lobby']].concat((D&&D.games||[]).filter(g=>g.event&&(g.state==='LIVE'||g.state==='UPCOMING')).map(g=>['game:'+g.event,(g.state==='LIVE'?'● ':'')+sname(g.league)+' · '+g.name]));
   if(!rooms.some(r=>r[0]===chatRoom))rooms.push([chatRoom,'Game chat']);for(const [v,l] of rooms){const o=el('option',l);o.value=v;sel.append(o);}sel.value=chatRoom;sel.onchange=()=>{window._nextRoom=sel.value;openChat();};sel.hidden=rooms.length<2;   // fix413: lobby + a room per game
-  const {data:ses}=await sb.auth.getSession();me=ses&&ses.session&&ses.session.user||null;
-  if(me&&!myProfile){const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();myProfile=data||null;syncPic();retrack();}
+  const {data:ses}=await sb.auth.getSession();me=ses&&ses.session&&ses.session.user||null;if(stale())return;
+  if(me&&!myProfile){const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();myProfile=data||null;syncPic();retrack();}if(stale())return;
   if(me&&myProfile)syncBadges();
   box.replaceChildren();const list=el('div',null,'chatlist');list.id='chatList';box.append(list);
   // fix351 (owner: "@ people in chat ... the chat is kinda bland"): bubbles grouped by person, day lines, @mentions
   // (highlighted; the person gets a ping), quick reactions, who's here now, emoji bar. supabase_chat2.sql adds
   // messages.mentions (set by the server from the text) and message_reactions; without it chat works as before.
   const tries=['id,user_id,name,body,hidden,created_at,mentions,profiles(avatar_url,role,badge_show,title)','id,user_id,name,body,hidden,created_at,mentions,profiles(avatar_url,role,badge_show)','id,user_id,name,body,hidden,created_at,profiles(avatar_url,role)','id,user_id,name,body,hidden,created_at,profiles(avatar_url)','id,user_id,name,body,hidden,created_at'];
-  let msgs=null,error=null;for(const cols of tries){({data:msgs,error}=await sb.from('messages').select(cols).eq('room',chatRoom).order('created_at',{ascending:false}).limit(80));if(!error)break;}
+  let msgs=null,error=null;for(const cols of tries){({data:msgs,error}=await sb.from('messages').select(cols).eq('room',chatRoom).order('created_at',{ascending:false}).limit(80));if(stale())return;if(!error)break;}
   for(const m of msgs||[]){if(m.profiles&&m.profiles.avatar_url)PICS[m.user_id]=m.profiles.avatar_url;if(m.profiles&&m.profiles.role)ROLES[m.user_id]=m.profiles.role;if(m.profiles&&Array.isArray(m.profiles.badge_show))BADGE_SHOW[m.user_id]=m.profiles.badge_show;if(m.profiles&&m.profiles.title)TITLES[m.user_id]=m.profiles.title;chatName(m.name);}
   if(myProfile)chatName(myProfile.display_name);
   if(error){list.append(el('p','Chat could not load right now.','hint'));}
@@ -2878,7 +2882,7 @@ async function openChat(){chatRoom=window._nextRoom||'lobby';window._nextRoom=nu
     .on('postgres_changes',{event:'*',schema:'public',table:'message_reactions'},p=>{const r=p.new&&p.new.message_id?p.new:p.old;if(!r||!r.message_id)return;
       const set=((RX[r.message_id]=RX[r.message_id]||{})[r.emoji]=RX[r.message_id][r.emoji]||new Set());if(p.eventType==='DELETE')set.delete(r.user_id);else set.add(r.user_id);drawReacts(r.message_id);})
     .subscribe();
-  lounge();box.append(composer());unread=0;badgeCount();drawChallenges();loadChamps();}
+  box.querySelectorAll('.lounge-composer').forEach(x=>x.remove());lounge();box.append(composer());requestAnimationFrame(()=>{list.scrollTop=list.scrollHeight;});unread=0;badgeCount();drawChallenges();loadChamps();}
 let ROLES={},RX={},CHAT_NAMES=new Set(),loungeCh=null;
 const REACTS=['🔥','💯','😂','👀','🎯','🙌'];
 function chatName(n){if(n&&String(n).length>=2)CHAT_NAMES.add(String(n));}
