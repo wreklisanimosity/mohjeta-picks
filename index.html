@@ -1143,6 +1143,11 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 #tdChips button.haslg{padding-top:6px;padding-bottom:6px}.mjl-chip{width:44px;height:44px;vertical-align:middle;margin:-10px 6px -10px -12px}
 .league .mjl-mini{width:38px;height:38px;vertical-align:middle;margin:-10px 4px -10px -8px}
 @media (max-width:420px){.tdhero .tdring{width:108px}.tdherot b{font-size:22px}}
+
+/* fix682 (owner: "I want the ring to replace the sport title and make the rings bigger so you can see the sport") */
+.league.ringonly{display:block;line-height:0;margin:-8px 0 -10px -6px}.league.ringonly .mjl-mini{width:78px;height:78px;margin:0;vertical-align:top}
+.mtop:has(.ringonly){align-items:flex-start}
+.card.hashud .hud .hk.tl{display:none}
 </style>
 <script id="fix656">/* fix656: dropdowns stayed open only a second. Live refresh rebuilt the page every few seconds:
    (1) fold-outs (<details>) came back closed -> remember each one's open/closed state and re-apply it to the rebuilt copy;
@@ -3209,7 +3214,7 @@ function hudTeamTile(b,n){try{let a=hudLift(hudCol(n))||'#ff4fd8';let c2=null;tr
 function hudSolo(c,col,col2,cls){try{const a=hudLift(col)||'#ff4fd8';let b=hudLift(col2)||'#ffc83d';if(a.toLowerCase()===b.toLowerCase())b='#ffc83d';hudMake(c,a,b,50,cls);}catch(e){}}
 function miniCard(g){const c=el('article',null,'card tap mini');c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',(g.name||'Game')+': open the full breakdown');
   c.onclick=()=>openGame(g.id||g.name);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGame(g.id||g.name);}};
-  const top=el('div',null,'mtop');{const lgl=el('span',null,'league');try{lgl.append(mjLeague(g.league,'mjl-mini'));}catch(e){lgl.append(sportIcon(g.league)+' ');}lgl.append(sname(g.league).toUpperCase());top.append(lgl);}
+  const top=el('div',null,'mtop');{const lgl=el('span',null,'league');try{lgl.append(mjLeague(g.league,'mjl-mini'));lgl.classList.add('ringonly');lgl.title=sname(g.league);lgl.setAttribute('aria-label',sname(g.league));}catch(e){lgl.append(sportIcon(g.league)+' '+sname(g.league).toUpperCase());}top.append(lgl);}   // fix682: the ring replaces the sport name
   top.append(g.state==='LIVE'?el('span','● LIVE','lv'):el('span',when(g.start),'when'));c.append(top);
   {const ts=g.teams||[];const face=el('div',null,'mface');   // fix367 (owner): big logos, one each side; name under one, over the other
     ts.slice(0,2).forEach((t,i)=>{const sd=el('div',null,'mside '+(i?'mright':'mleft')+(g.pick&&g.pick.team===t.name?' mine':''));const nm=el('span',shortTeam(t.name),'mnm');{const lw=Math.max(0,...String(shortTeam(t.name)).split(/\s+/).map(x=>x.length));if(lw>=11)nm.classList.add('lw2');else if(lw>=8)nm.classList.add('lw');}   // fix385: long names shrink, never split mid-word
