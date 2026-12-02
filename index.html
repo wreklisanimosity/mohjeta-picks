@@ -1123,6 +1123,11 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 @keyframes mjlfire{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.4) rotate(45deg)}}
 @keyframes mjlgem{0%,100%{opacity:.5}50%{opacity:1}}
 .mjring{overflow:visible}
+
+/* fix678: jeweled league names */
+.mjleague .mjlname{animation:mjlname 3.2s ease-in-out infinite}
+@keyframes mjlname{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+@media (prefers-reduced-motion:reduce){.mjleague .mjlname{animation:none}}
 </style>
 <script id="fix656">/* fix656: dropdowns stayed open only a second. Live refresh rebuilt the page every few seconds:
    (1) fold-outs (<details>) came back closed -> remember each one's open/closed state and re-apply it to the rebuilt copy;
@@ -1685,7 +1690,7 @@ function mjCrest(name,league,cls,opt){const n=String(name||'?'),h=mjcHash(n),[a,
       <text x="50" y="${85+rfs*0.36}" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${rfs.toFixed(1)}" letter-spacing=".6" fill="${ribTxt}">${rib}</text></g>`;
   sv.style.animationDelay=(-(h%4000)/1000)+'s';return sv;}
 window.MJ_crest=mjCrest;
-// fix675/676 (owner: "Can we get logos for ... all the leagues" -> "Not the official logo but just one unique to us" -> "No I meant for the
+// fix675 (owner: "Can we get logos for ... all the leagues" -> "Not the official logo but just one unique to us" -> "No I meant for the
 // different leagues"): mjLeague(league) draws Mohjeta's own emblem for each league: its own shape, two colors, a sport glyph, a short
 // label and a ribbon, with the crest shine. Our drawing (no league marks); shown in the sport tiles (SportArt), game tile headers and the
 // Teams page league chips.
@@ -1718,6 +1723,12 @@ const MJL={
   ATP:{l:'ATP',s:'TENNIS',sh:'c',a:'#0f2a5c',b:'#d7ff3a',g:'tennis'},
   WTA:{l:'WTA',s:'TENNIS',sh:'c',a:'#5b1d8a',b:'#d7ff3a',g:'tennis'}};
 let mjlUid=0;
+// fix678: each league's name is set in its own jewel (owner: "put the name in the middle in different jewels for each league")
+const MJL_JEWEL={NFL:['#16c060','EMERALD'],NCAAF:['#c0143c','GARNET'],NBA:['#ff8c1a','TOPAZ'],WNBA:['#ff5fa2','PINK SAPPHIRE'],NCAAB:['#9b4dff','AMETHYST'],
+  NCAAW:['#e0409a','TOURMALINE'],NHL:['#2a6bff','SAPPHIRE'],MLB:['#e8102e','RUBY'],EPL:['#4a5cff','TANZANITE'],MLS:['#2fe0d0','AQUAMARINE'],UCL:['#eef3fb','DIAMOND'],
+  UEL:['#ff7a00','FIRE OPAL'],UECL:['#22c55e','JADE'],'LA LIGA':['#ffb000','CITRINE'],'SERIE A':['#4fb3ff','BLUE TOPAZ'],BUNDESLIGA:['#d1101f','RUBY'],
+  'LIGUE 1':['#b6ff3a','PERIDOT'],'EFL CHAMP':['#ffc83d','YELLOW DIAMOND'],UFC:['#eef3fb','BLACK DIAMOND'],MMA:['#ff6ad5','PINK DIAMOND'],BOXING:['#b3001b','BLOOD RUBY'],
+  ATP:['#c6ff3a','PERIDOT'],WTA:['#b86bff','AMETHYST']};
 const MJL_MOTIF={   // decorations behind the emblem, by glyph (sport)
   football:(c)=>`<g fill="${c}" opacity=".95"><path d="M6 42 C-18 32-24 12-20 0 C-12 14-2 18 8 20 C-4 26-6 32 6 42Z"/><path d="M4 56 C-20 50-28 34-26 22 C-18 34-6 38 6 40 C-4 44-6 50 4 56Z" opacity=".8"/><path d="M4 68 C-16 66-24 54-24 46 C-16 54-6 56 4 56Z" opacity=".6"/>
     <path d="M94 42 C118 32 124 12 120 0 C112 14 102 18 92 20 C104 26 106 32 94 42Z"/><path d="M96 56 C120 50 128 34 126 22 C118 34 106 38 94 40 C104 44 106 50 96 56Z" opacity=".8"/><path d="M96 68 C116 66 124 54 124 46 C116 54 106 56 96 56Z" opacity=".6"/></g>`,
@@ -1738,8 +1749,8 @@ function mjlPoly(kind,cx,cy,r){if(kind==='c')return `M${cx} ${cy-r} A${r} ${r} 0
   if(kind==='sq'){const q=r*.92,c=r*.32;return `M${cx-q+c} ${cy-q} H${cx+q-c} Q${cx+q} ${cy-q} ${cx+q} ${cy-q+c} V${cy+q-c} Q${cx+q} ${cy+q} ${cx+q-c} ${cy+q} H${cx-q+c} Q${cx-q} ${cy+q} ${cx-q} ${cy+q-c} V${cy-q+c} Q${cx-q} ${cy-q} ${cx-q+c} ${cy-q}Z`;}
   return 'M'+Array.from({length:n},(_,i)=>{const t=rot+i*2*Math.PI/n-Math.PI/2;return (cx+rr*Math.cos(t)).toFixed(1)+' '+(cy+rr*Math.sin(t)).toFixed(1);}).join(' L')+'Z';}
 function mjLeague(lg,cls){const k=String(lg||'').toUpperCase(),d=MJL[k]||{l:k.slice(0,4)||'?',s:(typeof sname==='function'?sname(lg):k).toUpperCase().slice(0,14),sh:0,a:'#3a1f6b',b:'#ff4fd8',g:'star'};
-  const id='mjl'+(++mjlUid),hk=mjlHead(d.g),cx=60,cy=54;const gem=(typeof hudLift==='function'&&hudLift(d.a))||d.a;const gem2=mjcDark(d.b)?gem:d.b;
-  const lfs=d.l.length>5?6.4:d.l.length>3?8:9.6,sub=d.s.replace(/[<&]/g,''),sfs=Math.max(5.6,Math.min(7.4,104/(sub.length+4)));
+  const id='mjl'+(++mjlUid),hk=mjlHead(d.g),cx=60,cy=54;const jw=MJL_JEWEL[k]||['#b86bff','AMETHYST'],jc=jw[0],onyx=k==='UFC';const gem=(typeof hudLift==='function'&&hudLift(d.a))||d.a;const gem2=mjcDark(d.b)?gem:d.b;
+  const lfs=Math.max(4.6,Math.min(7,90/((MJL_JEWEL[k]||['','AMETHYST'])[1].length+3))),sub=d.s.replace(/[<&]/g,''),sfs=Math.max(5.6,Math.min(7.4,104/(sub.length+4)));
   const dia=(x,y,r,i)=>{const pts=Array.from({length:8},(_,j)=>{const t=j/8*2*Math.PI;return [x+r*Math.cos(t),y+r*Math.sin(t)];});const tb=Array.from({length:8},(_,j)=>{const t=j/8*2*Math.PI;return [x+r*.45*Math.cos(t),y+r*.45*Math.sin(t)];});
       const sh=['#ffffff','#cfd8e6','#eef3fa','#9fb0c8','#ffffff','#b9c6da','#e3eaf4','#8ea0bb'];let o=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+.7).toFixed(1)}" fill="#c9a43a"/>`;
       for(let j=0;j<8;j++){const a=pts[j],b=pts[(j+1)%8],c=tb[(j+1)%8],e=tb[j];o+=`<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}L${c[0].toFixed(1)} ${c[1].toFixed(1)}L${e[0].toFixed(1)} ${e[1].toFixed(1)}Z" fill="${sh[(j+i)%8]}"/>`;}
@@ -1764,6 +1775,10 @@ function mjLeague(lg,cls){const k=String(lg||'').toUpperCase(),d=MJL[k]||{l:k.sl
     <radialGradient id="${id}g" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${mjlMix(gem,'#ffffff',.35)}"/><stop offset="1" stop-color="${gem}"/></radialGradient><radialGradient id="${id}gl" cx=".3" cy=".25" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
     <radialGradient id="${id}d" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#dfe6f2"/><stop offset="1" stop-color="#8f9ab0"/></radialGradient>
     <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="${id}jg" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="${mjlMix(jc,'#ffffff',.35)}"/><stop offset=".75" stop-color="${jc}"/><stop offset="1" stop-color="${mjlMix(jc,'#000000',.55)}"/></radialGradient>
+    <pattern id="${id}jp" width="3.4" height="3.4" patternUnits="userSpaceOnUse"><rect width="3.4" height="3.4" fill="${mjlMix(jc,'#000000',.6)}"/><circle cx="1.7" cy="1.7" r="1.55" fill="url(#${id}jg)"/><circle cx="1.2" cy="1.15" r=".38" fill="#fff"/></pattern>
+    <pattern id="${id}jp2" width="3.4" height="3.4" patternUnits="userSpaceOnUse" x="1.7" y="1.7"><circle cx="1.7" cy="1.7" r="1.55" fill="url(#${id}jg)"/><circle cx="1.2" cy="1.15" r=".38" fill="#fff"/></pattern>
+    <radialGradient id="${id}ox" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="${onyx?'#3a3a42':mjlMix(d.a,'#000000',.35)}"/><stop offset="1" stop-color="#05030a"/></radialGradient>
     <clipPath id="${id}hc"><path d="${mjlPoly(hk,cx,cy,44)}"/></clipPath>
     <path id="${id}arc" d="M${cx-38} ${cy} A38 38 0 0 1 ${cx+38} ${cy}"/><path id="${id}arc2" d="M${cx-38.5} ${cy} A38.5 38.5 0 0 0 ${cx+38.5} ${cy}"/>
     <filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>
@@ -1781,11 +1796,11 @@ function mjLeague(lg,cls){const k=String(lg||'').toUpperCase(),d=MJL[k]||{l:k.sl
   <circle cx="${cx}" cy="${cy}" r="35" fill="#4a3005"/>
   ${halo}
   <circle cx="${cx}" cy="${cy}" r="27.5" fill="url(#${id}au)"/>
-  <circle cx="${cx}" cy="${cy}" r="25" fill="${gdd}"/>${brill}<circle class="mjlgemglint" cx="${cx}" cy="${cy}" r="24" fill="url(#${id}gl)"/>
+  <circle cx="${cx}" cy="${cy}" r="25" fill="url(#${id}ox)"/><circle cx="${cx}" cy="${cy}" r="25" fill="none" stroke="${gem}" stroke-opacity=".5" stroke-width=".8"/><ellipse cx="${cx-8}" cy="${cy-14}" rx="12" ry="5" fill="#fff" opacity=".12" transform="rotate(-20 ${cx-8} ${cy-14})"/><g class="mjlname"><text x="${cx}" y="${cy+(d.l.length>5?11:d.l.length>4?13:d.l.length>3?15.5:19.5)*0.36+2}" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${(d.l.length>5?11:d.l.length>4?13:d.l.length>3?15.5:19.5)}" letter-spacing=".4" fill="url(#${id}jp)" stroke="url(#${id}au)" stroke-width="1.6" paint-order="stroke">${d.l}</text><text x="${cx}" y="${cy+(d.l.length>5?11:d.l.length>4?13:d.l.length>3?15.5:19.5)*0.36+2}" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${(d.l.length>5?11:d.l.length>4?13:d.l.length>3?15.5:19.5)}" letter-spacing=".4" fill="url(#${id}jp2)" opacity=".85">${d.l}</text></g><circle class="mjlgemglint" cx="${cx}" cy="${cy}" r="24" fill="url(#${id}gl)" opacity=".6"/>
   <ellipse cx="${cx-9}" cy="${cy-12}" rx="9" ry="4" fill="#fff" opacity=".35" transform="rotate(-25 ${cx-9} ${cy-12})"/>
-  <g transform="translate(${cx} ${cy}) scale(.95)" color="#ffe28a" style="filter:drop-shadow(0 1px 0 #5a3a06) drop-shadow(0 0 2px #000)">${MJC_GLYPH[d.g]||MJC_GLYPH.star}</g>
+  <g transform="translate(${cx} ${cy-15}) scale(.62)" color="#ffe28a" style="filter:drop-shadow(0 1px 0 #5a3a06) drop-shadow(0 0 2px #000)">${MJC_GLYPH[d.g]||MJC_GLYPH.star}</g>
   <text font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${sfs.toFixed(1)}" letter-spacing="1.2" fill="#3a2506"><textPath href="#${id}arc" startOffset="50%" text-anchor="middle">${sub}</textPath></text>
-  <text font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${lfs}" letter-spacing="1.4" fill="#2a1a03" dy="${(lfs*0.36).toFixed(1)}"><textPath href="#${id}arc2" startOffset="50%" text-anchor="middle">${d.l}</textPath></text>
+  <text font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${lfs}" letter-spacing="1.4" fill="#2a1a03" dy="${(lfs*0.36).toFixed(1)}"><textPath href="#${id}arc2" startOffset="50%" text-anchor="middle">${jw[1]}</textPath></text>
   <text x="${cx}" y="109" text-anchor="middle" font-family="'Arial Black',system-ui,sans-serif" font-weight="900" font-size="5" letter-spacing="2" fill="#4a3005" opacity=".85">MOHJETA</text>
   <g clip-path="url(#${id}hc)"><rect class="mjcsh" x="-70" y="-10" width="34" height="140" fill="url(#${id}s)" transform="skewX(-18)"/></g>
   ${spark(cx-14,cy-20,.7,0)}${spark(cx+22,cy-30,.55,-1.1)}${spark(cx+30,cy+24,.6,-1.9)}${spark(cx-32,cy+18,.5,-.6)}${spark(cx+40,cy-6,.45,-2.4)}`;
