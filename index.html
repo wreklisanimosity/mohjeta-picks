@@ -1159,6 +1159,12 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 .sctile b{display:block;font-size:22px;font-weight:900;background:linear-gradient(180deg,#fff6c4,#e9b93a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sctile small{color:var(--dim);font-size:11px}
 .scbest{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin-top:6px}.scbl{font-weight:800;color:#39ff88}
+
+/* fix685 (owner screenshot: Tonight's deck card "is see through"): iPhone Safari flattens the deck's 3D cards when a blurred
+   (filter) or blended (mix-blend-mode) layer sits inside a face, so the cards behind showed through. Deck frames: no blur glow,
+   no blend mode, solid face. */
+.mjdeck .hud .hgl{display:none!important}.mjdeck .hud .hsw{mix-blend-mode:normal!important}
+.mjdeck .fc.fr{background-color:#0c0714!important}.mjdeck .fc.fr.hashud{isolation:auto}
 </style>
 <script id="fix656">/* fix656: dropdowns stayed open only a second. Live refresh rebuilt the page every few seconds:
    (1) fold-outs (<details>) came back closed -> remember each one's open/closed state and re-apply it to the rebuilt copy;
