@@ -1129,9 +1129,9 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 @keyframes mjlname{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
 @media (prefers-reduced-motion:reduce){.mjleague .mjlname{animation:none}}
 
-/* fix679: sport ball on top of each ring */
+/* fix679/680: sport ball in the ring's center (slow sway) */
 .mjleague .mjlball{animation:mjlbob 2.6s ease-in-out infinite}
-@keyframes mjlbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes mjlbob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.mjleague .mjlball{animation:none}}
 </style>
 <script id="fix656">/* fix656: dropdowns stayed open only a second. Live refresh rebuilt the page every few seconds:
@@ -1749,8 +1749,8 @@ const MJL_MOTIF={   // decorations behind the emblem, by glyph (sport)
 // league name raised on the stone, the ribbon text around the rim, glints and a shine that sweeps the gold.
 function mjlMix(c,t,k){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));if(!/^#[0-9a-f]{6}/i.test(c))return c;const A=p(c),B=p(t);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('');}
 
-// fix679 (owner: "add the ball that is used in the sport on the ring like a basketball and a boxing glove"): a shaded 3D ball on top of each ring
-function mjlBall(g,id){const sh=`<ellipse cx="0" cy="13" rx="10" ry="2.6" fill="#000" opacity=".45"/>`;
+// fix679/680 (owner: "add the ball that is used in the sport on the ring like a basketball and a boxing glove" -> "I meant in the center of the ring"): a shaded 3D ball as the ring's center, the jeweled name across it
+function mjlBall(g,id,noShadow){const sh=noShadow?'':`<ellipse cx="0" cy="13" rx="10" ry="2.6" fill="#000" opacity=".45"/>`;
   if(g==='basketball')return sh+`<defs><radialGradient id="${id}bb" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffc07a"/><stop offset=".45" stop-color="#f26a12"/><stop offset="1" stop-color="#7a2a04"/></radialGradient><pattern id="${id}pb" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><circle cx=".8" cy=".8" r=".38" fill="#000" opacity=".18"/></pattern></defs>
     <circle r="11" fill="url(#${id}bb)"/><circle r="11" fill="url(#${id}pb)"/><g fill="none" stroke="#2a1003" stroke-width="1.1"><path d="M0-11V11M-11 0H11"/><path d="M-7.8-7.8C-3.5-3.5-3.5 3.5-7.8 7.8M7.8-7.8C3.5-3.5 3.5 3.5 7.8 7.8"/></g><ellipse cx="-4" cy="-5" rx="4" ry="2.4" fill="#fff" opacity=".35" transform="rotate(-30 -4 -5)"/>`;
   if(g==='football')return sh+`<defs><radialGradient id="${id}fb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#c9773a"/><stop offset=".5" stop-color="#7a3a12"/><stop offset="1" stop-color="#2e1204"/></radialGradient></defs>
@@ -1796,7 +1796,7 @@ function mjLeague(lg,cls){const k=String(lg||'').toUpperCase(),d=MJL[k]||{l:k.sl
   brill+=outer.map((o,j)=>`<path d="M${f(o)}L${f(tab[Math.floor(j/2)%8])}" stroke="#fff" stroke-opacity=".18" stroke-width=".4"/>`).join('');
   const facets='';
   const spark=(x,y,s,dl)=>`<path class="mjlsp" style="animation-delay:${dl}s" transform="translate(${x} ${y}) scale(${s})" d="M0-7 L1.4-1.4 L7 0 L1.4 1.4 L0 7 L-1.4 1.4 L-7 0 L-1.4-1.4Z" fill="#fff"/>`;
-  const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 -24 120 148');sv.setAttribute('class','mjleague mjring'+(cls?' '+cls:''));
+  const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 -2 120 126');sv.setAttribute('class','mjleague mjring'+(cls?' '+cls:''));
   sv.setAttribute('role','img');sv.setAttribute('aria-label',(typeof sname==='function'?sname(lg):k)+' ring');
   sv.innerHTML=`<defs>
     <linearGradient id="${id}au" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".22" stop-color="#e9b93a"/><stop offset=".45" stop-color="#8a5a0c"/><stop offset=".62" stop-color="#f7d76a"/><stop offset=".82" stop-color="#b07a16"/><stop offset="1" stop-color="#fff0a8"/></linearGradient>
@@ -1808,6 +1808,7 @@ function mjLeague(lg,cls){const k=String(lg||'').toUpperCase(),d=MJL[k]||{l:k.sl
     <pattern id="${id}jp" width="3.4" height="3.4" patternUnits="userSpaceOnUse"><rect width="3.4" height="3.4" fill="${mjlMix(jc,'#000000',.6)}"/><circle cx="1.7" cy="1.7" r="1.55" fill="url(#${id}jg)"/><circle cx="1.2" cy="1.15" r=".38" fill="#fff"/></pattern>
     <pattern id="${id}jp2" width="3.4" height="3.4" patternUnits="userSpaceOnUse" x="1.7" y="1.7"><circle cx="1.7" cy="1.7" r="1.55" fill="url(#${id}jg)"/><circle cx="1.2" cy="1.15" r=".38" fill="#fff"/></pattern>
     <radialGradient id="${id}ox" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="${onyx?'#3a3a42':mjlMix(d.a,'#000000',.35)}"/><stop offset="1" stop-color="#05030a"/></radialGradient>
+    <radialGradient id="${id}vig" cx=".5" cy=".5" r=".5"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
     <clipPath id="${id}hc"><path d="${mjlPoly(hk,cx,cy,44)}"/></clipPath>
     <path id="${id}arc" d="M${cx-38} ${cy} A38 38 0 0 1 ${cx+38} ${cy}"/><path id="${id}arc2" d="M${cx-38.5} ${cy} A38.5 38.5 0 0 0 ${cx+38.5} ${cy}"/>
     <filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>
@@ -1825,14 +1826,14 @@ function mjLeague(lg,cls){const k=String(lg||'').toUpperCase(),d=MJL[k]||{l:k.sl
   <circle cx="${cx}" cy="${cy}" r="35" fill="#4a3005"/>
   ${halo}
   <circle cx="${cx}" cy="${cy}" r="27.5" fill="url(#${id}au)"/>
-  <circle cx="${cx}" cy="${cy}" r="25" fill="url(#${id}ox)"/><circle cx="${cx}" cy="${cy}" r="25" fill="none" stroke="${gem}" stroke-opacity=".5" stroke-width=".8"/><ellipse cx="${cx-8}" cy="${cy-14}" rx="12" ry="5" fill="#fff" opacity=".12" transform="rotate(-20 ${cx-8} ${cy-14})"/><g class="mjlname"><text x="${cx}" y="${cy+(d.l.length>5?11:d.l.length>4?13:d.l.length>3?15.5:19.5)*0.36+2}" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${(d.l.length>5?11:d.l.length>4?13:d.l.length>3?15.5:19.5)}" letter-spacing=".4" fill="url(#${id}jp)" stroke="url(#${id}au)" stroke-width="1.6" paint-order="stroke">${d.l}</text><text x="${cx}" y="${cy+(d.l.length>5?11:d.l.length>4?13:d.l.length>3?15.5:19.5)*0.36+2}" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${(d.l.length>5?11:d.l.length>4?13:d.l.length>3?15.5:19.5)}" letter-spacing=".4" fill="url(#${id}jp2)" opacity=".85">${d.l}</text></g><circle class="mjlgemglint" cx="${cx}" cy="${cy}" r="24" fill="url(#${id}gl)" opacity=".6"/>
+  <circle cx="${cx}" cy="${cy}" r="25" fill="url(#${id}ox)"/><clipPath id="${id}fc"><circle cx="${cx}" cy="${cy}" r="25"/></clipPath><g clip-path="url(#${id}fc)"><g transform="translate(${cx} ${cy+(d.g==='hockey'?3:0)}) scale(${d.g==='football'?1.75:d.g==='hockey'?1.9:d.g==='glove'?1.9:2.15})"><g class="mjlball">${mjlBall(k==='UCL'?'soccer':d.g,id,true)}</g></g><circle cx="${cx}" cy="${cy}" r="25" fill="url(#${id}vig)"/></g><circle cx="${cx}" cy="${cy}" r="25" fill="none" stroke="${gem}" stroke-opacity=".5" stroke-width=".8"/><ellipse cx="${cx-8}" cy="${cy-14}" rx="12" ry="5" fill="#fff" opacity=".12" transform="rotate(-20 ${cx-8} ${cy-14})"/><g class="mjlname"><text x="${cx}" y="${cy+(d.l.length>5?11:d.l.length>4?13:d.l.length>3?15.5:19.5)*0.36+2}" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${(d.l.length>5?11:d.l.length>4?13:d.l.length>3?15.5:19.5)}" letter-spacing=".4" fill="none" stroke="#05030a" stroke-width="4.4" stroke-linejoin="round" opacity=".9">${d.l}</text><text x="${cx}" y="${cy+(d.l.length>5?11:d.l.length>4?13:d.l.length>3?15.5:19.5)*0.36+2}" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${(d.l.length>5?11:d.l.length>4?13:d.l.length>3?15.5:19.5)}" letter-spacing=".4" fill="url(#${id}jp)" stroke="url(#${id}au)" stroke-width="1.6" paint-order="stroke">${d.l}</text><text x="${cx}" y="${cy+(d.l.length>5?11:d.l.length>4?13:d.l.length>3?15.5:19.5)*0.36+2}" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${(d.l.length>5?11:d.l.length>4?13:d.l.length>3?15.5:19.5)}" letter-spacing=".4" fill="url(#${id}jp2)" opacity=".85">${d.l}</text></g><circle class="mjlgemglint" cx="${cx}" cy="${cy}" r="24" fill="url(#${id}gl)" opacity=".6"/>
   <ellipse cx="${cx-9}" cy="${cy-12}" rx="9" ry="4" fill="#fff" opacity=".35" transform="rotate(-25 ${cx-9} ${cy-12})"/>
   
   
   <text font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${lfs}" letter-spacing="1.4" fill="#2a1a03" dy="${(lfs*0.36).toFixed(1)}"><textPath href="#${id}arc2" startOffset="50%" text-anchor="middle">${jw[1]}</textPath></text>
-  <text x="${cx}" y="110" text-anchor="middle" font-family="'Arial Black',system-ui,sans-serif" font-weight="900" font-size="${Math.min(6.4,sfs).toFixed(1)}" letter-spacing="1.4" fill="#fff3c0" stroke="#3a2506" stroke-width="1.6" paint-order="stroke">${sub}</text>
+  <text font-family="'Arial Black','Segoe UI Black',system-ui,sans-serif" font-weight="900" font-size="${sfs.toFixed(1)}" letter-spacing="1.2" fill="#3a2506"><textPath href="#${id}arc" startOffset="50%" text-anchor="middle">${sub}</textPath></text>
+  <text x="${cx}" y="110" text-anchor="middle" font-family="'Arial Black',system-ui,sans-serif" font-weight="900" font-size="5.4" letter-spacing="2" fill="#fff3c0" stroke="#3a2506" stroke-width="1.4" paint-order="stroke">MOHJETA</text>
   <g clip-path="url(#${id}hc)"><rect class="mjcsh" x="-70" y="-10" width="34" height="140" fill="url(#${id}s)" transform="skewX(-18)"/></g>
-  <g transform="translate(${cx} ${cy-50}) scale(${d.g==='football'?1.35:1.55})"><g class="mjlball">${mjlBall(k==='UCL'?'soccer':d.g,id)}</g></g>
   ${spark(cx-14,cy-20,.7,0)}${spark(cx+22,cy-30,.55,-1.1)}${spark(cx+30,cy+24,.6,-1.9)}${spark(cx-32,cy+18,.5,-.6)}${spark(cx+40,cy-6,.45,-2.4)}`;
   sv.style.animationDelay=(-(mjcHash(k)%4000)/1000)+'s';return sv;}
 window.MJ_league=mjLeague;
