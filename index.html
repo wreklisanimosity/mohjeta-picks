@@ -4007,10 +4007,10 @@ function comboRecordCard(d){const C=d.combo_record;if(!C||!C.overall)return null
   const hero=el('div',null,'cmbprofit');hero.append(el('strong',(O.won||0)+'-'+(O.lost||0)),el('span',null));
   hero.lastChild.append(el('b',(O.won+O.lost?Math.round(100*O.won/(O.won+O.lost)):0)+'% won'),el('small',O.open?O.open+' open':''));c.append(hero);
   if(n&&O.her_said!=null)c.append(el('p','She gave these combos '+pct(O.her_said)+' on average to hit; '+pct(O.hit)+' did.','hint small'));
-  for(const k of C.kinds||[]){if(C.kinds.length<2)break;const r=el('div',null,'cmbkind');r.append(el('span',k.label),el('span',null,'sp'),el('b',signed(k.pl||0),'pl '+cls(k.pl||0)),el('small',k.won+'-'+k.lost,'hint'));c.append(r);}
+  for(const k of C.kinds||[]){if(C.kinds.length<2)break;const r=el('div',null,'cmbkind');r.append(el('span',k.label),el('span',null,'sp'),el('b',(k.won+k.lost?Math.round(100*k.won/(k.won+k.lost)):0)+'% won','pl '+cls((k.won||0)-(k.lost||0))),el('small',k.won+'-'+k.lost,'hint')/*fix691 no $*/);c.append(r);}
   if((C.learning||[]).length){const lv=el('details',null,'pppast cmblearn');lv.open=true;lv.append(el('summary','🧠 What she’s learning'));
     const V={'betting more':['⬆ Betting more','up'],'stopped':['⛔ Stopped','down'],'steady':['➡ Steady',''],'learning':['… Learning','']};
-    for(const b of C.learning){const r=el('div',null,'cmbkind');const v=V[b.verdict]||[b.verdict,''];r.append(el('span',b.name),el('span',null,'sp'),el('b',signed(b.pl||0),'pl '+cls(b.pl||0)),el('small',v[0]+(b.verdict==='learning'?' ('+b.n+'/10)':''),'lv '+v[1]));lv.append(r);}
+    for(const b of C.learning){const r=el('div',null,'cmbkind');const v=V[b.verdict]||[b.verdict,''];r.append(el('span',b.name),el('span',null,'sp'),el('b',(b.n?Math.round(100*(b.won||0)/b.n):0)+'% won','pl '+cls(2*(b.won||0)-(b.n||0))),el('small',v[0]+(b.verdict==='learning'?' ('+b.n+'/10)':''),'lv '+v[1]));lv.append(r);}
     lv.append(el('p','After 10 settled combos of a type she stops the ones losing 20%+ and bets the top stake on the ones winning 10%+. No team goes in more than 3 of her open combos.','hint small'));c.append(lv);}
   if((C.recent||[]).length){const det=el('details',null,'pppast');det.append(el('summary','Her latest combos ('+C.recent.length+')'));
     for(const x of C.recent){const r=el('div',null,'cmbhist');const t=el('div');t.append(el('b',x.legs.map(l=>teamNick(l.team)).join(' + ')),el('small',x.legs.length+' legs · she said '+pct(x.her_p)+' · '+new Date(x.at).toLocaleDateString([],{month:'short',day:'numeric'}),'hint'));
