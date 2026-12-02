@@ -1133,6 +1133,16 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 .mjleague .mjlball{animation:mjlbob 2.6s ease-in-out infinite}
 @keyframes mjlbob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.mjleague .mjlball{animation:none}}
+
+/* fix681: bigger rings: league hero at the top of each Teams list, chips and tile headers */
+.tdhero{display:flex;align-items:center;gap:16px;margin:4px 0 14px;padding:10px 16px 10px 6px;border-radius:20px;
+  background:radial-gradient(120% 140% at 0% 50%,#ffc83d22,transparent 55%),linear-gradient(170deg,#25143f,#150b25);box-shadow:inset 0 1px 0 #ffffff14,0 14px 30px -16px #000}
+.tdhero .tdring{width:132px;height:auto;flex:none;filter:drop-shadow(0 10px 18px #000c)}
+.tdherot{display:flex;flex-direction:column;gap:2px;min-width:0}.tdherot b{font-size:26px;font-weight:900;line-height:1.1;background:linear-gradient(180deg,#fff6c4,#e9b93a 55%,#b07a16);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tdheroe{font-size:11px;font-weight:900;letter-spacing:.14em;color:#ffc83d}.tdherot small{color:var(--dim);font-size:13px}
+#tdChips button.haslg{padding-top:6px;padding-bottom:6px}.mjl-chip{width:44px;height:44px;vertical-align:middle;margin:-10px 6px -10px -12px}
+.league .mjl-mini{width:38px;height:38px;vertical-align:middle;margin:-10px 4px -10px -8px}
+@media (max-width:420px){.tdhero .tdring{width:108px}.tdherot b{font-size:22px}}
 </style>
 <script id="fix656">/* fix656: dropdowns stayed open only a second. Live refresh rebuilt the page every few seconds:
    (1) fold-outs (<details>) came back closed -> remember each one's open/closed state and re-apply it to the rebuilt copy;
@@ -5684,7 +5694,7 @@ function airBars(){const q=el('span',null,'airbq');q.setAttribute('aria-hidden',
 function airSoon(g){let st=null;try{const nm=t=>String((t&&(t.name||t))||'').toLowerCase(),gt=(g.teams||[]).map(nm).filter(Boolean);   // fix668 (fix669: ids can be numbers; else match by teams / name)
     const x=(D.games||[]).find(y=>String(y.id||y.name)===String(g.id))||(D.games||[]).find(y=>y.state==='UPCOMING'&&((g.name&&y.name===g.name)||(gt.length===2&&gt.every(t=>(y.teams||[]).some(u=>nm(u)===t||nm(u).includes(t)||t.includes(nm(u)))))));
     st=x&&x.start?new Date(x.start):null;}catch(e){}
-  if(!st||isNaN(st))return {txt:'At tip-off',at:''};const m=Math.round((st-Date.now())/6e4),at=st.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  if(!st||isNaN(st)){if(!airSoon._t&&(airSoon._n=(airSoon._n||0)+1)<=8)airSoon._t=setTimeout(()=>{airSoon._t=0;try{document.querySelectorAll('.mjair').forEach(b=>{b.dataset.ak='';});drawAir();}catch(e){}},2500);return {txt:'At tip-off',at:''};}   // fix681: the box can draw before the game list loads; try again shortlyconst m=Math.round((st-Date.now())/6e4),at=st.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   return {txt:m<=1?'Any minute':m<60?'In '+m+'m':m<24*60?'In '+Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':at,at};}
 setInterval(()=>{try{document.querySelectorAll('.mjair').forEach(b=>{b.dataset.ak='';});if(typeof drawAir==='function'&&document.querySelector('.airbtn.soon'))drawAir();}catch(e){}},60000);   // fix668: the countdown ticks
 function drawAir(){const R=RAD.feed,gs=((R&&R.games)||[]).filter(g=>g.why!=='free'&&(g.state==='LIVE'||g.state==='UPCOMING'||(g.lines||[]).length));   // fix565: free-voice games live on their game cards
@@ -6644,6 +6654,7 @@ async function drawTeamsDir(){const box=$('tdBox'),chips=$('tdChips'),find=$('td
   if(!teams.length){box.replaceChildren(el('p','No team matches.','hint'));return;}
   const by=new Map();for(const t of teams){const g=tdGroup(t.st)||'Teams';if(!by.has(g))by.set(g,[]);by.get(g).push(t);}
   const keys=[...by.keys()].sort((a,b)=>a==='Teams'?1:b==='Teams'?-1:a.localeCompare(b));const parts=[];
+  if(!q){try{const hero=el('div',null,'tdhero');const tx=el('div',null,'tdherot');tx.append(el('span',(MJL_JEWEL[String(tdLg).toUpperCase()]||['','AMETHYST'])[1]+' RING','tdheroe'),el('b',sname(tdLg)),el('small',Object.keys(L[tdLg]).length+' teams'));hero.append(mjLeague(tdLg,'tdring'),tx);parts.push(hero);}catch(e){}}   // fix681: the league's ring, big, at the top of its team list
   for(const g of keys){parts.push(el('h4',g+' · '+by.get(g).length,'tdgrp'));const grid=el('div',null,'tdgrid');
     for(const t of by.get(g)){const b=el('button',null,'tdtile');b.type='button';const bd=teamLive(t.n,true);bd.classList.add('big');b.append(bd,nameArt(t.n,'plate na-tile',el('b',t.n)),el('span',t.rec||'','hint small'));b.onclick=()=>openTeam(t.n,tdLg);hudTeamTile(b,t.n);if(teamPortraits.has(t.n==='Los Angeles Clippers'?'LA Clippers':t.n)){try{b.append(mjCrest(t.n,tdLg,'tdc',{mono:true}));}catch(e){}}grid.append(b);}
     parts.push(grid);}
