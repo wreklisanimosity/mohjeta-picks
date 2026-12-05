@@ -1528,7 +1528,7 @@ function personBadge(name,info){const n=String(name||'?');let h=0;for(const ch o
   return sv;}
 window.MJ_personBadge=personBadge;
 function teamBadge(name){
-  {const p=PERSON.get(name);if(p)return personBadge(name,p);}
+  {const p=PERSON.get(name);if(p&&!FIGHTER_ART.has(name))return personBadge(name,p);}   // fix696: boxing / UFC fighters show their masked avatar (fix694), not the initials + flag badge
   const team=name==='Los Angeles Clippers'?'LA Clippers':name;
   if(!teamPortraits.has(team)){try{const c=mjCrest(name,'','badge');c.setAttribute('aria-hidden','true');return c;}catch(e){}return badge(name);}   // fix674: teams without a portrait get our crest (badge() stays the initials circle for people)
   const image=document.createElement('img');
@@ -2110,7 +2110,9 @@ function simVerdict(s,r){const fav=r.pH>=0.5?s.home:s.away,p=Math.max(r.pH,1-r.p
 function simHero(s,r,title){const c=el('div',null,'card simhero');c.append(el('span',title,'simeyebrow'));c.append(arena(s.home,s.away,r.pH));
   if(r.hs!=null){const sb=el('div',null,'simscore');const side=(n,v,win)=>{const d=el('div',null,'ss'+(win?' win':''));const cl=simColor(n);if(cl)d.style.setProperty('--tc',cl);d.append(el('small',simNick(n)),el('b',String(v)));return d;};
     const hv=s.unit==='pts'?Math.round(r.hs):r.hs.toFixed(1),av=s.unit==='pts'?Math.round(r.as):r.as.toFixed(1);
-    sb.append(side(s.away,av,r.pH<0.5),el('span','projected','ssmid'),side(s.home,hv,r.pH>=0.5));c.append(sb);}
+    sb.append(side(s.away,av,r.pH<0.5),el('span','projected','ssmid'),side(s.home,hv,r.pH>=0.5));c.append(sb);
+    try{const f=simPickFinal(s,r);if(f){const ln=el('p',null,'simrun');ln.style.cssText='text-align:center;margin:8px 0 0;font-size:15px;opacity:.92';ln.append(el('span','🎲 One of these games: '),el('b',simNick(s.away)+' '+f.a+' – '+f.h+' '+simNick(s.home)));c.append(ln);}}catch(e){}   // fix696 (owner: "ran a sim a couple times but the score never changed"): the projected score is the 10,000-game average, so also show one random game from this run - it changes every Run again
+  }
   c.append(el('p',simVerdict(s,r),'simverdict'));
   const chips=el('div',null,'simchips');const chip=(t,p)=>{const k=el('span',null,'simchip'+(p>=0.55?' yes':p<=0.45?' no':''));k.append(el('b',Math.round(p*100)+'%'),el('span',t));chips.append(k);};
   if(r.spread!=null)chip(simNick(s.home)+' '+(r.spread>0?'+':'')+r.spread+' covers',r.cover);
