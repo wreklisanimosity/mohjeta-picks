@@ -4143,13 +4143,14 @@ function render(d){if(window.__mjBusy&&__mjBusy()){__mjDefer('render',()=>render
   navBtns.find(b=>b.dataset.tab==='record').hidden=!d.bets;
   refreshSheet();try{teamLiveStrip();}catch(e){}setTimeout(needDet,0);}
 let first=true;
+var bootHash=location.hash;   // fix695: the page as it was when the site opened
 let dataTag=null,dataKey=null;
 function sameData(d){let k;try{const {updated,...rest}=d;k=JSON.stringify(rest);}catch(e){return false;}const s=k===dataKey;dataKey=k;return s;}
 async function load(){try{const r=await fetchPublicSnapshot('data.json');if(!r.ok)throw Error();   // asks for the timestamp first: an unchanged file costs a few bytes, not the whole download
   const tag=r.headers.get('etag')||r.headers.get('last-modified');if(tag&&tag===dataTag&&!first){return;}dataTag=tag;
   const d=await r.json();const same=sameData(d);   // her PC republishes often; when nothing but the time changed, only the clock updates (no rebuild, no flicker)
   if(same&&!first){D.updated=d.updated;const u=$('updated');if(!lastLive||Date.parse(lastLive.updated)<=Date.parse(d.updated)){u.textContent='Updated '+hm(d.updated);u.classList.remove('stale','livedot');mjStale();}return;}
-  render(d);if(first){first=false;route();}}
+  render(d);if(first){first=false;if(!document.querySelector('#sheet.on')&&location.hash===bootHash)route();}}   // fix695 (owner: "anything I open stays open a few seconds then goes back to the main page"): on a phone the first data arrives seconds after the page shows; if the visitor already opened a game/card or another page, leave them there
   catch(e){if(!D)$('updated').textContent='Waiting for her first update…';}}
 
 // ---------------- ratings (separate file, refreshed every 10 minutes)
