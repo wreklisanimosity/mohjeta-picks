@@ -1595,7 +1595,7 @@ function deckCss(){if(document.getElementById('mjdeckcss'))return;const s=docume
 .mjdeck .nm::after{content:'';display:block;width:30px;height:2px;border-radius:2px;margin-top:4px;background:linear-gradient(90deg,transparent,var(--tc,#5a2d81),transparent);filter:brightness(1.8) saturate(1.3)}
 .mjdeck .sd small{color:var(--dim,#9d8fb5);font-size:11.5px;font-weight:700;letter-spacing:.04em;display:flex;align-items:center;gap:6px;white-space:nowrap;line-height:1.5}
 .mjdeck .sd small .mjhp{font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;line-height:1.3;border-radius:999px;color:#fff;background:linear-gradient(90deg,#b44dff,#ff4fd8);box-shadow:0 0 10px #ff4fd855}
-.mjdeck .vs{align-self:center;font-family:'DIN Condensed','Bahnschrift','Roboto Condensed','Arial Narrow',sans-serif;font-weight:800;font-style:italic;font-size:22px;letter-spacing:.06em;color:#ffffffb0;text-shadow:0 0 14px #ff4fd866;transform:translateZ(36px)}.mjdeck .dksc{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1}.mjdeck .dksc b{font-size:30px;font-weight:900;color:#fff;font-style:normal;text-shadow:0 2px 10px #000a}.mjdeck .dksc b.up{color:#ff8be6}.mjdeck .dksc i{font-style:normal;font-size:14px;opacity:.6;margin:2px 0}
+.mjdeck .vs{align-self:center;font-family:'DIN Condensed','Bahnschrift','Roboto Condensed','Arial Narrow',sans-serif;font-weight:800;font-style:italic;font-size:22px;letter-spacing:.06em;color:#ffffffb0;text-shadow:0 0 14px #ff4fd866;transform:translateZ(36px)}.mjdeck .dksbr{display:flex;justify-content:center;flex:none}.mjdeck .dksbr .sbug{width:auto;margin:0}.mjdeck .dksbr .sbug.big{margin:0}.mjdeck .tl.dklive .mt{top:10px}.mjdeck .tl.dklive .ar{top:76px}.mjdeck .tl.dklive .vs{opacity:.35}@media (max-height:780px){.mjdeck .tl.dklive .pf{width:min(140px,32vw)}}@media (max-height:700px){.mjdeck .tl.dklive .pf{width:min(118px,30vw)}}
 .mjdeck .pk{position:absolute;left:14px;right:14px;bottom:14px;padding:14px;border-radius:18px;background:rgba(10,6,16,.74);border:1px solid rgba(255,255,255,.07);transform:translateZ(40px)}
 .mjdeck .pk .w{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted,#cbbfe0);letter-spacing:.06em;text-transform:uppercase;font-weight:700}
 .mjdeck .pk .w img{width:20px;height:20px}
@@ -1633,14 +1633,13 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
       const mine=t.name===g.pick.team;const rec=el('small',t.record||'');if(mine)rec.append(el('em','Her pick','mjhp'));
       s.append(nameArt(t.name,'plate na-card',nm),pf,rec);return s;};   // fix644: name above, picture is the focal point
     const fr=el('div',null,'fc fr');const tl=el('div',null,'tl');const mt=el('div',null,'mt');
-    mt.append(el('span',sname(g.league)),g.state==='LIVE'?el('b','● LIVE'+(g.detail?' · '+g.detail:''),'lv'):el('b',hm(g.start)));
+    mt.append(el('span',sname(g.league)),g.state==='LIVE'?el('b','● LIVE','lv'):el('b',hm(g.start)));
     // fix698 (owner: "add the score to the deck card once the game is under way"): live games show the score in place of VS
-    const lsc=g.state==='LIVE'&&a.score!=null&&h.score!=null;let mid=el('div','VS','vs');if(lsc){mid=el('div',null,'vs dksc');mid.append(el('b',String(a.score),+a.score>+h.score?'up':''),el('i','–'),el('b',String(h.score),+h.score>+a.score?'up':''));}
-    const ar=el('div',null,'ar');ar.append(side(a),mid,side(h));
+    const lsc=g.state==='LIVE'&&a.score!=null&&h.score!=null;const ar=el('div',null,'ar');ar.append(side(a),el('div','VS','vs'),side(h));let sbr=null;if(lsc){try{sbr=el('div',null,'dksbr');sbr.append(scoreBug(g,true));}catch(e){sbr=null;}}   // same scoreboard as the game page, under the teams
     const pk=el('div',null,'pk');const wh=el('div',null,'w');const li=el('img');li.src='logo-cut.webp?v=2';li.alt='';wh.append(li,document.createTextNode('Mohjeta’s pick'));
     const ln=el('div',null,'ln');ln.append(el('em',g.pick.team),document.createTextNode(' wins'));const bar=el('div',null,'bar');const bi=el('i');bi.dataset.w=chance;bar.append(bi);
     const rw=el('div',null,'rw');rw.append(el('span',chance+'% · '+SURE(chance)),el('span','Graded after the game'));pk.append(wh,ln,bar,rw);
-    tl.append(mt,ar,pk);fr.append(tl);
+    if(sbr){const lv=mt.lastChild;mt.insertBefore(sbr,lv);tl.classList.add('dklive');}tl.append(mt,ar,pk);fr.append(tl);
     const bk=el('div',null,'fc bk');const pd=el('div',null,'pd op');const lg=el('img');lg.src='logo-cut.webp?v=2';lg.alt='';
     pd.append(lg,el('b',(g.teams||[]).map(t=>teamNick(t.name)).join(' vs ')),el('small','Opening the game…'));bk.append(pd);
     hudFrame(fr,g,true);const inn=el('div',null,'in');inn.append(fr,bk);c.append(inn);deck.append(c);dots.append(el('i'));return c;});
