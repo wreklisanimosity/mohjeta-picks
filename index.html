@@ -917,6 +917,22 @@ main{padding-bottom:56px!important;padding-left:max(12px,env(safe-area-inset-lef
 .drplayers{display:grid;gap:6px;max-height:60vh;overflow:auto}.drp{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line)}.drpi{flex:1;display:flex;flex-direction:column;min-width:0}.drpi b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drproj{font-weight:800;font-variant-numeric:tabular-nums;color:#e9b8ff}.drteam{margin:8px 0;padding:6px 8px;border-radius:12px;background:#ffffff08}.drteam summary{display:flex;align-items:center;gap:8px;cursor:pointer}
 </style>
+<style>/* fix709 Game stats */
+.gstcard h4{margin:0}.gstsec{border-top:1px solid var(--line);padding:6px 0}.gstsec>summary{cursor:pointer;list-style:none;padding:6px 0;display:flex;align-items:center;gap:6px}
+.gstsec>summary::-webkit-details-marker{display:none}.gstsec>summary::after{content:'›';margin-left:auto;color:var(--dim);transition:transform .2s}.gstsec[open]>summary::after{transform:rotate(90deg)}
+.gstab{display:inline-block;font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--tc,#b44dff) 35%,#1b1229);border:1px solid color-mix(in srgb,var(--tc,#b44dff) 70%,transparent)}
+.gstcmp{display:grid;gap:6px}.gstrow{display:grid;grid-template-columns:62px 1fr 62px;align-items:center;gap:8px}.gstrow>b{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted)}.gstrow>b:last-child,.gstrow>.gstab:last-child{text-align:right;justify-self:end}
+.gstrow>b.hi{color:var(--text)}.gsth{margin-bottom:2px}.gstmid{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.gstlab{font-size:11.5px;color:var(--dim);text-align:center;line-height:1.2}
+.gstbar{display:flex;width:100%;height:5px;border-radius:9px;overflow:hidden;background:#2a1d3d;gap:2px}.gstbar i{display:block;height:100%;background:var(--purple)}.gstbar i+i{background:var(--pink)}
+.gstcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gstcols>div{min-width:0;display:flex;flex-direction:column;gap:6px}.gstcols .gstab{align-self:flex-start}.gstld,.gstinj{display:flex;flex-direction:column;gap:1px;font-size:13px}.gstld .plink{text-align:left;padding:0}
+.gstl5{display:flex;flex-wrap:wrap;gap:4px}.gstl5c{display:flex;flex-direction:column;align-items:center;min-width:46px;padding:4px 5px;border-radius:9px;background:var(--card2);border:1px solid var(--line);font-size:11px}
+.gstl5c b{font-size:13px}.gstl5c.w b{color:var(--green)}.gstl5c.l b{color:var(--red)}.gstser{display:flex;gap:10px;font-size:13px;padding:3px 0;flex-wrap:wrap}.gstser .hi{font-weight:800;color:var(--text)}
+.gstplays{display:flex;flex-direction:column;gap:6px}.gstplay{display:grid;grid-template-columns:62px 40px 1fr auto;gap:6px;font-size:13px;align-items:start}.gstsc{font-variant-numeric:tabular-nums}
+.gstwpbox{display:flex;flex-direction:column;gap:2px}.gstwp{width:100%;height:96px}.gstwpl{fill:none;stroke:var(--pink);stroke-width:2}.gstwpm{stroke:var(--line);stroke-dasharray:4 4}.gstwplg,.gstwpax{display:flex;justify-content:space-between;font-size:12px}
+.gststand{display:grid;font-size:12.5px}.gstsr{display:grid;grid-template-columns:minmax(90px,1.6fr) repeat(var(--n),minmax(30px,.6fr));gap:4px;padding:4px 2px;border-bottom:1px solid var(--line)}.gstsr>span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.gstsr.me{background:color-mix(in srgb,var(--purple) 18%,transparent);border-radius:6px;font-weight:700}.gstsub{font-size:12px;color:var(--dim);margin:6px 0 2px}.gstinfo li{font-size:13px}
+.gstcard .boxtab{overflow-x:auto}
+</style>
 <style>/* fix520 Mohjeta Live */
 .airc{position:relative;overflow:hidden;border:1px solid #ff4fd855;background:radial-gradient(120% 90% at 0% 0%,#ff4fd822,transparent 55%),radial-gradient(90% 80% at 100% 100%,#8a2be233,transparent 60%),linear-gradient(160deg,#1d0d33,#120820);box-shadow:0 0 0 1px #8a2be222,0 10px 30px #8a2be22e}
 .mjair{min-width:0;max-width:100%}.airc{animation:none!important;opacity:1}.airc{min-width:0;max-width:100%;box-sizing:border-box}.airrow{min-width:0}.airteams{min-width:0;max-width:100%}.airtm{min-width:0}.airchip{flex:none}.airhd{min-width:0}.airtt{min-width:0}   /* fix541: long team names made the box wider than the phone */
@@ -3565,7 +3581,7 @@ function gameView(g){const b=el('div');const ln=laneOf(g);
   {const hub=el('div',null,'card hub');hub.append(el('div',null,'hubhead'));hub.firstChild.append(el('span','GAME HUB','hubeyebrow'),el('span','follow · watch · listen · save','hubsub'));   // fix401: one bold card
     hub.append(followRow(g));if(g.state!=='FINAL'){const wr=watchRow(g);if(wr)hub.append(wr);const rr=radioRow(g,false);if(rr)hub.append(rr);const cr=calRow(g);if(cr)hub.append(cr);}
     for(const f of [weatherRow,gameChatRow,ticketsRow]){try{const x=f(g);if(x)hub.append(x);}catch(e){}}b.append(hub);}   // fix413
-  for(const f of [highlightCard,boxCard]){try{const x=f(g);if(x)b.append(x);}catch(e){}}
+  for(const f of [highlightCard,boxCard,statsCard]){try{const x=f(g);if(x)b.append(x);}catch(e){}}   // fix709: + Game stats
   {const bl=g.state!=='FINAL'?bookLinks(g.league,g.kalshi_url):null;if(bl){bl.classList.add('bkgame');b.append(bl);}}
   if(g.pick&&ln.t==='PRACTICE')b.append(el('div',PRACTICE_NOTE,'notice'));
   if(g.bet){const r=g.bet;const c=el('div',null,'card');c.append(betBlock(g,true));
@@ -6085,6 +6101,116 @@ function boxCard(g){const B=g.box;if(!B||(g.state!=='LIVE'&&g.state!=='FINAL'))r
       for(const r of cat.rows){const row=el('div',null,'btrow');row.append(plink(r.full||r.name,t.team,g.league,r.name));for(const v of r.stats)row.append(el('span',v));tb.append(row);}c.append(tb);}}
   c.append(el('small','From ESPN’s box score'+(B.checked_at?' · updated '+hm(B.checked_at):''),'hint small'));return c;}
 function highlightCard(g){if(!g.highlight||g.state!=='FINAL')return null;const v={id:g.highlight,title:g.teams.map(t=>t.name).join(' vs ')+' highlights',league:g.league,at:g.start};const c=hlCard(v);c.classList.add('hlgame');return c;}
+// fix709 (owner Dec 8: "wanna have as many game stats that we can find the more the better"; free for everyone): a
+// "📈 Game stats" card on every game page, read live from ESPN's game summary (same source as the Latest play card).
+// Before the game: team season numbers side by side, last 5 games, season series, injuries, standings, venue.
+// During / after: win probability chart, team stat comparison, game leaders, scoring plays, player box score (when the
+// server box score isn't there), officials and attendance. Refreshes every 30 s while live. No betting data is shown
+// (ESPN's odds / pickcenter / against-the-spread / predictor sections are skipped on purpose).
+const GST_PATH=Object.assign({MLB:'baseball/mlb'},GC_PATH);
+const GST_CACHE={};
+async function gstLoad(g){const path=GST_PATH[g.league];if(!path||!g.id)return null;const k=String(g.id),c=GST_CACHE[k],ttl=g.state==='LIVE'?25000:g.state==='FINAL'?600000:300000;
+  if(c&&Date.now()-c.at<ttl)return c.s;
+  const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+path+'/summary?event='+encodeURIComponent(g.id),{cache:'no-cache',signal:AbortSignal.timeout(9000)});
+  if(!r.ok)return c?c.s:null;const s=await r.json();GST_CACHE[k]={at:Date.now(),s};return s;}
+function gstSide(s){const comp=(((s||{}).header||{}).competitions||[])[0]||{};const cs=comp.competitors||[];const a=cs.find(x=>x.homeAway==='away')||cs[1]||{},h=cs.find(x=>x.homeAway==='home')||cs[0]||{};
+  const T=x=>{const t=x.team||{};return {id:String(t.id||''),ab:t.abbreviation||t.shortDisplayName||'',name:t.shortDisplayName||t.displayName||t.name||'',full:t.displayName||'',col:t.color?'#'+t.color:'',score:x.score,rec:((x.record||[]).find(r=>r.type==='total')||(x.record||[])[0]||{}).summary||'',lines:(x.linescores||[]).map(l=>l.displayValue)};};
+  return {a:T(a),h:T(h),comp};}
+function gstHead(t){const s=el('span',t.ab||t.name,'gstab');if(t.col)s.style.setProperty('--tc',t.col);return s;}
+function gstNum(v){const m=String(v==null?'':v).replace(/,/g,'').match(/^-?\d+(\.\d+)?/);return m?parseFloat(m[0]):null;}
+function gstCompare(s,S){const B=(s.boxscore||{}).teams||[];if(B.length<2)return null;const by=id=>B.find(t=>String((t.team||{}).id)===id);
+  const A=by(S.a.id)||B[0],H=by(S.h.id)||B[1];const hs=new Map((H.statistics||[]).map(x=>[x.name||x.label,x]));const rows=[];
+  for(const x of A.statistics||[]){const y=hs.get(x.name||x.label);if(!y)continue;const lab=x.label||x.abbreviation||x.name;if(!lab)continue;rows.push([x.displayValue,lab,y.displayValue]);}
+  if(!rows.length)return null;const w=el('div',null,'gstcmp');const hd=el('div',null,'gstrow gsth');hd.append(gstHead(S.a),el('span',''),gstHead(S.h));w.append(hd);
+  for(const [av,lab,hv] of rows.slice(0,30)){const r=el('div',null,'gstrow');const na=gstNum(av),nh=gstNum(hv);
+    const va=el('b',av||'–'),vh=el('b',hv||'–');const mid=el('div',null,'gstmid');mid.append(el('span',lab,'gstlab'));
+    if(na!=null&&nh!=null&&na>=0&&nh>=0&&na+nh>0&&!/-/.test(String(av)+String(hv))){const bar=el('div',null,'gstbar');const ba=el('i'),bh=el('i');ba.style.width=(100*na/(na+nh)).toFixed(1)+'%';bh.style.width=(100*nh/(na+nh)).toFixed(1)+'%';
+      if(S.a.col)ba.style.background=S.a.col;if(S.h.col)bh.style.background=S.h.col;bar.append(ba,bh);mid.append(bar);const low=/turnover|foul|penalt|against|giveaway|PIM|interception|sack|fumble|loss|error|allowed/i.test(lab);if((na>nh)!==low&&na!==nh)va.classList.add('hi');else if(na!==nh)vh.classList.add('hi');}
+    r.append(va,mid,vh);w.append(r);}
+  return w;}
+function gstLine(S){const n=Math.max(S.a.lines.length,S.h.lines.length);if(!n)return null;const tb=el('div',null,'boxline');tb.style.setProperty('--n',n);const hd=el('div',null,'blrow bh');hd.append(el('span',''));
+  for(let i=0;i<n;i++)hd.append(el('span',i<9||n<=9?String(i+1):'X'+(i-8)));hd.append(el('span','T'));tb.append(hd);
+  for(const t of [S.a,S.h]){const row=el('div',null,'blrow');row.append(el('b',t.ab));for(let i=0;i<n;i++)row.append(el('span',t.lines[i]||''));row.append(el('b',t.score||''));tb.append(row);}return tb;}
+function gstWin(s,S){const W=s.winprobability||[];if(W.length<6)return null;const pts=W.map(x=>+x.homeWinPercentage).filter(x=>isFinite(x));if(pts.length<6)return null;
+  const N=pts.length,w=300,h=90;let d='';pts.forEach((p,i)=>{d+=(i?'L':'M')+(i*w/(N-1)).toFixed(1)+' '+(h-p*h).toFixed(1);});
+  const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('class','gstwp');svg.setAttribute('role','img');
+  const last=pts[N-1];svg.setAttribute('aria-label','Win probability: '+S.h.ab+' '+Math.round(last*100)+'%');
+  const mid=document.createElementNS(ns,'line');mid.setAttribute('x1',0);mid.setAttribute('x2',w);mid.setAttribute('y1',h/2);mid.setAttribute('y2',h/2);mid.setAttribute('class','gstwpm');svg.append(mid);
+  const p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('class','gstwpl');svg.append(p);
+  const box=el('div',null,'gstwpbox');const lg=el('div',null,'gstwplg');lg.append(el('span',S.a.ab+' '+Math.round((1-last)*100)+'%'),el('span',S.h.ab+' '+Math.round(last*100)+'%'));
+  const lab=el('div',null,'gstwpax');lab.append(el('small',S.h.ab+' ↑','hint small'),el('small',S.a.ab+' ↓','hint small'));box.append(lg,svg,lab);return box;}
+function gstLeaders(s,S){const L=s.leaders||[];if(!L.length)return null;const w=el('div',null,'gstcols');
+  for(const id of [S.a.id,S.h.id]){const t=L.find(x=>String((x.team||{}).id)===id);if(!t)continue;const col=el('div');col.append(gstHead(id===S.a.id?S.a:S.h));
+    for(const c of (t.leaders||[]).slice(0,6)){const top=(c.leaders||[])[0];if(!top||!top.athlete)continue;const r=el('div',null,'gstld');r.append(el('span',c.displayName||c.name,'hint small'));
+      const nm=typeof plink==='function'?plink(top.athlete.displayName,(id===S.a.id?S.a:S.h).full,null,top.athlete.shortName||top.athlete.displayName):el('b',top.athlete.shortName);r.append(nm,el('b',top.displayValue||''));col.append(r);}
+    w.append(col);}
+  return w.childNodes.length?w:null;}
+function gstScoring(s,S){const P=s.scoringPlays||[];if(!P.length)return null;const ul=el('div',null,'gstplays');
+  for(const p of P.slice(-24)){const r=el('div',null,'gstplay');const tm=(p.team||{}).abbreviation||'';const pn=(p.period||{}).number,hk=(GST_PATH[S.league]||'').startsWith('hockey');const per=pn?(hk?(pn>3?'OT':'P'+pn):(pn>4?'OT':'Q'+pn)):'';
+    r.append(el('span',[per,(p.clock||{}).displayValue].filter(Boolean).join(' '),'hint small'),el('b',tm),el('span',p.text||((p.type||{}).text)||''),el('b',(p.awayScore!=null?p.awayScore+'-'+p.homeScore:''),'gstsc'));ul.append(r);}
+  return ul;}
+function gstLast5(s,S){const L=s.lastFiveGames||[];if(!L.length)return null;const w=el('div',null,'gstcols');
+  for(const id of [S.a.id,S.h.id]){const t=L.find(x=>String((x.team||{}).id)===id);if(!t)continue;const col=el('div');col.append(gstHead(id===S.a.id?S.a:S.h));const chips=el('div',null,'gstl5');
+    for(const e of (t.events||[]).slice(0,5)){const c=el('span',null,'gstl5c '+(e.gameResult==='W'?'w':e.gameResult==='L'?'l':'t'));c.append(el('b',e.gameResult||'·'),el('small',(e.atVs||'')+' '+((e.opponent||{}).abbreviation||'')),el('small',e.score||''));chips.append(c);}
+    col.append(chips);w.append(col);}
+  return w.childNodes.length?w:null;}
+function gstSeries(s){const X=(s.seasonseries||[])[0];if(!X)return null;const w=el('div');w.append(el('b',X.summary||X.title||''));
+  for(const e of (X.events||[]).slice(-6)){const cs=e.competitors||[];if(cs.length<2)continue;const d=new Date(e.date);const r=el('div',null,'gstser');
+    r.append(el('span',isNaN(d)?'':d.toLocaleDateString([], {month:'short',day:'numeric'}),'hint small'));
+    for(const c of cs){const s2=el('span',((c.team||{}).abbreviation||'')+' '+(c.score??''));if(c.winner)s2.className='hi';r.append(s2);}
+    if((e.statusType||{}).state==='pre')r.append(el('span','upcoming','hint small'));w.append(r);}
+  return w;}
+function gstInjuries(s,S){const I=s.injuries||[];if(!I.some(t=>(t.injuries||[]).length))return null;const w=el('div',null,'gstcols');
+  for(const id of [S.a.id,S.h.id]){const t=I.find(x=>String((x.team||{}).id)===id);const col=el('div');col.append(gstHead(id===S.a.id?S.a:S.h));
+    const list=(t&&t.injuries)||[];if(!list.length)col.append(el('div','None reported','hint small'));
+    for(const i of list.slice(0,10)){const a=i.athlete||{};const det=i.details||{};const r=el('div',null,'gstinj');
+      r.append(el('b',(a.shortName||a.displayName||'')+((a.position||{}).abbreviation?' · '+a.position.abbreviation:'')),el('span',[i.status,det.type].filter(Boolean).join(' · ')+(det.returnDate?' · back ~'+new Date(det.returnDate+'T12:00').toLocaleDateString([], {month:'short',day:'numeric'}):''),'hint small'));col.append(r);}
+    w.append(col);}
+  return w;}
+function gstStandings(s,S){const G=((s.standings||{}).groups)||[];if(!G.length)return null;const w=el('div');const ids=new Set([S.a.id,S.h.id]);
+  for(const g of G.slice(0,2)){const E=((g.standings||{}).entries)||[];if(!E.length)continue;w.append(el('div',g.header||'','gstsub'));const tb=el('div',null,'gststand');
+    const keys=['wins','losses','ties','OTLosses','winPercent','gamesBehind','points','streak'];const have=keys.filter(k=>E.some(e=>(e.stats||[]).some(x=>(x.name||x.type)===k)));
+    const LAB={wins:'W',losses:'L',ties:'T',OTLosses:'OTL',winPercent:'PCT',gamesBehind:'GB',points:'PTS',streak:'STRK'};tb.style.setProperty('--n',have.length);
+    const hd=el('div',null,'gstsr gsth');hd.append(el('span','Team'));for(const k of have)hd.append(el('span',LAB[k]));tb.append(hd);
+    for(const e of E.slice(0,16)){const r=el('div',null,'gstsr'+(ids.has(String(e.id))?' me':''));r.append(el('span',e.team||''));const st=new Map((e.stats||[]).map(x=>[x.name||x.type,x.displayValue??x.summary]));for(const k of have)r.append(el('span',st.get(k)??''));tb.append(r);}
+    w.append(tb);}
+  return w.childNodes.length?w:null;}
+function gstPlayers(s,S){const P=(s.boxscore||{}).players||[];if(!P.length)return null;const w=el('div');
+  for(const t of P){const tn=(t.team||{}).displayName||'';w.append(el('h5',tn,'boxteam'));
+    for(const cat of t.statistics||[]){const labels=cat.labels||cat.names||[];const ath=(cat.athletes||[]).filter(a=>!a.didNotPlay&&(a.stats||[]).length);if(!labels.length||!ath.length)continue;
+      const tb=el('div',null,'boxtab');tb.style.setProperty('--n',labels.length);const hd=el('div',null,'btrow bh');hd.append(el('span',cat.text||cat.name||''));for(const l of labels)hd.append(el('span',l));tb.append(hd);
+      for(const a of ath){const row=el('div',null,'btrow');const nm=(a.athlete||{}).displayName||'';row.append(typeof plink==='function'?plink(nm,tn,null,(a.athlete||{}).shortName||nm):el('span',nm));for(const v of a.stats)row.append(el('span',v));tb.append(row);}
+      if((cat.totals||[]).some(x=>x)){const row=el('div',null,'btrow bt');row.append(el('b','Team'));for(const v of cat.totals)row.append(el('span',v));tb.append(row);}
+      w.append(tb);}
+    const dnp=((t.statistics||[])[0]||{}).athletes||[];const out=dnp.filter(a=>a.didNotPlay).map(a=>((a.athlete||{}).shortName||'')+(a.reason?' ('+String(a.reason).toLowerCase()+')':''));if(out.length)w.append(el('p','Did not play: '+out.join(', '),'hint small'));}
+  return w;}
+function gstInfo(s){const G=s.gameInfo||{};const out=[];const v=G.venue||{};if(v.fullName)out.push('🏟 '+v.fullName+((v.address||{}).city?' · '+v.address.city+(v.address.state?', '+v.address.state:''):''));
+  if(G.attendance)out.push('👥 Attendance '+Number(G.attendance).toLocaleString());const wx=G.weather;if(wx&&(wx.temperature!=null||wx.displayValue))out.push('🌤 '+[wx.temperature!=null?wx.temperature+'°F':'',wx.displayValue||''].filter(Boolean).join(' · '));
+  const off=(G.officials||[]).map(o=>o.displayName+((o.position||{}).displayName&&!/^Referee$/i.test(o.position.displayName)?' ('+o.position.displayName+')':'')).filter(Boolean);if(off.length)out.push('🦓 Officials: '+off.join(', '));
+  const bc=[...new Set((s.broadcasts||[]).flatMap(b=>(b.media||{}).shortName?[b.media.shortName]:(b.names||[])))];if(bc.length)out.push('📺 '+bc.join(', '));
+  if(!out.length)return null;const ul=el('ul',null,'plain gstinfo');for(const x of out)ul.append(el('li',x));return ul;}
+function gstSection(title,node,open){if(!node)return null;const d=el('details',null,'gstsec');d.open=!!open;const sm=el('summary');sm.append(el('b',title));d.append(sm,node);return d;}
+function statsCard(g){if(!GST_PATH[g.league]||!g.id||!g.teams||g.teams.length!==2)return null;const c=el('div',null,'card gstcard');c.dataset.gid=String(g.id);
+  const hd=el('div',null,'row');hd.append(el('h4','📈 Game stats'),el('span',null,'sp'));const up=el('small','','hint small');hd.append(up);c.append(hd);const body=el('div');body.append(el('p','Loading the stats…','hint small'));c.append(body);
+  const opened={};const draw=s=>{const S=gstSide(s);S.league=g.league;const live=g.state==='LIVE'||((S.comp.status||{}).type||{}).state==='in',done=((S.comp.status||{}).type||{}).state==='post'||g.state==='FINAL',pre=!live&&!done;
+    for(const d of body.querySelectorAll('details.gstsec'))opened[d.dataset.k]=d.open;body.replaceChildren();
+    const add=(k,title,node,def)=>{const d=gstSection(title,node,k in opened?opened[k]:def);if(d){d.dataset.k=k;body.append(d);}};
+    if(!pre)add('line','Score by period',gstLine(S),true);
+    if(!pre)add('wp','Win probability',gstWin(s,S),live);
+    add('cmp',pre?'Team numbers this season':'Team stats',gstCompare(s,S),true);
+    add('lead',pre?'Season leaders':'Game leaders',gstLeaders(s,S),true);
+    if(!pre)add('sp','Scoring plays',gstScoring(s,S),false);
+    if(!pre&&!g.box)add('pl','Player box score',gstPlayers(s,S),false);
+    add('l5','Last 5 games',gstLast5(s,S),pre);
+    add('ser','Season series',gstSeries(s),pre);
+    add('inj','Injury report',gstInjuries(s,S),pre);
+    add('st','Standings',gstStandings(s,S),false);
+    add('info','Game info',gstInfo(s),false);
+    if(!body.childNodes.length)body.append(el('p','ESPN has no stats for this game yet.','hint small'));
+    up.textContent='ESPN · '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});return live;};
+  let first=true;const tick=async()=>{if(!first&&!c.isConnected)return;let live=false;try{const s=await gstLoad(g);if(s)live=draw(s);else if(first)body.replaceChildren(el('p','Stats aren’t available for this game right now.','hint small'));}catch(e){if(first)body.replaceChildren(el('p','Stats couldn’t load. Pull to refresh in a bit.','hint small'));}
+    first=false;if(live&&c.isConnected)setTimeout(tick,30000);};
+  setTimeout(tick,60);return c;}
 BADGES.trivia_perfect=['🧠','Perfect trivia day'];BADGES.trivia7=['🔥','7-day trivia streak'];
 // ---- fix415 trade center (owner: "what do we offer in the realm of trade info" -> "all"): tracker, her read, deadlines,
 // trade machine for any two teams. Phone alerts for followed teams' trades come from push_alerts.trades.
