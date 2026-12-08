@@ -2852,7 +2852,8 @@ function deleteMyAccount(parent){
   };box.append(status,confirm,cancel);document.body.append(ov);
 }
 let liveKey=null;
-function applyLive(L){if(L&&L.radio){try{radioFeed(L.radio);}catch(e){}}if(!D||!L){lastLive=L;return;}{let k=null;try{const {updated,...rest}=L;k=JSON.stringify(rest);}catch(e){}
+function applyLive(L){try{if(L&&Array.isArray(L.games))L.games=L.games.filter(noLg);if(L&&L.bets&&Array.isArray(L.bets.rows))L.bets.rows=L.bets.rows.filter(noLg);}catch(e){}   // fix705 (owner: "these games pop up and disappear"): the live feed still carries soccer; drop it like data.json (fix625)
+  if(L&&L.radio){try{radioFeed(L.radio);}catch(e){}}if(!D||!L){lastLive=L;return;}{let k=null;try{const {updated,...rest}=L;k=JSON.stringify(rest);}catch(e){}
   if(k&&k===liveKey){lastLive=L;const u=$('updated');u.classList.remove('stale');u.textContent='● Live '+hm(L.updated);u.classList.add('livedot');mjStale();return;}liveKey=k;}lastLive=L;const byId=new Map(D.games.map(g=>[g.id||g.name,g]));
   {let locked=false;const mine=pkLoad();
   for(const g of L.games||[]){const cur=byId.get(g.id||g.name);if(cur){if(cur.state==='UPCOMING'&&g.state&&g.state!=='UPCOMING'&&mine[pkKey(cur)])locked=true;Object.assign(cur,g);}else D.games.push(g);}
