@@ -1490,7 +1490,7 @@ const cls=v=>v>0?'up':v<0?'down':'';
 const plural=(n,w)=>n+' '+w+(Math.abs(n)===1?'':'s');
 const when=s=>{if(!s)return '';const d=new Date(s);return isNaN(d)?'':d.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});};
 const hm=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});};
-const SN={NFL:'NFL',NCAAF:'College football',NBA:'NBA',WNBA:'WNBA',NCAAB:'College basketball',NCAAW:"Women's college hoops",MLB:'MLB',NHL:'NHL',ATP:'Tennis (ATP)',WTA:'Tennis (WTA)',EPL:'Premier League',MLS:'MLS',UCL:'Champions League','LA LIGA':'La Liga','SERIE A':'Serie A',BUNDESLIGA:'Bundesliga','LIGUE 1':'Ligue 1',UEL:'Europa League',UECL:'Conference League','EFL CHAMP':'EFL Championship',UFC:'UFC',MMA:'MMA',BOXING:'Boxing'};
+const SN={NFL:'NFL',NCAAF:'College football',NBA:'NBA',WNBA:'WNBA',NCAAB:'College basketball',NCAAW:'NCAAW',MLB:'MLB',NHL:'NHL',ATP:'Tennis (ATP)',WTA:'Tennis (WTA)',EPL:'Premier League',MLS:'MLS',UCL:'Champions League','LA LIGA':'La Liga','SERIE A':'Serie A',BUNDESLIGA:'Bundesliga','LIGUE 1':'Ligue 1',UEL:'Europa League',UECL:'Conference League','EFL CHAMP':'EFL Championship',UFC:'UFC',MMA:'MMA',BOXING:'Boxing'};
 const sname=k=>SN[k]||k||'Other';
 // team pictures: portraits/<file>.webp, listed in portraits.json (Mohjeta keeps it current, so new pictures need no page edit)
 function pkey(n){return String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\.webp$/,'').replace(/[^a-z0-9]/g,'');}
@@ -4158,7 +4158,7 @@ async function load(){try{const r=await fetchPublicSnapshot('data.json');if(!r.o
   catch(e){if(!D)$('updated').textContent='Waiting for her first update…';}}
 
 // ---------------- ratings (separate file, refreshed every 10 minutes)
-const NAMES={NFL:'NFL',NCAAF:'College football',NBA:'NBA',NCAAB:'College basketball',NCAAW:"Women's college hoops",WNBA:'WNBA',NHL:'NHL',MLB:'MLB',ATP:'Tennis ATP',WTA:'Tennis WTA'};
+const NAMES={NFL:'NFL',NCAAF:'College football',NBA:'NBA',NCAAB:'College basketball',NCAAW:'NCAAW',WNBA:'WNBA',NHL:'NHL',MLB:'MLB',ATP:'Tennis ATP',WTA:'Tennis WTA'};
 let rt=null,rtLeague='NBA',rtView='teams';
 const RVIEWS={teams:'Teams',matchup:'Matchup',byteam:'Players by team',bypos:'Players by position',dvp:'vs Position',leaders:'Leaders'};
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;};
