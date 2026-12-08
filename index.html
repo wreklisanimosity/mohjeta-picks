@@ -6157,7 +6157,7 @@ function gstLast5(s,S){const L=s.lastFiveGames||[];if(!L.length)return null;cons
 function gstSeries(s){const X=(s.seasonseries||[])[0];if(!X)return null;const w=el('div');w.append(el('b',X.summary||X.title||''));
   for(const e of (X.events||[]).slice(-6)){const cs=e.competitors||[];if(cs.length<2)continue;const d=new Date(e.date);const r=el('div',null,'gstser');
     r.append(el('span',isNaN(d)?'':d.toLocaleDateString([], {month:'short',day:'numeric'}),'hint small'));
-    for(const c of cs){const s2=el('span',((c.team||{}).abbreviation||'')+' '+(c.score??''));if(c.winner)s2.className='hi';r.append(s2);}
+    const pre=(e.statusType||{}).state==='pre';for(const c of cs){const s2=el('span',((c.team||{}).abbreviation||'')+(pre?'':' '+(c.score??'')));if(c.winner)s2.className='hi';r.append(s2);}
     if((e.statusType||{}).state==='pre')r.append(el('span','upcoming','hint small'));w.append(r);}
   return w;}
 function gstInjuries(s,S){const I=s.injuries||[];if(!I.some(t=>(t.injuries||[]).length))return null;const w=el('div',null,'gstcols');
