@@ -1637,7 +1637,7 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
     mt.append(el('span',sname(g.league)),g.state==='LIVE'?el('b','● LIVE','lv'):el('b',hm(g.start)));
     // fix698 (owner: "add the score to the deck card once the game is under way"): live games show the score in place of VS
     const lsc=g.state==='LIVE'&&a.score!=null&&h.score!=null;const ar=el('div',null,'ar');ar.append(side(a),el('div','VS','vs'),side(h));let sbr=null;if(lsc){try{sbr=el('div',null,'dksbr');sbr.append(scoreBug(g,true));}catch(e){sbr=null;}}   // same scoreboard as the game page, under the teams
-    const pk=el('div',null,'pk');const wh=el('div',null,'w');const li=el('img');li.src='logo-cut.webp?v=2';li.alt='';wh.append(li,document.createTextNode('Mohjeta’s pick'));
+    const pk=el('div',null,'pk');const wh=el('div',null,'w');const li=el('img');li.src='logo-cut.webp?v=2';li.alt='';wh.append(li,document.createTextNode('Mohjeta’s pick'));if(isFreePick(g)){const ft=el('span','⭐ FREE','podtag');ft.style.cssText='margin:0 0 0 auto;font-size:10px';wh.append(ft);}   // fix707
     const ln=el('div',null,'ln');ln.append(el('em',g.pick.team),document.createTextNode(' wins'));const bar=el('div',null,'bar');const bi=el('i');bi.dataset.w=chance;bar.append(bi);
     const rw=el('div',null,'rw');rw.append(el('span',chance+'% · '+SURE(chance)),el('span','Graded after the game'));pk.append(wh,ln,bar,rw);
     if(sbr){const lv=mt.lastChild;mt.insertBefore(sbr,lv);tl.classList.add('dklive');}tl.append(mt,ar,pk);fr.append(tl);
@@ -3339,7 +3339,7 @@ function miniCard(g){const c=el('article',null,'card tap mini');c.tabIndex=0;c.s
   c.append(el('div','Full breakdown ›','chev'));hudFrame(c,g);return c;}
 
 // ---------------- cards
-function pickCard(g,opts){opts=opts||{};const c=el('article',null,'card tap');if(pw().on&&String(g.id)===String(pw().pod))c.append(el('div','⭐ Free Pick of the Day','podtag'));c.tabIndex=0;c.setAttribute('role','button');
+function pickCard(g,opts){opts=opts||{};const c=el('article',null,'card tap');if(isFreePick(g))c.append(el('div','⭐ Free pick'+(g.league?' · '+g.league:''),'podtag'));c.tabIndex=0;c.setAttribute('role','button');
   c.onclick=()=>openGame(g.id||g.name);c.onkeydown=e=>{if(e.key==='Enter')openGame(g.id||g.name);};
   const top=el('div',null,'row');top.append(el('span',sname(g.league).toUpperCase(),'league'));
   if(g.state==='LIVE')top.append(el('span','● LIVE '+(g.detail||''),'pill p-live'));else top.append(el('span',when(g.start),'hint small'));
@@ -4553,6 +4553,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)maybeReload
   let v='bets';try{v=localStorage.getItem('mohjeta.recView')||'bets';}catch(e){}set(v);})();
 let MEMBERS=null,ACCESS=null,accessAt=0,SIMDATA=null;
 function pw(){return (D&&D.paywall)||{};}
+// fix707 (owner Dec 8): free version = 3 free picks a day (one from each of the top 3 leagues, her surest in each), and her live
+// radio call only on those 3 games; members get every pick and her call on every game. TuneIn/iHeart links stay free for all.
+function freeIds(){const p=pw();const f=Array.isArray(p.free)&&p.free.length?p.free:(p.pod?[p.pod]:[]);return new Set(f.map(String));}
+function isFreePick(g){return !!pw().on&&freeIds().has(String(g&&g.id));}
+function radioLocked(gid){return !!pw().on&&!(ACCESS&&ACCESS.access)&&!freeIds().has(String(gid));}
+function radioGate(){toast('🔒 Her live call on this game is for members. She calls today’s 3 free-pick games for everyone.');try{openMembership();}catch(e){}}
 async function memberRefresh(force){try{if(!sb)return;if(!me){ACCESS=null;MEMBERS=null;return;}
   if(force||!ACCESS||Date.now()-accessAt>5*60000){const {data,error}=await sb.rpc('my_access');if(!error){ACCESS=data;accessAt=Date.now();}}
   if(ACCESS&&ACCESS.access&&pw().on){const {data}=await sb.from('premium').select('data').eq('id',1).maybeSingle();if(data&&data.data){MEMBERS=data.data;
@@ -4576,7 +4582,7 @@ function memberTeaser(d){if(!pw().on)return null;const locked=(d.games||[]).filt
     box.append(el('b','⭐ Free trial: '+daysLeft(ACCESS.trial_ends)+' day'+(daysLeft(ACCESS.trial_ends)===1?'':'s')+' left'),el('div','You see every pick, her reasoning and her open bets.','hint small'),subBtn());return box;}
   if(!locked)return null;
   box.append(iel('b','🔒 '+locked+' more pick'+(locked>1?'s':'')+' today are for members'),
-    el('div','Today’s free Pick of the Day is below. Her full record stays public, always.','hint small'));
+    el('div','Today’s '+(freeIds().size||1)+' free pick'+(freeIds().size===1?' is':'s are')+' below, with her live call on '+(freeIds().size===1?'that game':'those games')+'. Her full record stays public, always.','hint small'));
   const row=el('div',null,'row');row.append(...membershipButtons());box.append(row);return box;}
 function openMembership(){
  const dialog=el('dialog',null,'gatebox player-menu');
@@ -5460,7 +5466,7 @@ function radioEndCheck(){if(!RAD.gid||RAD.stream||RAD.cur||RAD.q.length)return;c
   if((g&&g.state==='FINAL')||(!g&&Date.now()-RAD.missAt>5*60000)){clearTimeout(RAD.endT);RAD.endT=setTimeout(()=>{const g2=((RAD.feed&&RAD.feed.games)||[]).find(x=>x.id===RAD.gid);
     if(RAD.gid&&!RAD.cur&&!RAD.q.length&&(!g2||g2.state==='FINAL')){radioStop();toast(g2?'🎙 That’s the final. Thanks for listening with Mohjeta!':'🎙 Mohjeta Live went quiet on this game. Tap Listen to try again.');}},g?8000:20000);}}
 function radioPinging(on){clearInterval(RAD.pingT);RAD.pingT=null;if(on){radioPing();RAD.pingT=setInterval(radioPing,45000);}}
-function radioListen(gid){const g=((RAD.feed&&RAD.feed.games)||[]).find(x=>x.id===gid);if(!g)return;try{window.MJVoice&&MJVoice.stop();}catch(e){}
+function radioListen(gid){if(radioLocked(gid)){radioGate();return;}const g=((RAD.feed&&RAD.feed.games)||[]).find(x=>x.id===gid);if(!g)return;try{window.MJVoice&&MJVoice.stop();}catch(e){}
   airCtx();radioStop(true);RAD.gid=gid;RAD.resume=null;RAD.missAt=0;RAD.stream=false;RAD.played=new Set();const L=(g.lines||[]).filter(l=>l.url);for(const l of g.lines||[])RAD.played.add(l.id);RAD.q=L.slice(-2);for(const l of RAD.q)RAD.played.delete(l.id);   // catch up with the last two
   if(!RAD.q.length)toast('🎙 She picks it up with the next play. Keep this open, or tap 🔒 to listen with your phone locked.');
   clearInterval(RAD.poll);RAD.poll=setInterval(radioPoll,4000);radioPoll();radioMeta(g);airCrowd(true);radioNext();drawAir();radioPinging(true);}
@@ -5790,8 +5796,8 @@ function gcPlay(d,lg){const comp=((d.header||{}).competitions||[])[0]||{};const 
   return null;}
 function gcLive(g){const path=GC_PATH[g.league];if(!path||!g.id||g.state!=='LIVE')return null;const w=el('div',null,'card gclive');const hd=el('div',null,'row');hd.append(el('h4','📺 Latest play'),el('span',null,'sp'));
   // fix565/575: her call for this game (free voice or Mohjeta Live). The button is always there; it works as soon as the game is in her feed.
-  const lb=el('button',RAD.gid&&String(RAD.gid)===String(g.id)?'■ Stop':'▶ Listen','btn small');lb.type='button';
-  lb.onclick=()=>{const fg=((RAD.feed&&RAD.feed.games)||[]).find(x=>String(x.id)===String(g.id));if(RAD.gid&&String(RAD.gid)===String(g.id)){radioStop();lb.textContent='▶ Listen';return;}
+  const lb=el('button',RAD.gid&&String(RAD.gid)===String(g.id)?'■ Stop':radioLocked(g.id)?'🔒 Listen':'▶ Listen','btn small');lb.type='button';
+  lb.onclick=()=>{if(radioLocked(g.id)&&!(RAD.gid&&String(RAD.gid)===String(g.id))){radioGate();return;}const fg=((RAD.feed&&RAD.feed.games)||[]).find(x=>String(x.id)===String(g.id));if(RAD.gid&&String(RAD.gid)===String(g.id)){radioStop();lb.textContent='▶ Listen';return;}
     if(!fg){toast('🎙 She’s getting set up on this game. Try again in a few seconds.');try{radioPoll();}catch(e){}return;}radioListen(fg.id);lb.textContent='■ Stop';};hd.append(lb);
   w.append(hd);const box=el('div');box.append(el('p','Loading the latest play…','hint small'));w.append(box);w.dataset.gid=String(g.id);
   const tm=(g.teams||[]).length===2?(g.teams.some(t=>t.home)?[g.teams.find(t=>!t.home).name,g.teams.find(t=>t.home).name]:[g.teams[1].name,g.teams[0].name]):[];
@@ -5837,7 +5843,7 @@ function airCatch(g){const L=(g.lines||[]).slice(0,-1).slice(-6).reverse();const
     else r.append(el('span','·','acdot'));r.append(t);d.append(r);}
   return d;}
 function drawAir(){const R=RAD.feed,gs=((R&&R.games)||[]).filter(g=>g.why!=='free'&&(g.state==='LIVE'||g.state==='UPCOMING'||(g.lines||[]).length));   // fix565: free-voice games live on their game cards
-  const ak=JSON.stringify([gs.map(g=>[g.id,g.state,g.why,((g.lines||[]).slice(-1)[0]||{}).id||'',g.teams,(g.take||{}).id||0,g.vbrk||'']),RAD.gid,!!(R&&R.on_air),RAD.cur&&RAD.cur.id]);   // fix566: last line's id (the feed keeps 14 lines, so the count stopped changing and the box froze)   // fix541: redraw only when something changed (no flicker)
+  const ak=JSON.stringify([gs.map(g=>[g.id,g.state,g.why,((g.lines||[]).slice(-1)[0]||{}).id||'',g.teams,(g.take||{}).id||0,g.vbrk||'']),RAD.gid,!!(R&&R.on_air),RAD.cur&&RAD.cur.id,!!pw().on,!!(ACCESS&&ACCESS.access),[...freeIds()].join()]);   // fix566: last line's id (the feed keeps 14 lines, so the count stopped changing and the box froze)   // fix541: redraw only when something changed (no flicker)
   const boxes=[...document.querySelectorAll('.mjair')].filter(b=>b.dataset.ak!==ak||!b.firstChild===!!gs.length);
   for(const box of boxes){const bi=[...document.querySelectorAll('.mjair')].indexOf(box);box.dataset.ak=ak;box.replaceChildren();if(!gs.length)continue;
     const c=el('div',null,'card airc'+(R.on_air?' onair':''));const h=el('div',null,'airhd');const eq=el('span',null,'aireq');eq.setAttribute('aria-hidden','true');eq.append(el('i'),el('i'),el('i'),el('i'));
@@ -5854,6 +5860,7 @@ function drawAir(){const R=RAD.feed,gs=((R&&R.games)||[]).filter(g=>g.why!=='fre
       const on=g.id===RAD.gid,soon=g.state==='UPCOMING';const b=el('button',null,'airbtn'+(on?' on':soon?' soon':' go'));b.type='button';
       if(on){b.append(airBars(),el('span','Stop'));b.setAttribute('aria-label','Stop Mohjeta Live');}
       else if(soon){const cd=airSoon(g);b.append(el('i',null,'airdot'),el('span',cd.txt));b.setAttribute('aria-label','She goes live at tip-off '+cd.at);}
+      else if(radioLocked(g.id)){b.append(el('span','🔒','airbi'),el('span','MEMBERS'));b.setAttribute('aria-label','Members only: her live call on this game');}
       else{b.append(el('span','▶','airbi'),el('span','LISTEN LIVE'));b.setAttribute('aria-label','Listen to Mohjeta Live');}
       b.onclick=e=>{e.stopPropagation();if(soon){const cd=airSoon(g);b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');try{toast('🎙 She goes live at tip-off'+(cd.at?' ('+cd.at+')':'')+'. Come back then and tap Listen.');}catch(x){}return;}on?radioStop():radioListen(g.id);};r.append(info,b);
       if(typeof openGame==='function'){r.classList.add('tap');r.tabIndex=0;r.setAttribute('role','button');r.setAttribute('aria-label','Open the game card: '+(g.name||''));   // fix528: tap the row -> game card
