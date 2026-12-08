@@ -917,6 +917,22 @@ main{padding-bottom:56px!important;padding-left:max(12px,env(safe-area-inset-lef
 .drplayers{display:grid;gap:6px;max-height:60vh;overflow:auto}.drp{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line)}.drpi{flex:1;display:flex;flex-direction:column;min-width:0}.drpi b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drproj{font-weight:800;font-variant-numeric:tabular-nums;color:#e9b8ff}.drteam{margin:8px 0;padding:6px 8px;border-radius:12px;background:#ffffff08}.drteam summary{display:flex;align-items:center;gap:8px;cursor:pointer}
 </style>
+<style>/* fix716 watch-along */
+html.wa-on,html.wa-on body{overflow:hidden}.wa{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow-y:auto;padding:12px 16px calc(24px + var(--safe));-webkit-overflow-scrolling:touch}
+.watop{display:flex;align-items:center;gap:8px;position:sticky;top:-12px;background:var(--bg);padding:8px 0;z-index:2}.wamain{display:flex;flex-direction:column;gap:10px;max-width:640px;margin:0 auto}
+.wastate{text-align:center}.wateams{text-align:center;font-weight:900;font-size:18px}.waq{font-size:15px;font-style:italic;margin:8px 0 0}.wamom{padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:14px}.wamom.hot{border-color:var(--pink);box-shadow:0 0 18px #ff4fd840}
+.wabtn{width:100%;margin:8px 0}
+</style>
+<style>/* fix715 */.fliplab{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--blue) 14%,transparent);border:1px solid color-mix(in srgb,var(--blue) 40%,transparent);font-size:13.5px}</style>
+<style>/* fix714 */.crowdc h4{margin:0}.crowdbar{display:flex;height:10px;border-radius:9px;overflow:hidden;background:#2a1d3d;gap:2px;margin:8px 0 4px}.crowdbar i{display:block;height:100%;background:var(--purple)}.crowdbar i+i{background:var(--pink)}.crowdlg{display:flex;justify-content:space-between;font-size:13px;font-weight:700}</style>
+<style>/* fix713 */.briefrow{padding:8px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}.briefc h4{margin:0}</style>
+<style>/* fix712 */.mindtag{display:inline-block;font-size:11px;font-weight:800;color:#06221a;background:var(--green);border-radius:999px;padding:2px 8px;margin:0 0 6px 6px}</style>
+<style>/* fix711 receipts */.receiptrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}</style>
+<style>/* fix710 You vs Mohjeta */
+.h2hcard h4{margin:0}.h2hbig{display:flex;align-items:center;gap:14px;margin:8px 0}.h2hrec{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}.h2hrec.up{color:var(--green)}.h2hrec.dn{color:var(--pink)}
+.h2hside{display:flex;flex-direction:column;gap:2px;margin-left:auto;text-align:right;font-size:13px;color:var(--muted)}.h2hwin{display:inline-block;margin:4px 0;padding:4px 10px;border-radius:999px;background:var(--yellow);color:#1a1200;font-weight:800;font-size:12.5px}
+.h2hlast{display:flex;flex-direction:column;gap:3px;margin-top:6px}.h2hrow{display:flex;gap:6px;align-items:baseline}.h2hboard{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.h2hbt{font-weight:800;margin-bottom:6px}
+</style>
 <style>/* fix709 Game stats */
 .gstcard h4{margin:0}.gstsec{border-top:1px solid var(--line);padding:6px 0}.gstsec>summary{cursor:pointer;list-style:none;padding:6px 0;display:flex;align-items:center;gap:6px}
 .gstsec>summary::-webkit-details-marker{display:none}.gstsec>summary::after{content:'›';margin-left:auto;color:var(--dim);transition:transform .2s}.gstsec[open]>summary::after{transform:rotate(90deg)}
@@ -1654,6 +1670,7 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
     // fix698 (owner: "add the score to the deck card once the game is under way"): live games show the score in place of VS
     const lsc=g.state==='LIVE'&&a.score!=null&&h.score!=null;const ar=el('div',null,'ar');ar.append(side(a),el('div','VS','vs'),side(h));let sbr=null;if(lsc){try{sbr=el('div',null,'dksbr');sbr.append(scoreBug(g,true));}catch(e){sbr=null;}}   // same scoreboard as the game page, under the teams
     const pk=el('div',null,'pk');const wh=el('div',null,'w');const li=el('img');li.src='logo-cut.webp?v=2';li.alt='';wh.append(li,document.createTextNode('Mohjeta’s pick'));if(isFreePick(g)){const ft=el('span','⭐ FREE','podtag');ft.style.cssText='margin:0 0 0 auto;font-size:10px';wh.append(ft);}   // fix707
+    if(g.state==='UPCOMING'&&(g.why_changed||[]).length){const mt2=el('span','🔄 CHANGED','mindtag');mt2.style.cssText='margin:0 0 0 '+(isFreePick(g)?'6px':'auto')+';font-size:10px';wh.append(mt2);}   // fix712
     const ln=el('div',null,'ln');ln.append(el('em',g.pick.team),document.createTextNode(' wins'));const bar=el('div',null,'bar');const bi=el('i');bi.dataset.w=chance;bar.append(bi);
     const rw=el('div',null,'rw');rw.append(el('span',chance+'% · '+SURE(chance)),el('span','Graded after the game'));pk.append(wh,ln,bar,rw);
     if(sbr){const lv=mt.lastChild;mt.insertBefore(sbr,lv);tl.classList.add('dklive');}tl.append(mt,ar,pk);fr.append(tl);
@@ -2393,13 +2410,27 @@ async function shareIt(o){const title=o.title||'Mohjeta',text=o.text||'',url=o.u
   if(navigator.share){try{await navigator.share(url?{title,text,url}:{title,text});return true;}catch(e){if(e&&e.name==='AbortError')return false;}}
   const all=(text+(url?' '+url:'')).trim();if(await copyText(all)){toast('Link copied. Paste it anywhere to share.');return true;}
   toast(all);return false;}
+// fix711 (owner Dec 8 "Do all" -> #2 shareable receipts): after a game, one tap makes a branded image of her call, locked
+// before the start: "CALLED IT ✅" when she was right, an honest self-roast when she missed. Uses the same share path as
+// every other card (native share sheet / Web Share / download). No betting words.
+function receiptOf(g){if(g.state!=='FINAL'||!g.teams||g.teams.length!==2)return null;const call=g.pregame||g.pick;if(!call||!call.team)return null;
+  const [t1,t2]=g.teams;if(t1.score==null||t2.score==null||+t1.score===+t2.score)return null;const win=+t1.score>+t2.score?t1:t2,lose=win===t1?t2:t1;
+  return {right:sameTeam(call.team,win.name),call,win,lose};}
+const ROASTS=['She missed this one. She owns it.','Even she takes an L. Graded in public anyway.','Wrong call. It stays on her record.','Not her night. Every miss stays up.'];
+function receiptCard(g){const r=receiptOf(g);if(!r)return null;const nick=n=>String(n).split(' ').pop();
+  const when=g.start?new Date(g.start).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  return {title:'Her call: '+nick(r.call.team)+' to win'+(r.call.chance?' ('+Math.round(r.call.chance*100)+'%)':'')+', locked before the start'+(when?' · '+when:''),
+    big:r.right?'CALLED IT ✅':'MISSED IT ❌',bigSize:120,color:r.right?'#39ff88':'#ff5c78',
+    lines:[nick(r.win.name)+' '+r.win.score+' – '+r.lose.score+' '+nick(r.lose.name),r.right?'Graded in public. Every pick.':ROASTS[(String(g.id||'').length+(+r.win.score||0))%ROASTS.length],'Pick against her on Mohjeta']};}
+function receiptBtn(g){const rc=receiptCard(g);if(!rc)return null;const b=el('button',rc.big.startsWith('CALLED')?'🧾 Share the receipt':'🧾 Share her L (she owns it)','btn ghost small receiptbtn');b.type='button';
+  b.onclick=e=>{e.stopPropagation();shareCard(rc);try{award('share');}catch(x){}};return b;}
 function shareCard(c){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#14061f');g.addColorStop(1,'#07050b');x.fillStyle=g;x.fillRect(0,0,W,H);
   const glow=(cx,cy,r,col)=>{const rg=x.createRadialGradient(cx,cy,0,cx,cy,r);rg.addColorStop(0,col);rg.addColorStop(1,'transparent');x.fillStyle=rg;x.fillRect(0,0,W,H);};
   glow(200,250,600,'#b44dff55');glow(900,1100,600,'#ff4fd840');
   x.textAlign='center';x.fillStyle='#fff';x.font='900 84px system-ui,Segoe UI,Arial';x.fillText('MOHJETA',W/2,170);x.fillStyle='#ff4fd8';x.fillText('.',W/2+205,170);
   x.fillStyle='#cbbfe0';x.font='600 48px system-ui,Segoe UI,Arial';wrapText(x,c.title,W/2,330,940,60);
-  x.fillStyle='#39ff88';x.shadowColor='#39ff88';x.shadowBlur=40;x.font='900 150px system-ui,Segoe UI,Arial';x.fillText(c.big,W/2,640);x.shadowBlur=0;
+  x.fillStyle=c.color||'#39ff88';x.shadowColor=c.color||'#39ff88';x.shadowBlur=40;x.font='900 '+(c.bigSize||150)+'px system-ui,Segoe UI,Arial';x.fillText(c.big,W/2,640);x.shadowBlur=0;
   x.fillStyle='#f6f0ff';x.font='700 56px system-ui,Segoe UI,Arial';(c.lines||[]).forEach((l,i)=>x.fillText(l,W/2,800+i*90));
   x.fillStyle='#ffd34d';x.font='800 40px system-ui,Segoe UI,Arial';x.fillText('JOIN THE FREE BETA',W/2,H-235);   // fix449: every shared card carries the way in
   x.fillStyle='#ff8be6';x.font='900 64px system-ui,Segoe UI,Arial';x.fillText('mohjeta.com/beta',W/2,H-160);
@@ -2411,7 +2442,7 @@ function shareCard(c){const W=1080,H=1350,cv=document.createElement('canvas');cv
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mohjeta.png';document.body.append(a);a.click();a.remove();},'image/png');}
 function wrapText(x,t,cx,y,maxW,lh){const words=String(t).split(' ');let line='';for(const w of words){const test=line?line+' '+w:w;if(x.measureText(test).width>maxW&&line){x.fillText(line,cx,y);y+=lh;line=w;}else line=test;}x.fillText(line,cx,y);}
 // each badge is its own struck medal: icon, metal tier, enamel colour, shape (mohjeta-icons.js medal())
-const MEDAL={first_pick:['target','bronze','#e0337a','hex'],five_picks:['hand','silver','#7b3fe4','round'],beat_her:['crown','gold','#b0129b','star'],
+const MEDAL={first_pick:['target','bronze','#e0337a','hex'],five_picks:['hand','silver','#7b3fe4','round'],beat_her:['crown','gold','#b0129b','star'],beat_week:['crown','silver','#e0337a','shield'],
   sim:['dice','bronze','#3c63e0','round'],sim25:['practice','silver','#17a589','hex'],trade:['swap','bronze','#d9622b','shield'],share:['share','bronze','#c2378f','round'],
   guess:['forecast','bronze','#6a3ad8','hex'],sharp:['arrow','gold','#d23a3a','shield'],chat:['chat','bronze','#2b8fd6','round'],compare:['compare','silver','#8a4fd8','shield'],
   fantasy:['basketball','silver','#e2701c','star'],alerts:['alerts','bronze','#c99a16','shield'],
@@ -2423,7 +2454,7 @@ const MEDAL_ORDER=['first_pick','five_picks','beat_her','sim','sim25','trade','s
 function medalOf(k,locked){if(typeof LEG_ART!=='undefined'&&LEG_ART[k])return legendArt(k,locked);const i=MEDAL_ORDER.indexOf(k);if(i>=0){const s=el('span',null,'mj-medal mj-medal3d'+(locked?' locked':''));   // 3D-rendered medals (medals-3d.webp)
     s.style.backgroundPosition=(i/(MEDAL_ORDER.length-1)*100)+'% '+(locked?'100%':'0%');s.setAttribute('role','img');s.setAttribute('aria-label',BADGES[k][1]+(locked?' (locked)':''));return s;}
   const m=MEDAL[k];if(!m||!window.MohjetaIcons||!MohjetaIcons.medal)return null;return MohjetaIcons.medal(m[0],{tier:m[1],color:m[2],shape:m[3],locked,label:BADGES[k][1]+(locked?' (locked)':'')});}
-const BADGES={first_pick:['🎯','First pick'],five_picks:['🖐️','5 picks made'],beat_her:['👑','Beating the AI'],sim:['🎲','First simulation'],sim25:['🧪','25 simulations'],trade:['⇄','Trade machine'],share:['📤','Shared a card'],guess:['🔮','First guess'],sharp:['🏹','Guessed within 3 pts'],chat:['💬','First chat message'],compare:['⚖️','Compared players'],fantasy:['🏀','Drafted a fantasy team'],alerts:['🔔','Turned on alerts'],beat_her_fantasy:['🤖','Beat her at fantasy'],tester:['🛠️','Beta tester'],
+const BADGES={first_pick:['🎯','First pick'],five_picks:['🖐️','5 picks made'],beat_her:['👑','Beating the AI'],beat_week:['⚔️','Beat Mohjeta this week'],sim:['🎲','First simulation'],sim25:['🧪','25 simulations'],trade:['⇄','Trade machine'],share:['📤','Shared a card'],guess:['🔮','First guess'],sharp:['🏹','Guessed within 3 pts'],chat:['💬','First chat message'],compare:['⚖️','Compared players'],fantasy:['🏀','Drafted a fantasy team'],alerts:['🔔','Turned on alerts'],beat_her_fantasy:['🤖','Beat her at fantasy'],tester:['🛠️','Beta tester'],
   // fix383 (owner: "add some more badges and achievements")
   prop_pick:['🎯','First prop pick'],props10:['💪','Prop pro: 10 prop picks'],pk25:['🗳️','25 picks made'],streak3:['🔥','Hot hand: 3 wins in a row'],
   upset:['😤','Called the upset'],champion:['🏆','Weekly champion'],sim_watch:['🍿','Watched a sim game'],voice:['🔊','Heard her rundown'],
@@ -3355,7 +3386,7 @@ function miniCard(g){const c=el('article',null,'card tap mini');c.tabIndex=0;c.s
   c.append(el('div','Full breakdown ›','chev'));hudFrame(c,g);return c;}
 
 // ---------------- cards
-function pickCard(g,opts){opts=opts||{};const c=el('article',null,'card tap');if(isFreePick(g))c.append(el('div','⭐ Free pick'+(g.league?' · '+g.league:''),'podtag'));c.tabIndex=0;c.setAttribute('role','button');
+function pickCard(g,opts){opts=opts||{};const c=el('article',null,'card tap');if(isFreePick(g))c.append(el('div','⭐ Free pick'+(g.league?' · '+g.league:''),'podtag'));if(g.state==='UPCOMING'&&(g.why_changed||[]).length){const ch=el('div','🔄 She changed her mind','mindtag');ch.title=String(g.why_changed[0]);c.append(ch);}   // fix712c.tabIndex=0;c.setAttribute('role','button');
   c.onclick=()=>openGame(g.id||g.name);c.onkeydown=e=>{if(e.key==='Enter')openGame(g.id||g.name);};
   const top=el('div',null,'row');top.append(el('span',sname(g.league).toUpperCase(),'league'));
   if(g.state==='LIVE')top.append(el('span','● LIVE '+(g.detail||''),'pill p-live'));else top.append(el('span',when(g.start),'hint small'));
@@ -3577,11 +3608,13 @@ function gameView(g){const b=el('div');const ln=laneOf(g);
   const hero=el('div',null,'hero');const vs=el('div',null,'vs');
   g.teams.forEach((t,i)=>{const sd=el('div',null,'side tside');sd.setAttribute('role','button');sd.tabIndex=0;sd.title='Team schedule and synopsis';sd.onclick=()=>openTeam(t.name,g.league);const sc=g.state==='LIVE'||(g.state==='FINAL'&&t.score!=null);sd.append(teamLive(t.name),teamPlate(t.name,!sc),el('span',t.record||'','hint small'));if(!sc)sd.append(el('small','📅 Team page','tsidehint'));vs.append(sd);if(i===0)vs.append(sc?scoreBug(g,true):el('span','vs','hint'));});
   hero.append(vs);if(g.state!=='LIVE'&&g.state!=='FINAL')hero.append(el('div',when(g.start),'hint'));b.append(hero);
+  try{const rb=receiptBtn(g);if(rb){const w=el('div',null,'receiptrow');const rr=receiptOf(g);w.append(el('span',rr.right?'✅ She called it':'❌ She missed it','hint small'),rb);b.append(w);}}catch(e){}   // fix711
+  try{const wb=waBtn(g);if(wb)b.append(wb);}catch(e){}   // fix716 watch-along
   try{const gl=gcLive(g);if(gl)b.append(gl);}catch(e){}   // fix564: the latest play, animated
   {const hub=el('div',null,'card hub');hub.append(el('div',null,'hubhead'));hub.firstChild.append(el('span','GAME HUB','hubeyebrow'),el('span','follow · watch · listen · save','hubsub'));   // fix401: one bold card
     hub.append(followRow(g));if(g.state!=='FINAL'){const wr=watchRow(g);if(wr)hub.append(wr);const rr=radioRow(g,false);if(rr)hub.append(rr);const cr=calRow(g);if(cr)hub.append(cr);}
     for(const f of [weatherRow,gameChatRow,ticketsRow]){try{const x=f(g);if(x)hub.append(x);}catch(e){}}b.append(hub);}   // fix413
-  for(const f of [highlightCard,boxCard,statsCard]){try{const x=f(g);if(x)b.append(x);}catch(e){}}   // fix709: + Game stats
+  for(const f of [highlightCard,boxCard,crowdCard,statsCard]){try{const x=f(g);if(x)b.append(x);}catch(e){}}   // fix709: + Game stats
   {const bl=g.state!=='FINAL'?bookLinks(g.league,g.kalshi_url):null;if(bl){bl.classList.add('bkgame');b.append(bl);}}
   if(g.pick&&ln.t==='PRACTICE')b.append(el('div',PRACTICE_NOTE,'notice'));
   if(g.bet){const r=g.bet;const c=el('div',null,'card');c.append(betBlock(g,true));
@@ -3596,6 +3629,7 @@ function gameView(g){const b=el('div');const ln=laneOf(g);
     if(g.pregame)tile('Pregame call',g.pregame.team+' '+pct(g.pregame.chance));
     c.append(tiles);
     if(g.pick.held)c.append(el('p','Too close to call right now, so her earlier pick stays shown.','hint small'));
+    if(g.flip_if&&g.state==='UPCOMING')c.append(el('p','🔀 What would change her mind: '+g.flip_if,'fliplab'));   // fix715
     if(g.trend&&g.pregame){const msg={up:'▲ More confident than before the game',down:'▼ Less confident than before the game',steady:'● Holding steady since the start',flipped:'⇄ Changed her pick during the game'}[g.trend];if(msg)c.append(el('p',msg,g.trend==='up'?'up':g.trend==='flipped'?'down':'hint'));}
     if(g.own_team)c.append(el('p','Her own read favored '+g.own_team+'; her final number leans on Kalshi’s price, so the two can differ.','hint small'));
     b.append(c);}
@@ -3725,7 +3759,7 @@ function drawBetting(d){const box=$('betting');box.replaceChildren();
   const cr=el('div',null,'crumb');if(sports.length>1){const back=el('button','‹ All sports');back.type='button';back.onclick=()=>{tonSport=null;drawBetting(D);};cr.append(back);}
   {const h=el('h4',' '+sname(tonSport)+' · '+by[tonSport].length);if(window.SportArt)h.prepend(SportArt.el(tonSport));else h.prepend(sportIcon(tonSport));cr.append(h);}box.append(cr);
   const gr=el('div',null,'mgrid');for(const g of by[tonSport])gr.append(miniCard(g));box.append(gr);}
-function renderPicks(d){const b=d.bets,rec=$('record');rec.replaceChildren();try{renderOpenBets(d);}catch(e){}try{renderLegs(d);}catch(e){}try{if(document.querySelector('#feed.on'))renderFeed(d);}catch(e){}setTimeout(()=>resultFlash(b&&b.totals),300);{const pc=pickemCard();pc.classList.add('xp');rec.append(pc);const pb=$('playBadges');if(pb)pb.replaceChildren(scoreNightCard(),propPickemCard(),hofCard());/* fix410: leaderboard moved to Home */}{const fb=b&&streakBanner(b.rows);if(fb)rec.append(fb);}
+function renderPicks(d){const b=d.bets,rec=$('record');rec.replaceChildren();try{renderOpenBets(d);}catch(e){}try{renderLegs(d);}catch(e){}try{if(document.querySelector('#feed.on'))renderFeed(d);}catch(e){}setTimeout(()=>resultFlash(b&&b.totals),300);{const pc=pickemCard();pc.classList.add('xp');rec.append(pc);try{rec.append(h2hCard());}catch(e){}const pb=$('playBadges');if(pb)pb.replaceChildren(scoreNightCard(),propPickemCard(),hofCard());/* fix410: leaderboard moved to Home */}{const fb=b&&streakBanner(b.rows);if(fb)rec.append(fb);}
   if(b&&b.totals&&(b.totals.settled||skipAll(d).n)){const t=b.totals;const cb=combo(d,t.wins||0,t.losses||0);const box=el('div',null,'banner');const r=el('div',null,'row');
     r.append(el('span',cb.w+'-'+cb.l,'rec'),el('span',(cb.rate==null?'—':pct(cb.rate))+' wins','hint'),el('span',null,'sp'));box.append(r);
     const w=windowStats(b.rows,7),k7=skipWin(d,7);box.append(el('div','Record since '+(b.since?new Date(b.since).toLocaleDateString([], {month:'short',day:'numeric'}):'the start')+' · last 7 days '+(w.won+k7.won)+'-'+(w.lost+k7.n-k7.won),'hint small'));
@@ -4081,11 +4115,26 @@ function pageCount(k,d){d=d||D;if(!d)return '';const gs=d.games||[];const t=d.be
   return '';}
 function pageTile(p,d){const [k,ic,t,sub,tc]=p;const b=el('button',null,'htile');b.type='button';b.style.setProperty('--tc',tc);
   const c=pageCount(k,d);b.append(iel('span',ic),el('b',t),el('small',c||sub));b.onclick=()=>goPage(k);return b;}
+// fix713 (owner Dec 8 "Do all" -> #4 morning brief): a short brief at the top of Home for the teams you follow that play
+// today: matchup, time, TV, her pick where it is public, and who's out on your team. Shows only on days your teams play.
+// The same brief goes out as one phone alert each morning (push_alerts.morning_brief, 10 AM-noon ET).
+function briefCard(d){const mine=myTeams();if(!mine.length)return null;const day=new Date(Date.now()-5*3600e3).toISOString().slice(0,10);
+  const gs=((d&&d.games)||[]).filter(g=>(g.state==='UPCOMING'||g.state==='LIVE')&&(g.teams||[]).length===2&&g.teams.some(t=>mine.includes(teamKey(g.league,t.name)))&&new Date(Date.parse(g.start)-5*3600e3).toISOString().slice(0,10)===day)
+    .sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));if(!gs.length)return null;
+  const hr=new Date().getHours();const c=el('div',null,'card briefc');const hd=el('div',null,'row');hd.append(el('h4',(hr<12?'☀️ Your morning brief':hr<18?'🌤 Your teams today':'🌙 Your teams tonight')),el('span',null,'sp'),el('small',gs.length+' game'+(gs.length>1?'s':''),'hint small'));c.append(hd);
+  for(const g of gs.slice(0,5)){const my=g.teams.find(t=>mine.includes(teamKey(g.league,t.name)));const opp=g.teams.find(t=>t!==my);const home=my&&my.home;
+    const r=el('div',null,'briefrow tap');r.setAttribute('role','button');r.tabIndex=0;r.onclick=()=>openGame(g.id);
+    const top=el('div');top.append(el('b',shortTeam(my.name)+(home?' host the ':' at the ')+shortTeam(opp.name)),el('span',' · '+(g.state==='LIVE'?'● live now':hm(g.start))+((g.tv||[]).length?' · '+g.tv.slice(0,2).join(', '):''),'hint small'));r.append(top);
+    const bits=[];if(g.pick&&g.pick.team&&!g.locked)bits.push('She likes '+shortTeam(g.pick.team)+' '+pct(g.pick.chance)+(sameTeam(g.pick.team,my.name)?' 🙌':' 😬'));else if(g.locked)bits.push('🔒 Her pick is for members');
+    const inj=((g.details||{}).injuries||[]).filter(x=>String(x).toLowerCase().includes(shortTeam(my.name).toLowerCase())).slice(0,1);if(inj.length)bits.push('Out: '+String(inj[0]).slice(0,90));
+    if((g.why_changed||[]).length&&g.state==='UPCOMING')bits.push('🔄 She changed her mind on this one');
+    if(bits.length)r.append(el('div',bits.join(' · '),'hint small'));c.append(r);}
+  return c;}
 function renderHome(d){const box=$('homeBox');if(!box)return;
   if(Date.now()-(window.__mjDeckTouch||0)<2500){clearTimeout(window.__mjHomeLater);window.__mjHomeLater=setTimeout(()=>{try{renderHome(D||d);}catch(e){}},2600);return;}   // fix611: no refresh mid-swipe
 box.replaceChildren();const hr=new Date().getHours();
   const hh=el('div',null,'hhead');hh.append(el('h2',hr<5?'Late night':hr<12?'Good morning':hr<18?'Good afternoon':'Good evening'),el('p','Her picks for today. Teams, players and props are in Teams below.','hint small'));box.append(hh);
-  const B={};try{if(myTeams().length)B.teams=myTeamsSection(d);}catch(e){}   // fix402: trophy row + tester panel moved to My Mohjeta
+  const B={};try{if(myTeams().length)B.teams=myTeamsSection(d);}catch(e){}try{const bc=briefCard(d);if(bc)B.brief=bc;}catch(e){}   // fix713   // fix402: trophy row + tester panel moved to My Mohjeta
   {const dv=d.voice&&d.voice.daily;if(dv){const b=el('button',null,'hvoice');b.type='button';const im=el('img');im.src='logo-cut.webp?v=2';im.alt='';
     const tx=el('span');tx.append(el('b','Hear her rundown'),el('small','Her top picks in her own voice'+(dv.seconds?' · '+Math.round(dv.seconds)+' seconds':'')));const pl=el('span','▶','play');
     b._label=on=>{pl.textContent=on?'■':'▶';};b.append(im,tx,pl);b.title=dv.text||'';b.onclick=()=>voicePlay(dv.src,b);B.voice=b;}}
@@ -6261,16 +6310,16 @@ function tradePopup(){if(document.querySelector('.trpop'))return;let seen=[];try
   setTimeout(()=>{p.classList.add('out');setTimeout(()=>p.remove(),400);},9000);}
 // ---------------- fix420 (owner: "give customers the option to customize their own home page" -> yes): ✏️ Edit Home.
 // Every Home section is a block people can show / hide and move; three presets; reset. Saved on this phone.
-const HOME_BLOCKS=[['deck','🃏 Tonight’s deck','Swipe through tonight’s games on 3D cards'],['favs','⭐ Your teams','Favorite team in each league + team rewards'],['asks','🗳 Mohjeta asks','Her question of the day: vote, see the split'],['today','🎯 Today’s picks','Every game she picks today'],['bets','⭐ Locked picks','Her locked picks and how they did'],['teams','⭐ My teams','Your followed teams tonight'],['voice','🎙 Her rundown','Her top picks in her own voice'],['stats','📊 Her numbers','Record, radio, tonight, combos'],
+const HOME_BLOCKS=[['deck','🃏 Tonight’s deck','Swipe through tonight’s games on 3D cards'],['brief','☀️ Your brief','Today’s games for the teams you follow'],['favs','⭐ Your teams','Favorite team in each league + team rewards'],['asks','🗳 Mohjeta asks','Her question of the day: vote, see the split'],['today','🎯 Today’s picks','Every game she picks today'],['bets','⭐ Locked picks','Her locked picks and how they did'],['teams','⭐ My teams','Your followed teams tonight'],['voice','🎙 Her rundown','Her top picks in her own voice'],['stats','📊 Her numbers','Record, radio, tonight, combos'],
   ['next','⏰ Next up','Her next pick and the countdown'],['allteams','🏟 Teams','Every team by sport, with stats and rosters'],['live','● Live now','Every game being played right now'],['combos','🎟 Her open combos','Her combos waiting on results'],
   ['trades','🔁 Latest trades','New trades and her read'],['trivia','🧠 Daily trivia','5 quick questions a day'],['hub','🏟 Sports hub','Standings, trades, injuries, highlights'],
   ['board','🏆 Leaderboard','Pick’em leaders and the champion'],['tiles','🧭 Go to','Shortcuts to every page']];
-const HOME_DEFAULT={v:4,order:['deck','live','voice','next','favs','stats','asks','today','teams','bets','allteams','combos','trades','trivia','hub','board','tiles'],hidden:['teams','bets','allteams','combos','trades','trivia','hub','board','tiles']};   // fix697 (owner, Dec 5 2026: "the deck should be first on the home page"): deck first, live games second   // fix665 (owner, Dec 1 2026: simpler home): live games first (only when a game is on), then tonight's deck, her rundown (Listen), next up, your teams, her numbers; the rest one tap away   // fix476 (owner): Home = today's picks and her bets; teams, hub, trivia, leaderboard live in Teams / All pages
+const HOME_DEFAULT={v:4,order:['deck','brief','live','voice','next','favs','stats','asks','today','teams','bets','allteams','combos','trades','trivia','hub','board','tiles'],hidden:['teams','bets','allteams','combos','trades','trivia','hub','board','tiles']};   // fix697 (owner, Dec 5 2026: "the deck should be first on the home page"): deck first, live games second   // fix665 (owner, Dec 1 2026: simpler home): live games first (only when a game is on), then tonight's deck, her rundown (Listen), next up, your teams, her numbers; the rest one tap away   // fix476 (owner): Home = today's picks and her bets; teams, hub, trivia, leaderboard live in Teams / All pages
 const HOME_PRESETS={picks:['⚡ Picks first',['stats','next','combos','live','voice','tiles']],fan:['📺 Fan mode',['teams','live','stats','trades','hub','voice','tiles']],
   comp:['🏆 Competitor',['board','trivia','stats','combos','hub','tiles']]};
 let homeEditing=false;
 function homeLayout(){let L=null;try{L=JSON.parse(localStorage.getItem('mohjeta.homeLayout')||'null');}catch(e){}if(!L||!Array.isArray(L.order)||!(L.v===3||L.v===4))L=JSON.parse(JSON.stringify(HOME_DEFAULT));if(L.v===3){L.order=['deck'].concat(L.order.filter(k=>k!=='deck'));L.hidden=(L.hidden||[]).filter(k=>k!=='deck');L.v=4;}   // fix697: saved layouts get the deck moved to the top once, other choices kept
-  const ids=HOME_BLOCKS.map(b=>b[0]);L.order=L.order.filter(k=>ids.includes(k));for(const k of ids)if(!L.order.includes(k)){if(k==='asks'){const j=L.order.indexOf('stats');L.order.splice(j<0?1:j+1,0,k);}else if(k==='deck')L.order.unshift(k);else L.order.push(k);if(HOME_DEFAULT.hidden.includes(k))(L.hidden=L.hidden||[]).push(k);}L.hidden=(L.hidden||[]).filter(k=>ids.includes(k));return L;}
+  const ids=HOME_BLOCKS.map(b=>b[0]);L.order=L.order.filter(k=>ids.includes(k));for(const k of ids)if(!L.order.includes(k)){if(k==='asks'){const j=L.order.indexOf('stats');L.order.splice(j<0?1:j+1,0,k);}else if(k==='deck')L.order.unshift(k);else if(k==='brief'){const j=L.order.indexOf('deck');L.order.splice(j+1,0,k);}else L.order.push(k);if(HOME_DEFAULT.hidden.includes(k))(L.hidden=L.hidden||[]).push(k);}L.hidden=(L.hidden||[]).filter(k=>ids.includes(k));return L;}
 function homeLayoutSave(L){if(L)L.v=4;try{if(L)localStorage.setItem('mohjeta.homeLayout',JSON.stringify(L));else localStorage.removeItem('mohjeta.homeLayout');}catch(e){}}
 function homeLayoutApply(box,B){const L=homeLayout();if(homeEditing){box.append(homeEditor(L));return;}
   for(const k of L.order){if(L.hidden.includes(k))continue;const n=B[k];if(n)box.append(n);}
@@ -6311,11 +6360,103 @@ function homeBoard(){const c=el('div',null,'card hboard');c.id='homeBoard';
     if(pw().on&&!(ACCESS&&ACCESS.access)&&!isIOSApp()){const n=el('p','Members see every one of her picks and her reasoning: the edge to climb this board.','hint small hbnudge');
       const sub=el('button','See plans','btn ghost small');sub.type='button';sub.onclick=()=>openPlans();foot.append(sub);c._nudge=n;}
     body.append(foot);if(c._nudge)body.append(c._nudge);};
-  fill();
+  fill();try{c.append(h2hBoardEl());}catch(e){}   // fix710
   if(!CHAMPS)loadChamps().then(()=>{if(c.isConnected)fill();});
   if(Date.now()-boardAt>60000||!BOARD){boardAt=Date.now();(async()=>{try{await supa();const {data,error}=await sb.from('pickem_board').select('*').order('wins',{ascending:false}).order('losses').limit(20);
     if(!error){BOARD=data||[];}else BOARD=BOARD||[];}catch(e){BOARD=BOARD||[];}if(c.isConnected)fill();})();}
   return c;}
+// fix710 (owner Dec 8: "Do all" -> #1 "You vs. Mohjeta"): your head-to-head record against her = only the games where
+// your Pick'em pick and hers were DIFFERENT, once graded (same pick = no contest). This week (Mon-Sun ET), this month, all
+// time. Signed in: from the pickem + pickem_games tables (works on every device); not signed in: this phone's picks.
+// "Beating Mohjeta" board: fans with 3+ head-to-heads in the last 30 days who lead her, best margin first.
+// Badge "Beat Mohjeta this week": 3+ head-to-heads this week and more wins than her.
+let H2H=null,h2hAt=0,H2HBOARD=null,h2hBoardAt=0,CROWDREC=null;
+function h2hWeekStart(){const et=new Date(Date.now()-5*3600e3);const dow=(et.getUTCDay()+6)%7;return Date.UTC(et.getUTCFullYear(),et.getUTCMonth(),et.getUTCDate()-dow)+5*3600e3;}
+function h2hMonthStart(){const et=new Date(Date.now()-5*3600e3);return Date.UTC(et.getUTCFullYear(),et.getUTCMonth(),1)+5*3600e3;}
+function h2hTally(rows){const ws=h2hWeekStart(),ms=h2hMonthStart(),out={week:[0,0],month:[0,0],all:[0,0],last:[]};
+  for(const r of rows){if(!r.her||!r.winner||!r.team||sameTeam(r.team,r.her))continue;const won=sameTeam(r.team,r.winner),her=sameTeam(r.her,r.winner);if(won===her)continue;
+    const t=Date.parse(r.start)||0,i=won?0:1;out.all[i]++;if(t>=ms)out.month[i]++;if(t>=ws)out.week[i]++;out.last.push({won,name:r.name,team:r.team,her:r.her,t});}
+  out.last.sort((a,b)=>b.t-a.t);out.last=out.last.slice(0,5);return out;}
+function h2hLocal(){const all=pkLoad(),F=pkFinals(),rows=[];for(const [k,v] of Object.entries(all))if(F[k])rows.push({team:v.team,her:v.her,winner:F[k],start:v.start,name:v.name});return h2hTally(rows);}
+async function h2hLoad(force){if(!force&&H2H&&Date.now()-h2hAt<120000)return H2H;h2hAt=Date.now();
+  try{if(me){await supa();const {data,error}=await sb.from('pickem').select('team,pickem_games!inner(her_pick,winner,start,name)').eq('user_id',me.id).not('pickem_games.winner','is',null).limit(2000);
+      if(!error&&data){H2H=h2hTally(data.map(r=>({team:r.team,her:(r.pickem_games||{}).her_pick,winner:(r.pickem_games||{}).winner,start:(r.pickem_games||{}).start,name:(r.pickem_games||{}).name})));H2H.cloud=true;return H2H;}}}catch(e){}
+  H2H=h2hLocal();return H2H;}
+async function h2hBoardLoad(){if(H2HBOARD&&Date.now()-h2hBoardAt<300000)return H2HBOARD;h2hBoardAt=Date.now();
+  try{await supa();const since=new Date(Date.now()-30*864e5).toISOString();
+    const {data,error}=await sb.from('pickem').select('user_id,event,team,pickem_games!inner(her_pick,winner,start),profiles!inner(display_name,avatar_url,banned)').gte('pickem_games.start',since).not('pickem_games.winner','is',null).limit(10000);
+    if(error||!data){H2HBOARD=H2HBOARD||[];return H2HBOARD;}const by=new Map();
+    for(const r of data){const g=r.pickem_games||{},p=r.profiles||{};if(p.banned||!g.her_pick||sameTeam(r.team,g.her_pick))continue;const won=sameTeam(r.team,g.winner),her=sameTeam(g.her_pick,g.winner);if(won===her)continue;
+      const u=by.get(r.user_id)||{user_id:r.user_id,name:p.display_name||'Fan',avatar:p.avatar_url,w:0,l:0};u[won?'w':'l']++;by.set(r.user_id,u);}
+    try{const ev=new Map();for(const r of data){const g=r.pickem_games||{};if((r.profiles||{}).banned)continue;const e=ev.get(r.event)||{g,c:{}};e.c[r.team]=(e.c[r.team]||0)+1;ev.set(r.event,e);}   // fix714 crowd vs her
+      const cr=[0,0];for(const {g,c} of ev.values()){const tot=Object.values(c).reduce((a,b)=>a+b,0);if(tot<3||!g.her_pick)continue;const top=Object.entries(c).sort((a,b)=>b[1]-a[1]);if(top[1]&&top[1][1]===top[0][1])continue;const maj=top[0][0];if(sameTeam(maj,g.her_pick))continue;const cw=sameTeam(maj,g.winner),hw=sameTeam(g.her_pick,g.winner);if(cw===hw)continue;cr[cw?0:1]++;}CROWDREC=cr;}catch(e){}
+    H2HBOARD=[...by.values()].filter(u=>u.w+u.l>=3&&u.w>u.l).sort((a,b)=>(b.w-b.l)-(a.w-a.l)||b.w-a.w).slice(0,10);}catch(e){H2HBOARD=H2HBOARD||[];}
+  return H2HBOARD;}
+function h2hRec(x){return x[0]+'-'+x[1];}
+function h2hCard(){const c=el('div',null,'card h2hcard');const hd=el('div',null,'row');hd.append(el('h4','⚔️ You vs Mohjeta'),el('span',null,'sp'),el('small','games you picked against her','hint small'));c.append(hd);
+  const body=el('div');c.append(body);
+  const fill=s=>{body.replaceChildren();const n=s.all[0]+s.all[1];
+    if(!n){body.append(el('p','Pick against her on any game (Pick’em: tap a team on a game). Every time you go the other way, it’s you vs her.','hint small'));return;}
+    const big=el('div',null,'h2hbig');const m=s.month,lead=m[0]-m[1];big.append(el('b',h2hRec(m),'h2hrec'+(lead>0?' up':lead<0?' dn':'')),el('span','this month','hint small'));
+    const side=el('div',null,'h2hside');side.append(el('span','This week '+h2hRec(s.week)),el('span','All time '+h2hRec(s.all)));big.append(side);body.append(big);
+    body.append(el('p',lead>0?'You’re beating her this month. She’s not happy about it. 😤':lead<0?'She’s up on you this month. Run it back tonight.':(m[0]+m[1]?'Dead even this month.':'No head-to-heads yet this month.'),'hint small'));
+    if(s.week[0]+s.week[1]>=3&&s.week[0]>s.week[1]){body.append(el('div','🏅 You beat Mohjeta this week','h2hwin'));try{award('beat_week');}catch(e){}}
+    if(s.last.length){const ul=el('div',null,'h2hlast');for(const x of s.last){const r=el('div',null,'h2hrow');r.append(el('span',x.won?'✅':'❌'),el('span',(x.name||'')+' · you '+String(x.team).split(' ').pop()+', her '+String(x.her).split(' ').pop(),'hint small'));ul.append(r);}body.append(ul);}
+    if(!s.cloud&&!me)body.append(el('p','Sign in (Chat) to keep this record on every device and get on the board.','hint small'));try{body.append(h2hBoardEl());}catch(e){}};
+  fill(h2hLocal());h2hLoad().then(s=>{if(c.isConnected)fill(s);}).catch(()=>{});return c;}
+function h2hBoardEl(){const w=el('div',null,'h2hboard');w.append(el('div','⚔️ Beating Mohjeta · last 30 days','h2hbt'));const list=el('div');w.append(list);
+  const fill=rows=>{list.replaceChildren();if(CROWDREC&&CROWDREC[0]+CROWDREC[1])list.append(el('p','👥 When the crowd went against her (30 days): crowd '+CROWDREC[0]+' · Mohjeta '+CROWDREC[1],'hint small crowdrec'));if(!rows||!rows.length){list.append(el('p','Nobody is beating her right now. Pick against her 3+ times and win more than you lose to get here.','hint small'));return;}
+    rows.forEach((r,i)=>{const row=el('div',null,'brow');row.append(el('span',String(i+1),'bk'),chatPic({user_id:r.user_id,name:r.name,profiles:{avatar_url:r.avatar}}),el('b',r.name),el('span',null,'sp'),el('span',r.w+'-'+r.l+' vs her','up'));list.append(row);});};
+  fill(H2HBOARD);h2hBoardLoad().then(r=>{if(w.isConnected)fill(r);});return w;}
+// fix714 (owner Dec 8 "Do all" -> #5 crowd vs her): on every game, how the fans picked (signed-in Pick'em picks) next to
+// her pick, and the crowd's record against her over 30 days (games where most fans went the other way).
+const CROWD={};
+async function crowdLoad(ev){const c=CROWD[ev];if(c&&Date.now()-c.at<60000)return c.counts;try{await supa();const {data,error}=await sb.from('pickem').select('team').eq('event',ev).limit(5000);
+  if(error||!data)return c?c.counts:null;const counts={};for(const r of data)counts[r.team]=(counts[r.team]||0)+1;CROWD[ev]={at:Date.now(),counts};return counts;}catch(e){return c?c.counts:null;}}
+function crowdCard(g){if(!g.event||!g.teams||g.teams.length!==2||/^(UFC|BOX|ATP|WTA)/.test(g.league||''))return null;const c=el('div',null,'card crowdc');
+  const hd=el('div',null,'row');hd.append(el('h4','👥 Crowd vs Mohjeta'),el('span',null,'sp'));const n=el('small','','hint small');hd.append(n);c.append(hd);const body=el('div');c.append(body);
+  const her=(g.pick&&!g.locked)?g.pick.team:(g.pregame&&g.pregame.team)||null;
+  const draw=counts=>{body.replaceChildren();const [a,b]=g.teams;const ca=counts?Object.entries(counts).filter(([t])=>sameTeam(t,a.name)).reduce((x,y)=>x+y[1],0):0,cb=counts?Object.entries(counts).filter(([t])=>sameTeam(t,b.name)).reduce((x,y)=>x+y[1],0):0,tot=ca+cb;
+    n.textContent=tot?tot+' fan pick'+(tot>1?'s':''):'';
+    if(tot<1){body.append(el('p',g.state==='UPCOMING'?'No fan picks yet. Be the first: tap a team in Pick’em.':'No fan picks on this game.','hint small'));}
+    else{const bar=el('div',null,'crowdbar');const ia=el('i'),ib=el('i');ia.style.width=(100*ca/tot)+'%';ib.style.width=(100*cb/tot)+'%';try{const x=simColor(a.name),y=simColor(b.name);if(x)ia.style.background=x;if(y)ib.style.background=y;}catch(e){}bar.append(ia,ib);
+      const lg=el('div',null,'crowdlg');lg.append(el('span',shortTeam(a.name)+' '+Math.round(100*ca/tot)+'%'),el('span',shortTeam(b.name)+' '+Math.round(100*cb/tot)+'%'));body.append(bar,lg);
+      if(her){const crowd=ca===cb?null:(ca>cb?a.name:b.name);body.append(el('p',crowd==null?'The fans are split down the middle. She’s on '+shortTeam(her)+'.':sameTeam(crowd,her)?'The crowd agrees with her: '+shortTeam(her)+'.':'The crowd is going against her: fans like '+shortTeam(crowd)+', she likes '+shortTeam(her)+'. 👀','hint small'));}
+      else if(g.locked)body.append(el('p','🔒 Her pick on this game is for members.','hint small'));}
+    if(CROWDREC&&CROWDREC[0]+CROWDREC[1])body.append(el('p','When the crowd goes against her (30 days): crowd '+CROWDREC[0]+' · Mohjeta '+CROWDREC[1],'hint small'));};
+  draw(null);crowdLoad(g.event).then(x=>{if(c.isConnected)draw(x);});if(!CROWDREC)h2hBoardLoad().then(()=>{if(c.isConnected)crowdLoad(g.event).then(x=>{if(c.isConnected)draw(x);});});return c;}
+// fix716 (owner Dec 8 "Do all" -> #6 watch-along mode): a full-screen second screen for a live game while it's on TV:
+// the scoreboard, her live call (one tap to listen), ESPN's win probability with the momentum of the last few minutes,
+// the latest play, the key team stats, the crowd's split and her read. Refreshes every 15 s and keeps the phone awake.
+let WA=null;
+function waMomentum(s,S){const W=(s&&s.winprobability)||[];if(W.length<12)return null;const now=+W[W.length-1].homeWinPercentage,then=+W[Math.max(0,W.length-12)].homeWinPercentage;
+  if(!isFinite(now)||!isFinite(then))return null;const d=Math.round((now-then)*100);if(Math.abs(d)<6)return {txt:'Even swing lately: nobody has the momentum',cls:''};
+  const who=d>0?S.h:S.a;return {txt:'🔥 Momentum: '+(who.ab||who.name)+' (+'+Math.abs(d)+' pts of win probability in the last few plays)',cls:' hot'};}
+function waClose(){if(!WA)return;clearTimeout(WA.t);try{WA.lock&&WA.lock.release();}catch(e){}WA.el.remove();document.documentElement.classList.remove('wa-on');WA=null;}
+function openWatchAlong(id){waClose();const box=el('div',null,'wa');box.setAttribute('role','dialog');box.setAttribute('aria-label','Watch-along mode');document.body.append(box);document.documentElement.classList.add('wa-on');
+  WA={el:box,id:String(id),t:null,lock:null};try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(WA)WA.lock=l;}).catch(()=>{});}catch(e){}
+  const top=el('div',null,'watop');const x=el('button','✕ Close','btn small ghost');x.type='button';x.onclick=waClose;top.append(el('b','📺 Watch-along'),el('span',null,'sp'),x);box.append(top);
+  const main=el('div',null,'wamain');box.append(main);
+  const draw=async()=>{if(!WA||WA.el!==box)return;const g=((D&&D.games)||[]).find(z=>String(z.id)===WA.id);if(!g){main.replaceChildren(el('p','This game isn’t on the board anymore.','hint'));return;}
+    const parts=[];{const ts=g.teams||[];const hm2=ts.find(t=>t.home),aw=ts.find(t=>!t.home);if(ts.length===2)parts.push(el('div',hm2&&aw?shortTeam(aw.name)+' at '+shortTeam(hm2.name):ts.map(t=>shortTeam(t.name)).join(' vs '),'wateams'));}try{parts.push(scoreBug(g,true));}catch(e){}
+    parts.push(el('div',g.state==='LIVE'?(g.detail||'Live'):g.state==='FINAL'?'Final':'Starts '+hm(g.start),'hint small wastate'));
+    {const fg=((RAD.feed&&RAD.feed.games)||[]).find(z=>String(z.id)===WA.id);const c=el('div',null,'card wacall');const on=RAD.gid&&String(RAD.gid)===WA.id;
+      const b=el('button',on?'■ Stop her call':radioLocked(g.id)?'Members: her call':'▶ Listen to her call','btn small');b.type='button';
+      b.onclick=()=>{if(on){radioStop();}else if(radioLocked(g.id)){radioGate();return;}else if(fg)radioListen(fg.id);else{toast('🎙 She’s getting set up on this game. Try again in a few seconds.');try{radioPoll();}catch(e){}}setTimeout(draw,300);};
+      const ln=fg&&(fg.lines||[]).length?fg.lines[fg.lines.length-1].text:'';c.append(el('div',null,'row'));c.firstChild.append(el('b','Her call'),el('span',null,'sp'),b);if(ln)c.append(el('p','“'+ln+'”','waq'));parts.push(c);}
+    if(g.pick&&!g.locked){const c=el('div',null,'card');c.append(el('div',null,'row'));c.firstChild.append(el('span','Her read now','hint'),el('b',g.pick.team),el('span',null,'sp'),el('b',pct(g.pick.chance),'big'));
+      if(g.trend&&g.pregame){const msg={up:'▲ More confident than before the game',down:'▼ Less confident than before the game',steady:'● Holding steady since the start',flipped:'⇄ She changed her pick during the game'}[g.trend];if(msg)c.append(el('p',msg,'hint small'));}parts.push(c);}
+    let s=null;try{s=await gstLoad(g);}catch(e){}
+    if(s){const S=gstSide(s);S.league=g.league;const m=waMomentum(s,S);if(m)parts.push(el('div',m.txt,'wamom'+m.cls));const wp=gstWin(s,S);if(wp){const c=el('div',null,'card');c.append(el('h4','Win probability'),wp);parts.push(c);}
+      const cmp=gstCompare(s,S);if(cmp){const c=el('div',null,'card');c.append(el('h4','Team stats'));[...cmp.children].slice(9).forEach(n=>n.remove());c.append(cmp);parts.push(c);}
+      const sp=gstScoring(s,S);if(sp){const c=el('div',null,'card');c.append(el('h4','Latest scoring'));[...sp.children].slice(0,-4).forEach(n=>n.remove());c.append(sp);parts.push(c);}}
+    if(!WA||WA.el!==box)return;const keep=main.querySelector('.gclive');main.replaceChildren(...parts);
+    try{const gl=keep||gcLive(g);if(gl)main.insertBefore(gl,main.children[4]||null);}catch(e){}
+    try{const cc=crowdCard(g);if(cc)main.append(cc);}catch(e){}
+    main.append(el('p','Second screen for the game on your TV. Stats from ESPN · updates every 15 s.','hint small'));
+    if(g.state!=='FINAL')WA.t=setTimeout(draw,15000);};
+  draw();}
+function waBtn(g){if(g.state!=='LIVE')return null;const b=el('button','📺 Watch-along mode','btn wabtn');b.type='button';b.onclick=e=>{e.stopPropagation();openWatchAlong(g.id);};return b;}
 function boardCard(){const c=el('div',null,'card board');c.append(iel('h4','🏆 Pick\'em leaderboard · last 30 days'));
   const fill=()=>{const rows=BOARD||[];c.querySelectorAll('.brow,.bnote').forEach(x=>x.remove());
     if(!rows.length){c.append(el('p',me?'No one is ranked yet: 5 finished picks gets you on the board.':'Sign in (Chat) and your picks count here. 5 finished picks gets you on the board.','hint small bnote'));return;}
