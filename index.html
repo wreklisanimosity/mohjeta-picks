@@ -917,6 +917,7 @@ main{padding-bottom:56px!important;padding-left:max(12px,env(safe-area-inset-lef
 .drplayers{display:grid;gap:6px;max-height:60vh;overflow:auto}.drp{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line)}.drpi{flex:1;display:flex;flex-direction:column;min-width:0}.drpi b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drproj{font-weight:800;font-variant-numeric:tabular-nums;color:#e9b8ff}.drteam{margin:8px 0;padding:6px 8px;border-radius:12px;background:#ffffff08}.drteam summary{display:flex;align-items:center;gap:8px;cursor:pointer}
 </style>
+<style>/* fix717 */.standline{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--pink) 12%,transparent);border:1px solid color-mix(in srgb,var(--pink) 40%,transparent);font-size:14px;font-weight:600}</style>
 <style>/* fix716 watch-along */
 html.wa-on,html.wa-on body{overflow:hidden}.wa{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow-y:auto;padding:12px 16px calc(24px + var(--safe));-webkit-overflow-scrolling:touch}
 .watop{display:flex;align-items:center;gap:8px;position:sticky;top:-12px;background:var(--bg);padding:8px 0;z-index:2}.wamain{display:flex;flex-direction:column;gap:10px;max-width:640px;margin:0 auto}
@@ -1670,7 +1671,7 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
     // fix698 (owner: "add the score to the deck card once the game is under way"): live games show the score in place of VS
     const lsc=g.state==='LIVE'&&a.score!=null&&h.score!=null;const ar=el('div',null,'ar');ar.append(side(a),el('div','VS','vs'),side(h));let sbr=null;if(lsc){try{sbr=el('div',null,'dksbr');sbr.append(scoreBug(g,true));}catch(e){sbr=null;}}   // same scoreboard as the game page, under the teams
     const pk=el('div',null,'pk');const wh=el('div',null,'w');const li=el('img');li.src='logo-cut.webp?v=2';li.alt='';wh.append(li,document.createTextNode('Mohjeta’s pick'));if(isFreePick(g)){const ft=el('span','⭐ FREE','podtag');ft.style.cssText='margin:0 0 0 auto;font-size:10px';wh.append(ft);}   // fix707
-    if(g.state==='UPCOMING'&&(g.why_changed||[]).length){const mt2=el('span','🔄 CHANGED','mindtag');mt2.style.cssText='margin:0 0 0 '+(isFreePick(g)?'6px':'auto')+';font-size:10px';wh.append(mt2);}   // fix712
+    if(g.state==='UPCOMING'&&(g.why_changed||[]).length){const mt2=el('span','📰 NEWS','mindtag');mt2.style.cssText='margin:0 0 0 '+(isFreePick(g)?'6px':'auto')+';font-size:10px';wh.append(mt2);}   // fix712
     const ln=el('div',null,'ln');ln.append(el('em',g.pick.team),document.createTextNode(' wins'));const bar=el('div',null,'bar');const bi=el('i');bi.dataset.w=chance;bar.append(bi);
     const rw=el('div',null,'rw');rw.append(el('span',chance+'% · '+SURE(chance)),el('span','Graded after the game'));pk.append(wh,ln,bar,rw);
     if(sbr){const lv=mt.lastChild;mt.insertBefore(sbr,lv);tl.classList.add('dklive');}tl.append(mt,ar,pk);fr.append(tl);
@@ -2424,6 +2425,14 @@ function receiptCard(g){const r=receiptOf(g);if(!r)return null;const nick=n=>Str
     lines:[nick(r.win.name)+' '+r.win.score+' – '+r.lose.score+' '+nick(r.lose.name),r.right?'Graded in public. Every pick.':ROASTS[(String(g.id||'').length+(+r.win.score||0))%ROASTS.length],'Pick against her on Mohjeta']};}
 function receiptBtn(g){const rc=receiptCard(g);if(!rc)return null;const b=el('button',rc.big.startsWith('CALLED')?'🧾 Share the receipt':'🧾 Share her L (she owns it)','btn ghost small receiptbtn');b.type='button';
   b.onclick=e=>{e.stopPropagation();shareCard(rc);try{award('share');}catch(x){}};return b;}
+// fix717 (owner Dec 8: "I don't want her to change her pick" -> "She can be honest and roast herself with something
+// clever and witty"): before the start her first pick stays her pick. When news turns against it, she says so herself.
+const STAND_ROASTS=['The news turned on me. Still riding with {T}. Screenshot this either way.','Would I pick {T} again right now? Maybe not. Am I switching? Absolutely not.',
+  '{T} at {P}. My call, my problem. Roast me later if it goes bad.','I said {T}. The injury report said "you sure?" I said yes.','Not switching. If {T} lose, I take the L with my chest.',
+  'Everybody’s jumping off {T}. I’m the last one on the boat and I brought snacks.','{T} at {P}? Bold of me. Bolder of me to keep it.','Changing picks is for people who don’t grade themselves in public. {T}, let’s go.'];
+function heldLine(g){const p=g&&g.pick;if(!p||!p.held)return null;if(p.held!=='stands by her first pick')return 'Too close to call: her earlier pick stays shown.';
+  if(!(p.chance<0.52)&&!(g.why_changed||[]).length)return 'She stands by her first pick.';const T=String(p.team).split(' ').pop();
+  let h=0;for(const ch of String(g.id||g.name||''))h=(h*31+ch.charCodeAt(0))>>>0;return '😤 '+STAND_ROASTS[h%STAND_ROASTS.length].replace(/\{T\}/g,T).replace(/\{P\}/g,pct(p.chance));}
 function shareCard(c){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#14061f');g.addColorStop(1,'#07050b');x.fillStyle=g;x.fillRect(0,0,W,H);
   const glow=(cx,cy,r,col)=>{const rg=x.createRadialGradient(cx,cy,0,cx,cy,r);rg.addColorStop(0,col);rg.addColorStop(1,'transparent');x.fillStyle=rg;x.fillRect(0,0,W,H);};
@@ -3378,7 +3387,7 @@ function miniCard(g){const c=el('article',null,'card tap mini');c.tabIndex=0;c.s
     const ol=oddsLine(g);if(ol)c.append(el('div',ol,'mread'));
     const wm=winMeter(g);if(wm)c.append(wm);
     if(laneOf(g).t==='PRACTICE')c.append(el('div','🧪 Practice: still learning this sport, use with caution','mread prac-note'));
-    if(g.pick.held)c.append(el('div','Too close to call: earlier pick stays','mread'));
+    if(g.pick.held)c.append(el('div',heldLine(g),'mread'));
     if(g.thesis)c.append(el('div',(g.own_team?'Her own read: ':'')+firstLine(g.thesis),'why2'));
     {const vc=voiceFor(g);if(vc&&g.state==='UPCOMING')c.append(voiceButton(vc,'Hear her'));}
     if(g.no_bet&&!g.bet)c.append(el('div','🚫 '+g.no_bet.charAt(0).toUpperCase()+g.no_bet.slice(1),'hint small nobet'));
@@ -3386,7 +3395,7 @@ function miniCard(g){const c=el('article',null,'card tap mini');c.tabIndex=0;c.s
   c.append(el('div','Full breakdown ›','chev'));hudFrame(c,g);return c;}
 
 // ---------------- cards
-function pickCard(g,opts){opts=opts||{};const c=el('article',null,'card tap');if(isFreePick(g))c.append(el('div','⭐ Free pick'+(g.league?' · '+g.league:''),'podtag'));if(g.state==='UPCOMING'&&(g.why_changed||[]).length){const ch=el('div','🔄 She changed her mind','mindtag');ch.title=String(g.why_changed[0]);c.append(ch);}   // fix712c.tabIndex=0;c.setAttribute('role','button');
+function pickCard(g,opts){opts=opts||{};const c=el('article',null,'card tap');if(isFreePick(g))c.append(el('div','⭐ Free pick'+(g.league?' · '+g.league:''),'podtag'));if(g.state==='UPCOMING'&&(g.why_changed||[]).length){const ch=el('div','📰 News since her pick','mindtag');ch.title=String(g.why_changed[0]);c.append(ch);}   // fix712c.tabIndex=0;c.setAttribute('role','button');
   c.onclick=()=>openGame(g.id||g.name);c.onkeydown=e=>{if(e.key==='Enter')openGame(g.id||g.name);};
   const top=el('div',null,'row');top.append(el('span',sname(g.league).toUpperCase(),'league'));
   if(g.state==='LIVE')top.append(el('span','● LIVE '+(g.detail||''),'pill p-live'));else top.append(el('span',when(g.start),'hint small'));
@@ -3398,7 +3407,7 @@ function pickCard(g,opts){opts=opts||{};const c=el('article',null,'card tap');if
     const ol=oddsLine(g);if(ol)c.append(el('div',ol,'small odds xp'));
     const wm=winMeter(g);if(wm)c.append(wm);
     if(g.teams.length===2&&(g.state==='UPCOMING'||pkLoad()[pkKey(g)])){const pr=pickemRow(g);const cd=countdown(g);if(cd)pr.append(cd);c.append(pr);}
-    if(g.pick.held)c.append(el('div','Too close to call: her earlier pick stays shown.','hint small'));
+    if(g.pick.held)c.append(el('div',heldLine(g),'hint small'));
     if(ln.t==='PRACTICE')c.append(el('div','🧪 Practice pick: still learning this sport. Use with caution.','hint small prac-note'));
     if(flipped(g))c.append(el('div','⇄ Her read has changed since she bet: she now favors '+g.pick.team+', but her locked pick stays on '+g.bet.team+'.','small open'));
     if(g.thesis&&!opts.short)c.append(el('div',(g.own_team?'Her own read (her pick follows the market): ':'')+firstLine(g.thesis),'why1'));
@@ -3628,7 +3637,7 @@ function gameView(g){const b=el('div');const ln=laneOf(g);
     const k=kal(g);if(k!=null)tile('Kalshi price',k+'¢');const gt=gapText(g);if(gt)tile('Gap',gt[0].replace('She is ','').replace('She agrees with Kalshi','none'));
     if(g.pregame)tile('Pregame call',g.pregame.team+' '+pct(g.pregame.chance));
     c.append(tiles);
-    if(g.pick.held)c.append(el('p','Too close to call right now, so her earlier pick stays shown.','hint small'));
+    if(g.pick.held)c.append(el('p',heldLine(g),'standline'));
     if(g.flip_if&&g.state==='UPCOMING')c.append(el('p','🔀 What would change her mind: '+g.flip_if,'fliplab'));   // fix715
     if(g.trend&&g.pregame){const msg={up:'▲ More confident than before the game',down:'▼ Less confident than before the game',steady:'● Holding steady since the start',flipped:'⇄ Changed her pick during the game'}[g.trend];if(msg)c.append(el('p',msg,g.trend==='up'?'up':g.trend==='flipped'?'down':'hint'));}
     if(g.own_team)c.append(el('p','Her own read favored '+g.own_team+'; her final number leans on Kalshi’s price, so the two can differ.','hint small'));
@@ -4127,7 +4136,7 @@ function briefCard(d){const mine=myTeams();if(!mine.length)return null;const day
     const top=el('div');top.append(el('b',shortTeam(my.name)+(home?' host the ':' at the ')+shortTeam(opp.name)),el('span',' · '+(g.state==='LIVE'?'● live now':hm(g.start))+((g.tv||[]).length?' · '+g.tv.slice(0,2).join(', '):''),'hint small'));r.append(top);
     const bits=[];if(g.pick&&g.pick.team&&!g.locked)bits.push('She likes '+shortTeam(g.pick.team)+' '+pct(g.pick.chance)+(sameTeam(g.pick.team,my.name)?' 🙌':' 😬'));else if(g.locked)bits.push('🔒 Her pick is for members');
     const inj=((g.details||{}).injuries||[]).filter(x=>String(x).toLowerCase().includes(shortTeam(my.name).toLowerCase())).slice(0,1);if(inj.length)bits.push('Out: '+String(inj[0]).slice(0,90));
-    if((g.why_changed||[]).length&&g.state==='UPCOMING')bits.push('🔄 She changed her mind on this one');
+    if((g.why_changed||[]).length&&g.state==='UPCOMING')bits.push('📰 News since her pick');
     if(bits.length)r.append(el('div',bits.join(' · '),'hint small'));c.append(r);}
   return c;}
 function renderHome(d){const box=$('homeBox');if(!box)return;
