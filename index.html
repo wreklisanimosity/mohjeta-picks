@@ -5508,9 +5508,15 @@ function airMix(){let v=0.8;try{const x=localStorage.getItem('mohjeta.airMix');i
 function airMixK(){const v=airMix();return 2*Math.pow(1-v,0.8);}   // crowd multiplier: 0.8 (default) -> 0.55x of the old level, 1 -> silent, 0 -> 2x
 function airCtx(){try{if(!AIRMIX.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AIRMIX.ctx=new C();}if(AIRMIX.ctx.state==='suspended')AIRMIX.ctx.resume().catch(()=>{});return AIRMIX.ctx;}catch(e){return null;}}
 function airRoute(a,base){if(!a)return a;a._base=base;try{const c=airCtx();if(c&&!a._g){a.crossOrigin='anonymous';const s=c.createMediaElementSource(a),g=c.createGain();s.connect(g);g.connect(c.destination);a._g=g;a.volume=1;AIRMIX.nodes.push(a);}}catch(e){}
-  if(a._g)a._g.gain.value=base*airMixK();else a.volume=Math.min(1,base*airMixK());return a;}
-function airMixApply(){const k=airMixK();for(const a of AIRMIX.nodes){try{a._g.gain.value=(a._base||0.3)*k;}catch(e){}}
-  for(const a of [RAD.bed,RAD.fx,RAD.roar])if(a&&!a._g)try{a.volume=Math.min(1,(a._base||0.3)*k);}catch(e){}
+  if(a._g)a._g.gain.value=base*airMixK()*airDuckF(a);else a.volume=Math.min(1,base*airMixK()*airDuckF(a));return a;}
+// fix722 (owner Dec 9: radio "works but it's not seamless" -> dead air): like a real broadcast, the arena bed dips while she talks and
+// swells back up in the pauses, so a gap between calls sounds like the building, not silence. Only the bed ducks (reactions don't).
+function airDuckF(a){return a&&a===RAD.bed?(RAD.talking?0.5:1.45):1;}
+function airDuck(on){RAD.talking=!!on;const b=RAD.bed;if(!b)return;const v=(b._base||0.18)*airMixK()*airDuckF(b);try{if(b._g&&AIRMIX.ctx){b._g.gain.setTargetAtTime(v,AIRMIX.ctx.currentTime,on?0.08:0.6);}else b.volume=Math.min(1,v);}catch(e){}}
+// fix722: fetch the next queued clips ahead of time so each line starts the moment the last one ends (no download pause).
+const RAD_PRE=new Set();function radioPrefetch(){for(const l of (RAD.q||[]).slice(0,3)){if(!l.url||RAD_PRE.has(l.url))continue;RAD_PRE.add(l.url);if(RAD_PRE.size>200)RAD_PRE.clear();try{fetch(l.url,{mode:'no-cors',cache:'force-cache'}).catch(()=>{});}catch(e){}}}
+function airMixApply(){const k=airMixK();for(const a of AIRMIX.nodes){try{a._g.gain.value=(a._base||0.3)*k*airDuckF(a);}catch(e){}}
+  for(const a of [RAD.bed,RAD.fx,RAD.roar])if(a&&!a._g)try{a.volume=Math.min(1,(a._base||0.3)*k*airDuckF(a));}catch(e){}
   if(RAD.au)try{RAD.au.volume=Math.min(1,0.4+airMix());}catch(e){}}
 function airMixEl(){if(RAD.mixEl)return RAD.mixEl;const w=el('label',null,'airmix');w.title='Her voice vs the crowd';
   const r=document.createElement('input');r.type='range';r.min='0';r.max='100';r.step='1';r.value=String(Math.round(airMix()*100));r.setAttribute('aria-label','Her voice versus crowd volume');
@@ -5535,7 +5541,7 @@ function airFx(kind){const G=airGame().crowd||{},C=(RAD.feed&&RAD.feed.crowd)||{
 function airRoar(){const C=(RAD.feed&&RAD.feed.crowd)||{};if(!C.roar||RAD.stream)return;try{if(!RAD.roar){RAD.roar=airRoute(new Audio(),0.45);RAD.roar.src=C.roar;}RAD.roar.currentTime=0;RAD.roar.play().catch(()=>{});}catch(e){}}
 function radioFeed(R){if(!R||!R.games)return;try{R.games=R.games.filter(noLg);}catch(e){}RAD.feed=R;if(RAD.gid&&Date.now()-(RAD.pingAt||0)>(RAD.mute?10000:40000))radioPing();   // fix593: check-in rides the 4 s poll too (iPhones throttle the 45 s timer)
   if(!RAD.gid&&!RAD.resumeSeen){RAD.resumeSeen=true;try{const sv=JSON.parse(localStorage.getItem('mohjeta.listen')||'null');const g0=sv&&(R.games||[]).find(x=>x.id===sv.gid&&x.state==='LIVE');if(g0&&Date.now()-sv.t<15*60000){RAD.resume=sv.gid;drawAir();}}catch(e){}}
-  if(RAD.gid&&!RAD.stream){const g=(R.games||[]).find(x=>x.id===RAD.gid);if(g){RAD.missAt=0;let mute=false;for(const l of g.lines||[])if(!RAD.played.has(l.id)&&!RAD.q.some(x=>x.id===l.id)){if(l.url)RAD.q.push(l);else{RAD.played.add(l.id);RAD.last=l.text;mute=true;}}RAD.mute=mute;radioNext();}else radioEndCheck();}   // fix532: text-only lines show, nothing plays
+  if(RAD.gid&&!RAD.stream){const g=(R.games||[]).find(x=>x.id===RAD.gid);if(g){RAD.missAt=0;let mute=false;for(const l of g.lines||[])if(!RAD.played.has(l.id)&&!RAD.q.some(x=>x.id===l.id)){if(l.url)RAD.q.push(l);else{RAD.played.add(l.id);RAD.last=l.text;mute=true;}}RAD.mute=mute;radioPrefetch();radioNext();}else radioEndCheck();}   // fix532: text-only lines show, nothing plays
   if(RAD.stream){const g=(R.games||[]).find(x=>x.id===RAD.gid);const l=g&&(g.lines||[])[(g.lines||[]).length-1];if(l)RAD.last=l.text;}drawAir();}
 async function radioPoll(){try{const base=window.publicCdn?await publicCdn():null;if(!base)return;const r=await fetch(base+'/radio.json',{cache:'no-cache',signal:AbortSignal.timeout(6000)});if(r.ok)radioFeed(await r.json());}catch(e){}}
 function radioMeta(g){try{if(!('mediaSession' in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:'Mohjeta Live',artist:(g&&g.name)||'Her call, in her voice',album:'Mohjeta',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
@@ -5571,15 +5577,16 @@ function radioNext(){if(!RAD.gid||RAD.stream||RAD.blocked||(RAD.cur&&RAD.au&&!RA
   if(l.viz)try{for(const c of document.querySelectorAll('.gclive'))if(c.dataset.gid===String(RAD.gid)&&c._follow)c._follow(l);}catch(e){}   // fix572
   if(!RAD.au)RAD.au=new Audio();const a=RAD.au;try{a.volume=Math.min(1,0.4+airMix());}catch(e){}a.src=l.url;clearTimeout(RAD.wd);
   let started=false,fin=false;   // fix567: switching src fires the OLD clip's 'ended' on the new one - only an ended after this clip played counts
-  const done=()=>{if(fin)return;fin=true;clearTimeout(RAD.wd);if(RAD.cur===l)RAD.cur=null;if(l.fx)airFx(l.fx);else if(l.mood==='hype')airFx('roar');radioNext();};
-  a.onplaying=()=>{started=true;RAD.fails=0;if(RAD.blocked){RAD.blocked=false;drawAir();}};a.onended=()=>{if(started)done();};a.onerror=()=>{if(a.src&&a.src.indexOf(l.url)>=0||started)done();};
+  const done=()=>{if(fin)return;fin=true;clearTimeout(RAD.wd);if(RAD.cur===l)RAD.cur=null;if(l.fx)airFx(l.fx);else if(l.mood==='hype')airFx('roar');
+    if(RAD.q.length){setTimeout(radioNext,220);}else{clearTimeout(RAD.duckT);RAD.duckT=setTimeout(()=>{if(!RAD.cur)airDuck(false);},500);radioNext();}};   // fix722: a breath between lines; the crowd swells when she pauses
+  a.onplaying=()=>{started=true;RAD.fails=0;clearTimeout(RAD.duckT);airDuck(true);if(RAD.blocked){RAD.blocked=false;drawAir();}};a.onended=()=>{if(started)done();};a.onerror=()=>{if(a.src&&a.src.indexOf(l.url)>=0||started)done();};
   // fix597 (owner: "She stop talking for a while"): when the phone blocks sound (another app / video took the audio, the page went to the
   // background), every play() failed and the player quietly skipped line after line while the text kept coming. Two failures in a row ->
   // stop skipping, keep her newest lines, and show "Tap to hear her" (a tap is what phones need to allow sound again).
   a.play().catch(()=>{RAD.fails=(RAD.fails||0)+1;if(RAD.fails>=2&&!fin){fin=true;clearTimeout(RAD.wd);RAD.cur=null;RAD.q.unshift(l);RAD.q=RAD.q.slice(-3);RAD.blocked=true;drawAir();return;}setTimeout(done,1500);});
   RAD.wd=setTimeout(()=>{try{a.pause();}catch(e){}done();},((Number(l.sec)||4)+8)*1000);   // fix566: a clip that never finishes (network stall, blocked play) can't freeze her
   if(RAD.q.length>6)RAD.q=RAD.q.slice(-4);   // fix566: fell far behind (phone was asleep) -> jump to the newest calls
-  if(!RAD.bed)airCrowd(true);drawAir();}   // one element, reused: keeps playing with the screen off on more phones
+  radioPrefetch();if(!RAD.bed)airCrowd(true);drawAir();}   // one element, reused: keeps playing with the screen off on more phones
 function airName(g){let T=g.teams||[];if(T.length!==2||!T[0]||!T[1]){const m=((D&&D.games)||[]).find(x=>String(x.id)===String(g.id));   // the site's own game: full team names right away
     T=m&&(m.teams||[]).length===2?(m.teams.some(t=>t.home)?[m.teams.find(t=>!t.home).name,m.teams.find(t=>t.home).name]:[m.teams[1].name,m.teams[0].name]):[];}   // ESPN order: home first
   if(T.length!==2||!T[0]||!T[1]||typeof openTeam!=='function')return el('b',g.name||'');   // fix525 (owner: tapping the teams in Mohjeta Live opens their card)
