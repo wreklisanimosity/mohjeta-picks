@@ -917,6 +917,7 @@ main{padding-bottom:56px!important;padding-left:max(12px,env(safe-area-inset-lef
 .drplayers{display:grid;gap:6px;max-height:60vh;overflow:auto}.drp{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line)}.drpi{flex:1;display:flex;flex-direction:column;min-width:0}.drpi b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drproj{font-weight:800;font-variant-numeric:tabular-nums;color:#e9b8ff}.drteam{margin:8px 0;padding:6px 8px;border-radius:12px;background:#ffffff08}.drteam summary{display:flex;align-items:center;gap:8px;cursor:pointer}
 </style>
+<style>/* fix720 */.fndbox{display:flex;flex-direction:column;gap:3px;margin:8px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--yellow) 12%,transparent);border:1px solid color-mix(in srgb,var(--yellow) 45%,transparent)}.fndbar{height:6px;border-radius:9px;background:#2a1d3d;overflow:hidden;margin-top:4px}.fndbar i{display:block;height:100%;background:var(--yellow)}</style>
 <style>/* fix717 */.standline{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--pink) 12%,transparent);border:1px solid color-mix(in srgb,var(--pink) 40%,transparent);font-size:14px;font-weight:600}</style>
 <style>/* fix716 watch-along */
 html.wa-on,html.wa-on body{overflow:hidden}.wa{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow-y:auto;padding:12px 16px calc(24px + var(--safe));-webkit-overflow-scrolling:touch}
@@ -2794,8 +2795,11 @@ function todayAll(d,rows){const bets=todayRows(rows);if(!NO_MONEY)return bets;  
   const now=new Date(),start=new Date(now);start.setHours(6,0,0,0);if(now<start)start.setDate(start.getDate()-1);const t0=start.getTime(),t1=t0+864e5;
   const out=bets.slice(),seen=new Set();
   for(const x of ((d&&d.skipped&&d.skipped.rows)||[])){const t=(x.at||0)*1000;if(t<t0||t>=t1)continue;if(x.event)seen.add(x.event);out.push({result:x.result,bet:String(x.team||'').startsWith('Against ')?x.team:x.team+' to win',league:x.league,pnl:null});}
-  for(const g of ((d&&d.games)||[])){if(!g.pick||!g.pick.team||g.bet||!g.event||seen.has(g.event)||/^practice/.test(g.lane||''))continue;const s=Date.parse(g.start);if(!(s>=t0&&s<t1))continue;
-    out.push({result:'OPEN',bet:g.pick.team+' to win',league:g.league,pnl:null});}
+  for(const g of ((d&&d.games)||[])){const call=g.state==='FINAL'?(g.pregame||g.pick):g.pick;if(!call||!call.team||g.bet||!g.event||seen.has(g.event)||/^practice/.test(g.lane||''))continue;const s=Date.parse(g.start);if(!(s>=t0&&s<t1))continue;
+    // fix719 (owner: "I see nothing on her record for today"): a game that just ended counts right away from the final score
+    // (the official grade replaces it a little later, same pick); before, it stayed "open" until the grade came in
+    let res='OPEN';if(g.state==='FINAL'){try{const r=receiptOf(g);if(r)res=r.right?'WON':'LOST';}catch(e){}}
+    out.push({result:res,bet:call.team+' to win',league:g.league,pnl:null});}
   return out;}
 function resultFlash(T){if(!T)return;let last=null;try{last=JSON.parse(localStorage.getItem('mohjeta.lastrec')||'null');}catch(e){}
   if(last&&(T.wins>last.w||T.losses>last.l)){const dw=T.wins-last.w,dl=T.losses-last.l;const msg=[dw>0?'+'+dw+' W ✅':'',dl>0?'+'+dl+' L ❌':''].filter(Boolean).join('  ');if(msg){toast('New results: '+msg);if(window.MJSound)MJSound.play(dw>=dl?'win':'loss');
@@ -4153,7 +4157,8 @@ box.replaceChildren();const hr=new Date().getHours();
     b.append(el('small',lab),el('b',big,c||''),el('small',small));if(window.MohjetaIcons)b.append(MohjetaIcons.icon(ic));b.onclick=go;hudSolo(b,tc,'#ff4fd8','hudsm');return b;};
   {const ws=t&&t.settled?withSkipped(d,t.wins,t.losses):null;   // fix404 (owner): profit rides on the Record tile; the freed spot is Radio
     const cb=combo(d,(t&&t.wins)||0,(t&&t.losses)||0);const rec=stat('Record',cb.w+cb.l?cb.w+'-'+cb.l:'—','','results','#123a24',()=>show('record'));const sm=rec.querySelectorAll('small')[1];
-    if(sm){sm.replaceChildren();if(cb.rate!=null)sm.textContent=pct(cb.rate)+' of her picks won';else sm.textContent='Starting soon';}
+    if(sm){sm.replaceChildren();if(cb.rate!=null)sm.textContent=pct(cb.rate)+' of her picks won';else sm.textContent='Starting soon';
+      try{const rs=todayAll(d,(d.bets&&d.bets.rows)||[]),tw=rs.filter(r=>r.result==='WON').length,tl=rs.filter(r=>r.result==='LOST').length;if(tw+tl)sm.textContent+=' · today '+tw+'-'+tl;else if(rs.length)sm.textContent+=' · '+rs.length+' picks today';}catch(e){}}   // fix719
     let onAir=0;try{onAir=radioGames(d).filter(([g])=>g.state==='LIVE').length;}catch(e){}
     const rad=stat('Radio',onAir?String(onAir):'24/7',onAir?'game'+(onAir>1?'s':'')+' on the radio now':'sports talk, free','headphones','#3a1450',()=>show('radio'));if(onAir)rad.classList.add('onair');
     st.append(rec,rad,
@@ -4657,7 +4662,8 @@ function memberTeaser(d){if(!pw().on)return null;const locked=(d.games||[]).filt
   if(!locked)return null;
   box.append(iel('b','🔒 '+locked+' more pick'+(locked>1?'s':'')+' today are for members'),
     el('div','Today’s '+(freeIds().size||1)+' free pick'+(freeIds().size===1?' is':'s are')+' below, with her live call on '+(freeIds().size===1?'that game':'those games')+'. Her full record stays public, always.','hint small'));
-  const row=el('div',null,'row');row.append(...membershipButtons());box.append(row);return box;}
+  const row=el('div',null,'row');row.append(...membershipButtons());box.append(row);
+  foundingLeft().then(n=>{const fe=foundingEl(n);if(fe&&box.isConnected!==undefined)box.insertBefore(fe,row);}).catch(()=>{});return box;}   // fix720
 function openMembership(){
  const dialog=el('dialog',null,'gatebox player-menu');
  dialog.append(el('h2','Mohjeta Premium'),el('p','Unlock member features, full picks and matchup simulations.','hint'));
@@ -4755,9 +4761,18 @@ async function stripeGo(action,plan,btn){if(!me){try{sessionStorage.setItem('moh
     if(error){try{msg=(await error.context.json()).error;}catch(e){}}
     if(data&&data.url&&/^https:\/\/(checkout|billing)\.stripe\.com\//.test(data.url)){if(data.already)toast('You already have a plan: opening your subscription');location.href=data.url;return;}
     toast(msg||'Checkout is unavailable right now');}catch(e){toast('Checkout is unavailable right now');}if(btn)btn.disabled=false;}
+// fix720 (owner: founding-member counter for launch): "⭐ N of 100 founding spots left" with a fill bar, from the existing
+// founding_left() function (Stripe founding plan, $9.99/month for life, first 100). Shown in the plans sheet and in the
+// members banner for free users while the paywall is on. Hidden when the spots are gone or the number can't be read.
+let FOUNDING={n:null,at:0};
+async function foundingLeft(){if(FOUNDING.n!=null&&Date.now()-FOUNDING.at<120000)return FOUNDING.n;try{await supa();const r=await sb.rpc('founding_left');if(!r.error&&typeof r.data==='number'){FOUNDING={n:r.data,at:Date.now()};}}catch(e){}return FOUNDING.n;}
+function foundingEl(n){if(!(n>0))return null;const w=el('div',null,'fndbox');const taken=Math.max(0,100-n);
+  w.append(el('b','⭐ '+n+' of 100 founding spots left'),el('span','$9.99/month, locked in for life'+(n<=20?' · almost gone':''),'hint small'));
+  const bar=el('div',null,'fndbar');const i=el('i');i.style.width=Math.min(100,taken)+'%';bar.append(i);w.append(bar);return w;}
 async function openPlans(){if(isIOSApp())return;if(isPlayApp()){playButton().click();return;}
   const {box,x}=sheetGate('Mohjeta Premium');box.append(el('p','Every pick with her reasoning, the full simulator and props builder. Her record stays public, always.','hint small'));
   let left=null;try{const r=await sb.rpc('founding_left');if(!r.error)left=r.data;}catch(e){}
+  try{const fe=foundingEl(left);if(fe)box.append(fe);}catch(e){}   // fix720
   const a=ACCESS||{};const trialOk=!a.trial_used&&!a.stripe;   // card-up-front trial: once per account
   if(trialOk)box.append(el('div','⭐ First 7 days free on any plan. You won’t be charged until day 8, and you can cancel anytime before then.','banner members small'));
   const wrap=el('div',null,'plans');for(const [id,name,price,per,note] of PLANS){if(id==='founding'&&!(left>0))continue;
