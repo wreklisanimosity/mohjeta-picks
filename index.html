@@ -1682,7 +1682,7 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
   let order=cards.map((_,i)=>i);
   if(!window.__mjDeckNudged){window.__mjDeckNudged=1;setTimeout(()=>{const t=cards[order[0]];if(!t||t.classList.contains('drag'))return;t.style.transform='translate3d(-46px,0,0) rotateZ(-5deg)';setTimeout(()=>{if(!t.classList.contains('drag'))t.style.transform='';},420);},1300);}   // fix614: a little nudge shows the cards swipe
   {const k=cards.findIndex(c=>c._gid===window.__mjDeckTop);if(k>0)order=order.slice(k).concat(order.slice(0,k));}   // fix611: keep your place when Home refreshes
-  function lay(){window.__mjDeckTop=cards[order[0]]._gid;order.forEach((ci,pos)=>{const c=cards[ci];c.style.zIndex=20-pos;c.style.opacity=pos>2?0:1;c.style.pointerEvents=pos?'none':'auto';
+  function lay(){window.__mjDeckTop=cards[order[0]]._gid;order.forEach((ci,pos)=>{const c=cards[ci];c.style.zIndex=20-pos;c.style.opacity=pos>2?0:1;c.style.pointerEvents=pos?'none':'auto';c.classList.toggle('mj-off',pos>2);   /* fix725: cards hidden at the back of the deck stop animating */
       c.style.transform=pos?`translate3d(${pos===1?-16:18}px,${pos*14}px,${-pos*70}px) rotateZ(${pos===1?-4.5:5}deg) scale(${1-pos*.04})`:'';c.style.filter=pos?`brightness(${pos===1?.72:.55})`:'';if(pos)c.classList.remove('flip');
       if(pos<2)for(const v of c.querySelectorAll('video[data-src]')){v.src=v.dataset.src;v.removeAttribute('data-src');v.preload='auto';}   // fix690
       for(const v of c.querySelectorAll('video')){if(pos===0){v.play().catch(()=>{});}else v.pause();}
@@ -2808,7 +2808,11 @@ function resultFlash(T){if(!T)return;let last=null;try{last=JSON.parse(localStor
 // ---------------- Supabase: live updates (seconds) + community chat
 let sb=null,lastLive=null,liveCh=null,chatRoom='lobby',chatCh=null,me=null,myProfile=null;
 function loadScript(src){return new Promise((ok,bad)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=bad;document.head.append(s);});}
-async function supa(){if(sb)return sb;const r=await fetch('live-config.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('not set up');const c=await r.json();window._cfg=c;
+// fix725 (owner Dec 10: the mohjeta.com tab used 93% CPU): when Supabase can't be reached, every caller re-fetched live-config.json
+// (1,500 times in 10 s in a test) - now a failure is remembered for 30 s and callers share one attempt.
+let SUPA_FAIL=0,SUPA_P=null;
+async function supa(){if(sb)return sb;if(Date.now()-SUPA_FAIL<30000)throw Error('offline');if(SUPA_P)return SUPA_P;SUPA_P=supa0().catch(e=>{SUPA_FAIL=Date.now();throw e;}).finally(()=>{SUPA_P=null;});return SUPA_P;}
+async function supa0(){if(sb)return sb;const r=await fetch('live-config.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('not set up');const c=await r.json();window._cfg=c;
   if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4');
   sb=window.supabase.createClient(c.url,c.anon_key,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'pkce'}});
   try{const st=await fetch(c.url+'/auth/v1/settings',{headers:{apikey:c.anon_key}}).then(r=>r.json());window._authProviders=st.external||{};}catch(e){window._authProviders={};}
@@ -5991,14 +5995,14 @@ function drawAir(){const R=RAD.feed,gs=((R&&R.games)||[]).filter(g=>g.why!=='fre
 const PPK='mohjeta.propPicks';let PPROPS=null,ppAt=0,PPBOARD=null,ppBoardAt=0;
 function ppLoad(){try{return JSON.parse(localStorage.getItem(PPK)||'{}')||{};}catch(e){return {};}}
 function ppSave(x){try{localStorage.setItem(PPK,JSON.stringify(x));}catch(e){}}
-async function ppFetch(force){if(!force&&PPROPS&&Date.now()-ppAt<120000)return PPROPS;
+async function ppFetch(force){if(!force&&PPROPS&&Date.now()-ppAt<120000)return PPROPS;if(ppFetch.busy)return PPROPS;ppFetch.busy=true;setTimeout(()=>{ppFetch.busy=false;},4000);   // fix725: one fetch at a time
   try{await supa();const since=new Date(Date.now()-3*864e5).toISOString();
     const {data,error}=await sb.from('prop_pickem').select('id,day,game,start,player,stat,line,label,her_pick,her_chance,result').gte('start',since).order('start').limit(120);
     if(error)throw error;PPROPS=data||[];ppAt=Date.now();
     if(me){const ids=PPROPS.map(p=>p.id);if(ids.length){const r=await sb.from('prop_picks').select('prop_id,side').eq('user_id',me.id).in('prop_id',ids);
       if(!r.error){const x=ppLoad();for(const k of r.data||[])x[k.prop_id]=k.side;ppSave(x);}}}}
-  catch(e){PPROPS=PPROPS||[];}
-  document.querySelectorAll('.ppcard').forEach(c=>c.replaceWith(propPickemCard()));return PPROPS;}
+  catch(e){PPROPS=PPROPS||[];ppAt=Date.now();}   // fix725: an error waits 2 min too (it re-rendered the card, which fetched again, forever)
+  ppFetch.busy=false;document.querySelectorAll('.ppcard').forEach(c=>c.replaceWith(propPickemCard()));return PPROPS;}
 async function ppPick(p,side){const x=ppLoad();const was=x[p.id];x[p.id]=side;ppSave(x);if(!was)award('prop_pick');
   if(me&&sb){try{const {error}=await sb.from('prop_picks').upsert({prop_id:p.id,side},{onConflict:'user_id,prop_id'});
     if(error)toast(/profiles|foreign/i.test(error.message)?'Pick a chat name in Chat to join the props leaderboard':'Saved on this phone (leaderboard save failed)');}catch(e){}}
@@ -6038,7 +6042,7 @@ function propPickemCard(){const c=el('div',null,'card ppcard');const rows=PPROPS
 const SNK='mohjeta.scoreGuess';let SNG=null,snAt=0,SNCOUNT={},SNRANK={};
 function snLoad(){try{return JSON.parse(localStorage.getItem(SNK)||'{}')||{};}catch(e){return {};}}
 function snSave(x){try{localStorage.setItem(SNK,JSON.stringify(x));}catch(e){}}
-async function snFetch(){try{await supa();const since=new Date(Date.now()-5*864e5).toISOString().slice(0,10);
+async function snFetch(){if(snFetch.busy)return SNG;snFetch.busy=true;setTimeout(()=>{snFetch.busy=false;},4000);try{await supa();const since=new Date(Date.now()-5*864e5).toISOString().slice(0,10);
     const {data,error}=await sb.from('score_night').select('*').gte('day',since).order('day',{ascending:false}).limit(6);if(error)throw error;SNG=data||[];snAt=Date.now();
     const ids=SNG.map(g=>g.id);
     if(ids.length){const c=await sb.from('score_counts').select('*').in('game_id',ids);if(!c.error)for(const r of c.data||[])SNCOUNT[r.game_id]=r.n;
@@ -6047,8 +6051,8 @@ async function snFetch(){try{await supa();const since=new Date(Date.now()-5*864e
         if(!r.error){SNRANK={};for(const x of r.data||[])(SNRANK[x.game_id]=SNRANK[x.game_id]||[]).push(x);}}
       if(me){const r=await sb.from('score_guesses').select('game_id,a,b').eq('user_id',me.id).in('game_id',ids);
         if(!r.error){const x=snLoad();for(const k of r.data||[])x[k.game_id]=[k.a,k.b];snSave(x);}}}}
-  catch(e){SNG=SNG||[];}
-  document.querySelectorAll('.sncard').forEach(c=>c.replaceWith(scoreNightCard()));return SNG;}
+  catch(e){SNG=SNG||[];snAt=Date.now();}   // fix725: same loop as Prop Pick'em
+  snFetch.busy=false;document.querySelectorAll('.sncard').forEach(c=>c.replaceWith(scoreNightCard()));return SNG;}
 async function snGuess(g,a,b){if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b>=0&&a<=300&&b<=300)){toast('Enter both scores (whole numbers)');return;}
   if(Date.parse(g.start)<=Date.now()){toast('Locked: the game has started');return;}
   const x=snLoad();x[g.id]=[a,b];snSave(x);
@@ -7170,6 +7174,18 @@ async function mjTrack(ev,once){try{const k='mohjeta.tr.'+ev;if(once==='session'
   const c=window._cfg||await fetch('live-config.json',{cache:'no-store'}).then(r=>r.json());if(!c||!c.url||!c.anon_key)return;
   await fetch(c.url+'/rest/v1/rpc/track_visit',{method:'POST',keepalive:true,headers:{apikey:c.anon_key,Authorization:'Bearer '+c.anon_key,'Content-Type':'application/json'},body:JSON.stringify({p_src:mjSrc(),p_ev:ev})});}catch(e){}}
 mjSrc();mjTrack('visit','session');
+</script>
+<style>/* fix725 */.mj-off,.mj-off *,.mj-off::before,.mj-off::after,.mj-off *::before,.mj-off *::after{animation-play-state:paused!important}</style>
+<script>
+// fix725 (owner Dec 10: "find what's eating the cpu"): dozens of looping CSS animations (the HUD card borders spin a conic
+// gradient through a custom property, which can't be done on the graphics card, so every frame re-styles and repaints
+// every card - even the ones scrolled far off screen). Every 2 s this finds what is animating and pauses anything that
+// isn't on screen; it resumes the moment it scrolls into view. Nothing looks different on screen.
+(function(){if(!('IntersectionObserver' in window)||!document.getAnimations)return;
+  const seen=new WeakSet();const io=new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle('mj-off',!e.isIntersecting);},{rootMargin:'150px'});
+  const host=t=>t.closest('.card,.hstat,.tl,article,.fc,.hboard,.banner,.mjair,.deck,.mjdeckw,.hero')||t;
+  const scan=()=>{if(document.hidden)return;try{for(const a of document.getAnimations()){const t=a.effect&&a.effect.target;if(!t||t.nodeType!==1)continue;const h=host(t);if(!seen.has(h)){seen.add(h);io.observe(h);}}}catch(e){}};
+  setInterval(scan,2000);setTimeout(scan,800);})();
 </script>
 </body>
 </html>
