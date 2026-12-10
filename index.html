@@ -1384,7 +1384,7 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
     <h2>What's new & how to use the site</h2><div id="newsBox"><p class="hint">Loading…</p></div>
   </section>
   <section class="panel" id="feed" role="tabpanel" aria-label="Live feed"><button class="back" data-go="more">‹ My Mohjeta</button>
-    <h2>📰 Live feed</h2><p class="hint small">News as it happens for today's games: injuries and lineups, foul trouble, big Kalshi price moves, her pick changes and her bets. Updates by itself.</p><div class="chips" id="feedChips"></div><div id="feedBox"></div></section>
+    <h2>📰 Live feed</h2><p class="hint small">News as it happens for today's games: injuries and lineups, foul trouble and her pick changes. Updates by itself.</p><div class="chips" id="feedChips"></div><div id="feedBox"></div></section>
   <section class="panel" id="radio" role="tabpanel" aria-label="Sports radio"><button class="back" data-go="more">‹ My Mohjeta</button>
     <div class="rhero"><div class="rhero-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <span class="onair">● ON AIR</span><h2>🎙 Mohjeta Radio</h2><p>Live games and 24/7 sports talk, free. It plays right here while you keep browsing.</p></div>
@@ -1407,7 +1407,7 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
     <div id="mineBox"></div>
     <details class="tfold mfold"><summary><span>🔔 Phone alerts</span></summary><div id="pushBox"></div></details>
     <details class="tfold mfold"><summary><span>⚙️ Settings &amp; language</span></summary><div id="langSlot"></div><div class="menu">
-      <button type="button" id="xpToggle" role="switch" aria-checked="false"><span>Expert mode<small>Show every number: market prices, odds, gaps and value</small></span><i class="switch" aria-hidden="true"></i></button>
+      <button type="button" id="xpToggle" hidden role="switch" aria-checked="false"><span>Expert mode<small>Show every number: market prices, odds, gaps and value</small></span><i class="switch" aria-hidden="true"></i></button>
       <button type="button" id="sndToggle" role="switch" aria-checked="true"><span>Sound & vibration<small>Little sounds for wins, badges and saves, and her voice</small></span><i class="switch" aria-hidden="true"></i></button>
       <button type="button" id="cbToggle" role="switch" aria-checked="false"><span>Color-blind mode<small>Blue / orange instead of green / red, with ▲ ▼ on gains and losses</small></span><i class="switch" aria-hidden="true"></i></button>
       <button type="button" id="installMenu"><span>Install the app<small>Put Mohjeta on your home screen</small></span>›</button>
@@ -1419,8 +1419,8 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
       <button type="button" data-go="news"><span>🆕 What's new & how-to<small>Latest updates and how to use every part of the site</small></span>›</button>
       <button type="button" data-go="hub"><span>🏟 Sports hub<small>Standings, trade center, injury report, highlights and daily trivia</small></span>›</button>
       <button type="button" data-go="radio"><span>🎧 Sports radio<small>Free live sports talk: ESPN Radio, Fox Sports Radio and more</small></span>›</button>
-      <button type="button" data-go="feed"><span>📰 Live feed<small>Injuries, lineups, foul trouble and price moves as they happen</small></span>›</button>
-      <button type="button" data-go="combos"><span>Combos<small>Her multi-game calls, player combos, your builder</small></span>›</button>
+      <button type="button" data-go="feed"><span>📰 Live feed<small>Injuries, lineups and foul trouble as they happen</small></span>›</button>
+      <button type="button" data-go="combos" hidden><span>Combos<small>Her multi-game calls, player combos, your builder</small></span>›</button>
       <button type="button" data-go="score"><span>Scorecard<small>Every source she uses, graded against real results</small></span>›</button>
       <button type="button" data-go="games"><span>📅 All games<small>Every game she's watching, by sport</small></span>›</button>
       <button type="button" data-go="ratings"><span>🏆 Team & player ratings<small>Who's strongest right now</small></span>›</button>
@@ -1450,7 +1450,7 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
     <h3>2. She turns it into one number</h3>
     <p>She blends the evidence into one chance for each side, for example "Knicks 71%". The Scorecard grades every source against real results, so you can see which ones have earned their place.</p>
     <h3>3. She compares it with the crowd</h3>
-    <p>Each game shows her chance next to the market's chance (a 59¢ price means about 59%), so you can see where she agrees and where she goes her own way.</p>
+    <p>Each game shows her chance for each side and how sure she is, so you can see where she agrees with the crowd and where she goes her own way.</p>
     <h3>4. Every game counts the same</h3>
     <p>Every game in her main sports counts the same on her record, so no single game can swing it. Other sports are practice picks.</p>
     <h3>5. Everything is recorded and sealed</h3>
@@ -1516,6 +1516,8 @@ const pct=v=>typeof v==='number'?Math.round(v*100)+'%':'—';
 // fix505 (owner, Nov 17 2026: "since [we] aren't promoting betting" -> no dollar amounts on the public site; the money lives on
 // the private PC page http://127.0.0.1:18787/money.html). The money helpers render nothing; wins and losses still show.
 const NO_MONEY=true;
+// fix726 (owner Dec 10: "take betting info off"): no Kalshi prices, price gaps, price moves, combos or prop prices on the public site.
+const NO_MARKET=true;
 // fix664 (owner, Dec 1 2026: "make them all"): how sure she is, in words, next to every pick percent
 const SURE=c=>{c=Number(c);if(!isFinite(c))return '';if(c>1)c/=100;c=Math.max(c,1-c);return c<.55?'Coin flip':c<.65?'Lean':c<.75?'Confident':'Strong pick';};
 const usd=v=>NO_MONEY?'':typeof v==='number'?(v<0?'-$':'$')+Math.abs(v).toFixed(2):'—';
@@ -1962,7 +1964,7 @@ function badge(name){const n=String(name||'?');let h=0;for(const ch of n)h=(h*31
   const b=el('span',ini,'badge');b.style.background='hsl('+(h%360)+' 60% 36%)';b.setAttribute('aria-hidden','true');return b;}
 const icon=r=>r==='WON'||String(r).startsWith('SOLD')?'✅':r==='LOST'?'❌':r==='EVEN'?'➖':'⏳';
 const firstLine=t=>{const s=String(t||'').replace(/\s+/g,' ').trim();const m=s.match(/^.{20,180}?[.!?](\s|$)/);return m?m[0].trim():s.slice(0,160)+(s.length>160?'…':'');};
-const kal=g=>typeof g.kalshi==='number'?Math.round(g.kalshi*100):null;
+const kal=g=>!NO_MARKET&&typeof g.kalshi==='number'?Math.round(g.kalshi*100):null;
 function gapText(g){const k=kal(g);if(k==null||!g.pick)return null;const gp=Math.round(g.pick.chance*100)-k;
   return gp>0?['She is '+plural(gp,'point')+' above the market','up']:gp<0?['She is '+plural(-gp,'point')+' below the market','']:['She agrees with the market',''];}
 const PRACTICE_NOTE='🧪 Practice pick: she is still learning this sport, so there is less information behind it. These picks are tracked while she learns this sport. Use with caution.';
@@ -2786,7 +2788,7 @@ function drawGuess(){const box=$('guessBox');box.replaceChildren();const G=guess
     const X=guessData();X.done=X.done||{};X.done[pkKey(g)]=guess;X.pts=(X.pts||0)+pts;X.n=(X.n||0)+1;try{localStorage.setItem('mohjeta.guess',JSON.stringify(X));}catch(e){}
     award('guess');if(diff<=3)award('sharp');r.disabled=true;go.remove();
     const out=el('div',null,'reveal');out.append(el('div','She says '+a.name.split(' ').pop()+' '+Math.round(her*100)+'%','big'),el('p',diff===0?'Exact! +100 🎯':'You were '+diff+' point'+(diff===1?'':'s')+' off · +'+pts,'small'),
-      el('p','Kalshi has '+a.name.split(' ').pop()+' around '+(g.kalshi!=null?Math.round((sameTeam(g.pick.team,a.name)?g.kalshi:1-g.kalshi)*100)+'¢':'—')+'.','hint small'));
+      NO_MARKET?'':el('p','Kalshi has '+a.name.split(' ').pop()+' around '+(g.kalshi!=null?Math.round((sameTeam(g.pick.team,a.name)?g.kalshi:1-g.kalshi)*100)+'¢':'—')+'.','hint small'));
     const nx=el('button','Next game ›','btn');nx.type='button';nx.onclick=drawGuess;out.append(nx);c.append(out);countUp(out);};
   c.append(v,r,go);box.append(c);}
 function todayRows(rows){const now=new Date(),start=new Date(now);start.setHours(6,0,0,0);if(now<start)start.setDate(start.getDate()-1);   // her betting day runs 6 AM to 6 AM
@@ -3338,10 +3340,10 @@ const SPORT_ICON={NFL:'🏈',NCAAF:'🏈',NBA:'🏀',NCAAB:'🏀',NCAAW:'🏀',W
 const sportIcon=lg=>SPORT_ICON[lg]||'⚽';
 const shortTeam=n=>{n=String(n||'');return n.length<=14?n:teamNick(n);};
 /* fix435: a bet she sold before the end says so (it was 'lost' while the game was still on) */
-function betStatus(r){if(r.error&&r.result!=='OPEN')return '⚠️ system error · not on her record';if(r.sold!=null&&r.result!=='OPEN')return '↩ sold early at '+Math.round(r.sold*100)+'¢';return r.result==='OPEN'?'Open · waiting on the result':icon(r.result)+' '+r.result.toLowerCase()+' '+signed(r.pnl);}
+function betStatus(r){if(r.error&&r.result!=='OPEN')return '⚠️ system error · not on her record';if(r.sold!=null&&r.result!=='OPEN')return NO_MARKET?'↩ closed early':'↩ sold early at '+Math.round(r.sold*100)+'¢';return r.result==='OPEN'?'Open · waiting on the result':icon(r.result)+' '+r.result.toLowerCase()+' '+signed(r.pnl);}
 function betBlock(g,big){const r=g.bet;const k=r.sold!=null&&r.result!=='OPEN'?'':r.result==='WON'?' won':r.result==='LOST'?' lost':'';
   const b=el('div',null,(big?'betbig':'mbet')+k);b.append(el('span','⭐ LOCKED PICK','lbl'),el('b',big?r.team:shortTeam(r.team)),
-    el(big?'div':'small',(big?(r.count?r.count+' contracts at ':'At ')+Math.round(r.price*100)+'¢ · ':Math.round(r.price*100)+'¢ · ')+betStatus(r),big?'small':''));return b;}
+    el(big?'div':'small',(NO_MARKET?'':big?(r.count?r.count+' contracts at ':'At ')+Math.round(r.price*100)+'¢ · ':Math.round(r.price*100)+'¢ · ')+betStatus(r),big?'small':''));return b;}
 // fix379 (owner: score display "boring and stock"): a scoreboard bug: LED digits on a dark panel, each score in its team's
 // color, the leader lit and the trailing team dimmed, a pulsing live dot with the period / clock, and a flash when a score goes up.
 const SCOREPREV={};
@@ -3648,7 +3650,7 @@ function gameView(g){const b=el('div');const ln=laneOf(g);
     if(g.pick.held)c.append(el('p',heldLine(g),'standline'));
     if(g.flip_if&&g.state==='UPCOMING')c.append(el('p','🔀 What would change her mind: '+g.flip_if,'fliplab'));   // fix715
     if(g.trend&&g.pregame){const msg={up:'▲ More confident than before the game',down:'▼ Less confident than before the game',steady:'● Holding steady since the start',flipped:'⇄ Changed her pick during the game'}[g.trend];if(msg)c.append(el('p',msg,g.trend==='up'?'up':g.trend==='flipped'?'down':'hint'));}
-    if(g.own_team)c.append(el('p','Her own read favored '+g.own_team+'; her final number leans on Kalshi’s price, so the two can differ.','hint small'));
+    if(g.own_team&&!NO_MARKET)c.append(el('p','Her own read favored '+g.own_team+'; her final number leans on Kalshi’s price, so the two can differ.','hint small'));
     b.append(c);}
   if(g.key_players&&(g.key_players.facts||[]).length){const KP=g.key_players;const c=section('Who makes the difference');const ul=el('ul',null,'plain');for(const f of KP.facts)ul.append(el('li',f));c.append(ul);
     const tm=Object.entries(KP.teams||{}).filter(([,ps])=>ps&&ps.length);if(tm.length){const tw=el('div',null,'kpteams');for(const [t,ps] of tm){const d=el('div');d.append(el('b',t));
@@ -3659,7 +3661,7 @@ function gameView(g){const b=el('div');const ln=laneOf(g);
   if((g.sim||g.has_sim)&&g.state==='UPCOMING'){const sb=el('button','Simulate this game ›','btn');sb.type='button';sb.onclick=()=>{simId=g.id||g.name;show('sim');renderSim();};b.append(sb);}
   if(g.has_more&&!g.details&&!g.sim&&!g.key_players&&!g.lineups)b.append(el('p','Loading the full breakdown…','hint small'));
   const d=g.details||{};
-  if(d.prices&&d.prices.length>2){const c=section('Kalshi price today',chart(d.prices,g.pick&&g.pick.chance));c.append(el('p','Pink = Kalshi’s price for '+(g.pick?g.pick.team:'her side')+' over the last day. Green dashes = her chance.','hint small'));b.append(c);}
+  if(!NO_MARKET&&d.prices&&d.prices.length>2){const c=section('Kalshi price today',chart(d.prices,g.pick&&g.pick.chance));c.append(el('p','Pink = Kalshi’s price for '+(g.pick?g.pick.team:'her side')+' over the last day. Green dashes = her chance.','hint small'));b.append(c);}
   if(d.factors&&d.factors.length){const box=el('div');for(const f of d.factors){const r=el('div',null,'factor');r.append(el('span',f.size||'',('sz '+(f.size||''))));const t=el('div');t.append(el('div',f.fact),el('div','Helps '+(f.helps||'—'),'hint small'));r.append(t);box.append(r);}
     b.append(section('What she weighed',box));}
   if(g.thesis){const c=section('Her reasoning',el('p',g.thesis));{const vc=voiceFor(g);if(vc&&g.state==='UPCOMING')c.append(voiceButton(vc,'Hear her'));}if(g.why_changed&&g.why_changed.length){c.append(el('b','What changed'));const ul=el('ul');for(const r of g.why_changed)ul.append(el('li',r));c.append(ul);}b.append(c);}
@@ -3681,7 +3683,7 @@ function openGame(id,push){if(!D)return;const g=D.games.find(x=>String(x.id||x.n
 
 // ---------------- live feed (data.json 'feed', built by news_feed.py): everything she picks up, newest first
 const FEED_KINDS={news:['📰','News'],injury:['🩹','Injury report'],foul:['🟨','Foul trouble'],move:['📉','Kalshi move'],pick:['🔄','Her pick'],bet:['⭐','Locked pick']};
-const FEED_FILTERS=[['all','All',null],['news','News & injuries',['news','injury']],['live','Live games',['foul']],['market','Price moves',['move']],['her','Her moves',['pick','bet']]];
+const FEED_FILTERS=[['all','All',null],['news','News & injuries',['news','injury']],['live','Live games',['foul']],['her','Her moves',['pick','bet']]];
 let feedFilter='all';
 function ago(t){const s=Math.max(0,Date.now()/1000-t);return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':Math.floor(s/3600)+' h ago';}
 function feedRow(x){const k=FEED_KINDS[x.kind]||['•',''];const r=el('div',null,'feedrow'+(x.hot?' hot':''));r.append(el('span',k[0],'fic'));
@@ -3690,7 +3692,7 @@ function feedRow(x){const k=FEED_KINDS[x.kind]||['•',''];const r=el('div',null
   b.append(meta);r.append(b);return r;}
 function renderFeed(d){const box=$('feedBox'),ch=$('feedChips');if(!box||!ch)return;ch.replaceChildren();
   for(const [k,l] of FEED_FILTERS){const b=el('button',l);b.type='button';b.setAttribute('aria-pressed',String(feedFilter===k));b.onclick=()=>{feedFilter=k;renderFeed(D||d);};ch.append(b);}
-  const f=FEED_FILTERS.find(x=>x[0]===feedFilter)[2];const items=(d.feed||[]).filter(x=>!f||f.includes(x.kind));box.replaceChildren();
+  const f=FEED_FILTERS.find(x=>x[0]===feedFilter)[2];const items=(d.feed||[]).filter(x=>!(NO_MARKET&&x.kind==='move')&&(!f||f.includes(x.kind)));box.replaceChildren();
   if(!items.length){box.append(el('p','Nothing yet in the last few hours. News shows up here as soon as she picks it up.','hint'));return;}
   const c=el('div',null,'card feed');items.forEach(x=>c.append(feedRow(x)));box.append(c);}
 // her record counting the picks she skipped (95c+ favorites, no bet): shown next to her betting record, which stays bets only
@@ -3716,10 +3718,10 @@ function renderLegs(d){try{renderCopyAll(d);}catch(e){}const box=$('legsBox');if
   {// fix403 (owner: "where did the [🧩] button go ... it showed the parlays she bet"): a fixed way in from Tonight
     const C=d.combo_record&&d.combo_record.overall;const n=(d.combos||[]).length;const cb=el('button',null,'card cmblink');cb.type='button';
     const t=el('div');t.append(el('b','🧩 Her combos'),el('small',(C&&(C.won+C.lost)?'Combo record '+C.won+'-'+C.lost+(C.open?' · '+C.open+' open':'')+' · ':(C&&C.open?C.open+' open · ':''))+(n?n+' combo idea'+(n>1?'s':'')+' tonight':'Team combos, player combos and your own builder'),'hint'));
-    cb.append(el('span','🎲','cmbli'),t,el('span','›','cmbgo'));cb.onclick=()=>openCombos('teams');box.append(cb);}
+    cb.append(el('span','🎲','cmbli'),t,el('span','›','cmbgo'));cb.onclick=()=>openCombos('teams');if(!NO_MARKET)box.append(cb);}
   const gs=legGames(d);if(!gs.length)return;   // fix377: lives in Combos & parlays now
   const b=el('button',null,'card cmblink');b.type='button';b.append(el('span','🔗','cmbli'),(()=>{const t=el('div');t.append(el('b','Heavy favorites: '+gs.length+' game'+(gs.length===1?'':'s')+' tonight'),el('small','Her picks on 95%+ favorites, in Combos','hint'));return t;})(),el('span','›','cmbgo'));
-  b.onclick=()=>openCombos('legs');box.append(b);}
+  b.onclick=()=>openCombos('legs');if(!NO_MARKET)box.append(b);}
 function legsCard(d){const gs=legGames(d);const S=d.skipped&&d.skipped.record;const box=el('div');
   box.append(el('p','Her picks on heavy favorites: games where the market prices the favorite above 95%. Her pick is tracked on each.','hint small'));
   const c=el('div',null,'card legs');
@@ -3815,7 +3817,7 @@ function renderGames(d){const gs=d.games.slice().sort((a,b)=>(a.state==='LIVE'?0
       row.append(teamBadge(t.name),el('span',t.name+(g.state==='LIVE'?' '+(t.score??0):''),'team-name'));mid.append(row);}}
     else mid.append(el('div',g.state==='LIVE'?g.teams.map(t=>t.name+' '+(t.score??0)).join(' – '):(g.name||g.teams.map(t=>t.name).join(' vs '))));
     mid.append(tt);it.append(mid);
-    const pc=el('div',null,'pc');if(g.bet){pc.append(el('div','⭐ Locked pick','small'),el('b',teamNick(g.bet.team)),el('div',Math.round(g.bet.price*100)+'¢'+(g.bet.result==='OPEN'?'':' · '+(g.bet.sold!=null?'sold early':g.bet.result.toLowerCase())),'hint small'));}
+    const pc=el('div',null,'pc');if(g.bet){pc.append(el('div','⭐ Locked pick','small'),el('b',teamNick(g.bet.team)),el('div',(NO_MARKET?'':Math.round(g.bet.price*100)+'¢')+(g.bet.result==='OPEN'?'':(NO_MARKET?'':' · ')+(g.bet.sold!=null?'closed early':g.bet.result.toLowerCase())),'hint small'));}
     else if(g.pick){pc.append(el('div',g.pick.team.split(' ').slice(-1)[0],'small'),el('b',pct(g.pick.chance)));const k=kal(g);if(k!=null)pc.append(el('div','Market '+k+'%','hint small'));}else pc.append(el('span',g.locked?'🔒':'soon','hint small'));
     it.append(pc,el('span','›','chev'));box.append(it);}
   if(!shown.length)list.append(el('p','No games here in the next 24 hours.','empty'));}
@@ -3867,7 +3869,7 @@ function pickRow(tb,r){const tr=el('tr',null,'pkrow');tr.style.cursor='pointer';
     tr.append(a,res);tb.append(tr);const wr=el('tr');wr.hidden=true;const wd=el('td');wd.colSpan=2;wd.style.background='var(--card2)';let filled=false;
     const fill=()=>{if(filled)return;filled=true;
       if(r.result!=='OPEN')wd.append(recapBox(r));   // fix616: game recap above the why (open picks: just the why)
-      if(!r.pickOnly||r.why)wd.append(el('div','Why she picked it: '+(r.why||'No reason recorded.'),'small'));if(typeof r.fair==='number')wd.append(el('div','She put it at '+Math.round(r.fair*100)+'%; Kalshi’s price said '+Math.round(r.price*100)+'%.','hint small'));
+      if(!r.pickOnly||r.why)wd.append(el('div','Why she picked it: '+(r.why||'No reason recorded.'),'small'));if(!NO_MARKET&&typeof r.fair==='number')wd.append(el('div','She put it at '+Math.round(r.fair*100)+'%; Kalshi’s price said '+Math.round(r.price*100)+'%.','hint small'));
       if(r.stamp){wd.append(el('div','Sealed '+new Date(r.sealed).toLocaleString()+' · '+r.stamp,'mono'));
         if(r.seal_status==='mismatch')wd.append(el('p','This entry differs from its saved seal.','down'));
         else if(r.seal_status==='matched')wd.append(el('p','Entry fields match the saved seal.','hint small'));}};
@@ -3918,7 +3920,7 @@ function renderRecord(d){const b=d.bets;if(!b)return;
   // best and worst calls
   const bw=$('bestWorst');bw.replaceChildren();const fin=src.slice();
   if(!NO_MONEY&&fin.length>=4){const best=fin.slice().sort((x,y)=>y.pnl-x.pnl).slice(0,3),worst=fin.slice().sort((x,y)=>x.pnl-y.pnl).slice(0,3);
-    const blk=(t,rows)=>{const c=el('div',null,'card');c.append(el('h4',t));const ul=el('ul',null,'plain');for(const r of rows)ul.append(el('li',icon(r.result)+' '+(r.bet||r.title)+' at '+Math.round(r.price*100)+'¢ · '+signed(r.pnl)+' · '+new Date(r.opened).toLocaleDateString([], {month:'short',day:'numeric'})));c.append(ul);return c;};
+    const blk=(t,rows)=>{const c=el('div',null,'card');c.append(el('h4',t));const ul=el('ul',null,'plain');for(const r of rows)ul.append(el('li',icon(r.result)+' '+(r.bet||r.title)+(NO_MARKET?'':' at '+Math.round(r.price*100)+'¢')+' · '+new Date(r.opened).toLocaleDateString([], {month:'short',day:'numeric'})));c.append(ul);return c;};
     const gr=el('div',null,'grid');gr.append(blk('Best calls',best),blk('Worst calls',worst));bw.append(el('h3','Best and worst calls'),gr);}
   // every bet
   const chips=$('sportChips');chips.replaceChildren();const sports=['ALL',...new Set(pickRowsFor(d,b,period).map(r=>r.league).filter(Boolean))];
@@ -4170,6 +4172,7 @@ box.replaceChildren();const hr=new Date().getHours();
       if(live.length){const lb=el('span',null,'hlive');lb.setAttribute('role','button');lb.tabIndex=0;lb.title='Jump to the live games';lb.append(el('i'),document.createTextNode(live.length+' live'));
         const go=e=>{e.stopPropagation();goPage('live');};lb.onclick=go;lb.onkeydown=e=>{if(e.key==='Enter')go(e);};tn.append(lb);}return tn;})(),
     (()=>{const C=d.combo_record&&d.combo_record.overall;const n=C?C.won+C.lost:0;const ideas=(d.combos||[]).length;   // freed spot: her combos & parlays
+      if(NO_MARKET){const ns=gs.filter(g=>g.state==='UPCOMING'&&(g.sim||g.has_sim)).length;return stat('Simulate',String(ns),'games to play out','dice','#4a1218',()=>show('sim'));}   // fix726: no combos
       return stat('Combos',n?C.won+'-'+C.lost:String(ideas),n?'combo record'+(C.open?' · '+C.open+' open':''):'combo idea'+(ideas===1?'':'s')+' tonight','dice','#4a1218',()=>openCombos('teams'));})());}B.stats=st;
   // fix402: trophy case row moved to My Mohjeta
   // (no feed card here: the headline banner at the top carries the news, so Home stays uncluttered)
@@ -4416,7 +4419,7 @@ function openPropHistory(stat){const P=propData(D);if(!P)return;
         if(!NO_MONEY)box.append(el('div','Profit by day','hint small'),bars);}
       const tw=el('div',null,'tablewrap');const tb=el('table');const hr=el('tr');for(const x of ['Prop','Result'])hr.append(el('th',x));tb.append(hr);
       for(const r of rows.slice(0,150)){const tr=el('tr');const a=el('td');a.append(el('div',propName(r)+' · '+r.side),
-          el('div',new Date(r.at*1000).toLocaleDateString([],{month:'short',day:'numeric'})+' · '+r.game+' · her '+pct(r.her)+' · '+Math.round(r.price*100)+'¢','hint small'));
+          el('div',new Date(r.at*1000).toLocaleDateString([],{month:'short',day:'numeric'})+' · '+r.game+' · her '+pct(r.her)+(NO_MARKET?'':' · '+Math.round(r.price*100)+'¢'),'hint small'));
         const res=el('td');res.style.textAlign='right';res.style.whiteSpace='nowrap';res.append(el('div',icon(r.result)+' '+r.result.toLowerCase(),r.result==='WON'?'up':'down'),el('div',signed(r.pnl),'small '+cls(r.pnl)));
         tr.append(a,res);tb.append(tr);}
       if(!rows.length){const tr=el('tr');const td=el('td','No finished prop picks here yet.');td.colSpan=2;tr.append(td);tb.append(tr);}
@@ -4428,7 +4431,7 @@ function propParlaysCard(d){const P=d.prop_parlays;if(!P||!P.rows||!P.rows.lengt
   const st=el('div',null,'stats');const stat=(l,v,cl)=>{const s=el('div',null,'stat');s.append(el('small',l),el('strong',v,cl||''));st.append(s);};
   stat('Record',(R.won||0)+'-'+(R.lost||0));if(R.open)stat('Open',String(R.open));c.append(st);
   for(const x of P.rows.slice(0,6)){const r=el('div',null,'brow parlay');const legs=el('div',null,'fn');
-    x.legs.forEach(l=>legs.append(el('div',(STATICON[l.stat]||'')+' '+l.player+' '+(l.side==='YES'?'over ':'under ')+l.line+' '+(STATNAME[l.stat]||l.stat)+' · '+Math.round(l.price*100)+'¢','small')));
+    x.legs.forEach(l=>legs.append(el('div',(STATICON[l.stat]||'')+' '+l.player+' '+(l.side==='YES'?'over ':'under ')+l.line+' '+(STATNAME[l.stat]||l.stat)+(NO_MARKET?'':' · '+Math.round(l.price*100)+'¢'),'small')));
     legs.append(el('div',x.result==='OPEN'?'Her chance all hit: '+Math.round(x.her*100)+'%':(x.result==='WON'?'✅ Won':'❌ Lost'),'hint small'));
     if(x.result==='OPEN')legs.append(copyBtn('📋 Copy',()=>copySlip('Mohjeta player combo',x.legs.map(l=>propSlip(l.player,l.stat,l.line,l.side)))));
     r.append(legs);c.append(r);}
@@ -4437,14 +4440,14 @@ function renderProps(d){const box=$('propsBox');if(!box)return;const P=propData(
   if(!P){box.append(el('p','Her props will show here within a few minutes of the next update.','hint'));return;}
   if(d.prop_parlays&&(d.prop_parlays.rows||[]).length){const b=el('button',null,'card cmblink');b.type='button';const R0=d.prop_parlays.record||{};
     b.append(el('span','🎲','cmbli'),(()=>{const t=el('div');t.append(el('b','Her player combos · '+(R0.won||0)+'-'+(R0.lost||0)),el('small','Now in Combos, with her team combos and the builder','hint'));return t;})(),el('span','›','cmbgo'));
-    b.onclick=()=>openCombos('props');box.append(b);}   // fix377
+    b.onclick=()=>openCombos('props');if(!NO_MARKET)box.append(b);}   // fix377
   const R=P.record||{},n=(R.won||0)+(R.lost||0);
   // report card (separate from her game bets)
   const card=el('div',null,'card');card.append(iel('h4','🎯 Her props report card'));
   const st=el('div',null,'stats');const stat=(l,v,c)=>{const s=el('div',null,'stat');s.append(el('small',l),el('strong',v,c||''));st.append(s);};
   stat('Record',(R.won||0)+'-'+(R.lost||0));stat('Win rate',R.hit==null?'—':pct(R.hit));
   stat('Return',R.roi==null?'—':(R.roi>0?'+':'')+Math.round(R.roi*100)+'%',cls(R.roi||0));card.append(st);
-  if(n)card.append(el('p','Kalshi’s prices said these picks would win '+pct(R.price_said)+' of the time. They won '+pct(R.hit)+'. Every pick since '+R.since+', graded from Kalshi’s official results.','hint small'));
+  if(n&&!NO_MARKET)card.append(el('p','Kalshi’s prices said these picks would win '+pct(R.price_said)+' of the time. They won '+pct(R.hit)+'. Every pick since '+R.since+', graded from Kalshi’s official results.','hint small'));
   if(n&&n<300)card.append(el('p','Still early: '+n+' finished picks. A few hundred are needed before a record like this means much.','hint small'));
   {const days={};for(const r of P.rows||[]){const k=new Date(r.at*1000).toLocaleDateString('en-CA');days[k]=(days[k]||0)+r.pnl;}const keys=Object.keys(days).sort().slice(-30);
    if(keys.length>1){const mx=Math.max(1,...keys.map(k=>Math.abs(days[k])));const bars=el('div',null,'bars');bars.append(el('div',null,'zero'));
@@ -4484,14 +4487,14 @@ function renderProps(d){const box=$('propsBox');if(!box)return;const P=propData(
   const bb=el('button',null,'stile');bb.type='button';bb.append(el('span','🧱','si'),el('b','Prop builder'),el('small',propLegs.length+' leg'+(propLegs.length===1?'':'s')));bb.lastChild.id='pbCount';
   bb.onclick=openBuilder;const hb=el('button',null,'stile');hb.type='button';hb.append(el('span','📋','si'),el('b','Every finished pick'),el('small',n+' graded'));hb.onclick=()=>openPropHistory(null);
   at.append(bb,hb);box.append(at,el('p',P.rule||'','hint small'));}
-function drawBuilder(){const pb=$('propBuilder');if(!pb)return;const P=propData(D);pb.replaceChildren();
+function drawBuilder(){const pb=$('propBuilder');if(!pb)return;if(NO_MARKET){pb.replaceChildren(el('p','The prop builder is off for now.','hint'));return;}const P=propData(D);pb.replaceChildren();
   pb.append(el('p','Stack props and see how they could fare: her chance that every leg hits, next to what Kalshi’s prices say.','hint small'));
   if(!P||P.locked){pb.append(el('p','🔒 The prop builder is for members.','hint'));return;}
   // picked legs
   if(propLegs.length){const ul=el('div',null,'legs');
     for(const g of propLegs){const r=el('div',null,'leg');const x=el('button','✕','x');x.type='button';x.setAttribute('aria-label','Remove '+g.player);
       x.onclick=()=>{propLegs=propLegs.filter(y=>y!==g);drawBuilder();};
-      r.append(el('span',propName(g)+' · '+g.side,'ln'),el('span',null,'sp'),el('span',pct(g.her)+' · '+Math.round(g.price*100)+'¢','hint small'),x);ul.append(r);}
+      r.append(el('span',propName(g)+' · '+g.side,'ln'),el('span',null,'sp'),el('span',pct(g.her)+(NO_MARKET?'':' · '+Math.round(g.price*100)+'¢'),'hint small'),x);ul.append(r);}
     pb.append(ul);
     {const sv=el('button','📋 Save to My props','btn ghost small');sv.type='button';sv.onclick=()=>mypAdd(propLegs);pb.append(sv);}   // fix476
     pb.append(copyBtn('📋 Copy my combo',()=>copySlip('My Mohjeta player combo',propLegs.map(g=>propSlip(g.player,g.stat,g.line,g.side)))));
@@ -4518,13 +4521,13 @@ function drawBuilder(){const pb=$('propBuilder');if(!pb)return;const P=propData(
     const rows=board.filter(b=>q?b.player.toLowerCase().includes(q):b.game===propGame);
     for(const b of rows.slice(0,80)){const r=el('div',null,'prow');r.append(el('span',propName(b)+(q?' · '+b.game:''),'ln'),el('span',null,'sp'));
       for(const [side,her,price] of [['YES',b.her,b.yes],['NO',1-b.her,b.no]]){const on=propLegs.some(g=>g.player===b.player&&g.line===b.line&&g.side===side);
-        const x=el('button',side+' '+pct(her)+' · '+Math.round(price*100)+'¢','pbtn'+(on?' on':''));x.type='button';
+        const x=el('button',side+' '+pct(her)+(NO_MARKET?'':' · '+Math.round(price*100)+'¢'),'pbtn'+(on?' on':''));x.type='button';
         x.setAttribute('aria-label',propName(b)+' '+side+': her chance '+pct(her)+', Kalshi '+Math.round(price*100)+' cents');
         x.onclick=()=>addLeg({player:b.player,stat:b.stat,line:b.line,side,her:Math.round(her*1000)/1000,price,game:b.game});r.append(x);}
       list.append(r);}
     if(!rows.length)list.append(el('p','No props match.','hint small'));}
   find.oninput=()=>{propFind=find.value;drawList();};drawList();
-  pb.append(el('p','Each button: her chance for that side · Kalshi’s price. YES = the number or more; NO = less.','hint small'));}
+  pb.append(el('p','Each button: her chance for that side. YES = the number or more; NO = less.','hint small'));}
 // ---------------- Results: practice picks ($0) — sports she picks every game but does not bet
 let pracSport='ALL';
 // fix447 (owner): customer-facing results in units (1 unit = her standard bet), ROI and win rate, per league and
@@ -4545,7 +4548,7 @@ function renderSkipped(d){const box=$('skipBox');if(!box)return;box.replaceChild
   const st=el('div',null,'stats');const stat=(l,v,cl)=>{const s=el('div',null,'stat');s.append(el('small',l),el('strong',v,cl||''));st.append(s);};
   stat('Record',R.won+'-'+(R.n-R.won));stat('Win rate',pct(R.won/R.n));c.append(st);
   const det=el('details');det.append(el('summary','Every skipped pick'));const tw=el('div',null,'tablewrap');const tb=el('table');const hr=el('tr');for(const x of ['Pick','Result'])hr.append(el('th',x));tb.append(hr);
-  for(const r of S.rows||[]){const tr=el('tr');const a=el('td');a.append(el('div',r.team),el('div',new Date(r.at*1000).toLocaleDateString([],{month:'short',day:'numeric'})+' · '+sname(r.league)+(r.price!=null?' · '+Math.round(r.price*100)+'¢':' · no price'),'hint small'));
+  for(const r of S.rows||[]){const tr=el('tr');const a=el('td');a.append(el('div',r.team),el('div',new Date(r.at*1000).toLocaleDateString([],{month:'short',day:'numeric'})+' · '+sname(r.league)+(r.price!=null?(NO_MARKET?'':' · '+Math.round(r.price*100)+'¢'):' · no price'),'hint small'));
     tr.append(a,el('td',r.result==='WON'?'✅ Won':'❌ Lost',r.result==='WON'?'up':'down'));tb.append(tr);}
   tw.append(tb);det.append(tw);c.append(det);box.append(c);}
 function renderPractice(d){const box=$('practiceBox');if(!box)return;box.replaceChildren();const P=d.practice;if(!P||!P.record||!P.record.n)return;
@@ -4562,7 +4565,7 @@ function renderPractice(d){const box=$('practiceBox');if(!box)return;box.replace
   box.append(chips);const tw=el('div',null,'tablewrap');const tb=el('table');const hr=el('tr');for(const x of ['Pick','Result'])hr.append(el('th',x));tb.append(hr);
   const rows=(P.rows||[]).filter(r=>pracSport==='ALL'||r.league===pracSport);
   for(const r of rows.slice(0,120)){const tr=el('tr');const a=el('td');
-    a.append(el('div',r.team),el('div',new Date(r.at*1000).toLocaleDateString([],{month:'short',day:'numeric'})+' · '+sname(r.league)+' · her '+pct(r.her)+(r.price!=null?' · '+Math.round(r.price*100)+'¢':''),'hint small'));
+    a.append(el('div',r.team),el('div',new Date(r.at*1000).toLocaleDateString([],{month:'short',day:'numeric'})+' · '+sname(r.league)+' · her '+pct(r.her)+(r.price!=null?(NO_MARKET?'':' · '+Math.round(r.price*100)+'¢'):''),'hint small'));
     const res=el('td');res.style.textAlign='right';res.style.whiteSpace='nowrap';res.append(el('div',icon(r.result)+' '+r.result.toLowerCase(),r.result==='WON'?'up':'down'));
     tr.append(a,res);tb.append(tr);}
   tw.append(tb);box.append(tw,el('p',P.note||'','hint small'));}
@@ -6372,7 +6375,7 @@ function homeEditor(L){const w=el('div',null,'card hedcard');w.append(el('h3','�
   const reset=el('button','Reset to default','btn ghost small');reset.type='button';reset.onclick=()=>{homeLayoutSave(null);renderHome(D);toast('Home reset');};acts.append(done,reset);w.append(acts);return w;}
 function homeLiveBlock(d,live){if(!live||!live.length)return null;const w=el('div',null,'hblock');const h=el('div',null,'hbhd');h.append(el('b','● Live now · '+live.length),el('button','See all ›','mlink'));h.lastChild.type='button';h.lastChild.onclick=()=>goPage('live');w.append(h);
   const gr=el('div',null,'mgrid');for(const g of live.slice(0,4))gr.append(miniCard(g));w.append(gr);return w;}
-function homeCombosBlock(d){const O=(d.combo_record&&d.combo_record.open)||[];const b=el('button',null,'hubrow hcombos');b.type='button';b.onclick=()=>openCombos('teams');const t=el('span');
+function homeCombosBlock(d){if(NO_MARKET)return null;const O=(d.combo_record&&d.combo_record.open)||[];const b=el('button',null,'hubrow hcombos');b.type='button';b.onclick=()=>openCombos('teams');const t=el('span');
   const staked=O.reduce((a,x)=>a+(x.stake||0),0),pays=O.reduce((a,x)=>a+(x.pays||0),0);t.append(el('b','🎟 Her open combos'+(O.length?' · '+O.length:'')),el('small',O.length?'Waiting on the results':'None open right now'));b.append(t,el('span','›','go'));return b;}
 function homeTradesBlock(d){const M=((d.trades&&d.trades.moves)||[]).filter(m=>m.kind==='trade').slice(0,3);const w=el('div',null,'hblock');const h=el('div',null,'hbhd');h.append(el('b','🔁 Latest trades'),el('button','Trade center ›','mlink'));h.lastChild.type='button';h.lastChild.onclick=()=>openHub('trades');w.append(h);
   if(!M.length){w.append(el('p','No trades lately.','hint small'));return w;}for(const m of M){const r=el('button',null,'htrade');r.type='button';r.onclick=()=>openHub('trades');const t=el('span');t.append(el('b',tradeShort(m)),el('small',when(m.date)+tradeRead(m),'hint small'));r.append(logoOf(m.team),t);w.append(r);}return w;}
@@ -6723,13 +6726,13 @@ async function plPropsFill(host,name,team,lg){let P=propData(D);
       host.append(el('div',(STATICON[st]||'🎯')+' '+statLabel(st)+' · '+rows[0].game,'plpstat'));
       for(const b of rows){const r=el('div',null,'prow plprow');r.append(el('span',b.line+'+ '+(STATNAME[b.stat]||b.stat),'ln'),el('span',null,'sp'));
         for(const [side,her,price] of [['YES',b.her,b.yes],['NO',1-b.her,b.no]]){const on=propLegs.some(g=>plSame(g.player,b.player)&&g.stat===b.stat&&g.line===b.line&&g.side===side);
-          const x=el('button',side+' '+pct(her)+' · '+Math.round(price*100)+'¢','pbtn'+(on?' on':''));x.type='button';
+          const x=el('button',side+' '+pct(her)+(NO_MARKET?'':' · '+Math.round(price*100)+'¢'),'pbtn'+(on?' on':''));x.type='button';
           x.setAttribute('aria-label',propName(b)+' '+side+': her chance '+pct(her)+', Kalshi '+Math.round(price*100)+' cents');
           x.onclick=()=>{addLeg({player:b.player,stat:b.stat,line:b.line,side,her:Math.round(her*1000)/1000,price,game:b.game,team,lg});
             host.querySelectorAll('.pbtn[data-k]').forEach(y=>{const [st2,ln2,sd2]=y.dataset.k.split('|');y.classList.toggle('on',propLegs.some(g=>plSame(g.player,b.player)&&g.stat===st2&&String(g.line)===ln2&&g.side===sd2));});plBuilderBar(bar);};
           x.dataset.k=b.stat+'|'+b.line+'|'+side;r.append(x);}
         const wrap=el('div');wrap.append(r);const vh=plHitLine(vals,b.line,'YES');if(vh)wrap.append(vh);host.append(wrap);}}
-    host.append(el('p','Each button: her chance for that side · Kalshi’s price. YES = the number or more; NO = less. Green bars = games he reached the line.','hint small'));}
+    host.append(el('p','Each button: her chance for that side. YES = the number or more; NO = less. Green bars = games he reached the line.','hint small'));}
   if(open.length||board.length){plBuilderBar(bar);host.append(bar);}
   else if(!P||!P.locked)host.append(el('p',['NBA','NFL','NHL'].includes(lg)?'No prop lines for him right now. NBA prop prices show up a few hours before tip-off; her NFL and NHL prop picks appear before games.':'Kalshi doesn’t list '+sname(lg)+' player props. Use “check any line” below to see how often he reaches a number.','hint small'));
   if(done.length){const won=done.filter(r=>r.result==='WON').length,pl=done.reduce((a,r)=>a+(r.pnl||0),0);
