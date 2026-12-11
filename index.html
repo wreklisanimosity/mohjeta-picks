@@ -1420,6 +1420,7 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
       <button type="button" data-go="hub"><span>🏟 Sports hub<small>Standings, trade center, injury report, highlights and daily trivia</small></span>›</button>
       <button type="button" data-go="radio"><span>🎧 Sports radio<small>Free live sports talk: ESPN Radio, Fox Sports Radio and more</small></span>›</button>
       <button type="button" data-go="feed"><span>📰 Live feed<small>Injuries, lineups and foul trouble as they happen</small></span>›</button>
+      <button type="button" data-go="partners"><span>🤝 Partner program<small>Earn 25% for every member you bring in</small></span>›</button>
       <button type="button" data-go="combos" hidden><span>Combos<small>Her multi-game calls, player combos, your builder</small></span>›</button>
       <button type="button" data-go="score"><span>Scorecard<small>Every source she uses, graded against real results</small></span>›</button>
       <button type="button" data-go="games"><span>📅 All games<small>Every game she's watching, by sport</small></span>›</button>
@@ -1434,6 +1435,7 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
     </div></details>
     <div class="notice">Entertainment only. Mohjeta's picks are a computer model's estimates, made for fun and shown win or lose. They are not advice of any kind. 18+.</div>
   </section>
+  <section class="panel" id="partners" role="tabpanel" aria-label="Partner program"><button class="back" data-go="more">‹ My Mohjeta</button><h2>🤝 Partner program</h2><div id="partnersBox"><p class="hint">Loading…</p></div></section>
   <section class="panel" id="combos" role="tabpanel" aria-label="Combo ideas"><button class="back" data-go="more">‹ My Mohjeta</button><h2>🎲 Combos</h2><p class="hint">Every multi-game call in one place: her team combos, her player combos, heavy favorites and your own builder. Every pick in a combo has to be right, so these miss most of the time. Just for fun.</p><p class="hint small" id="comboUpd"></p><div class="chips cmbtabs" id="cmbTabs"></div><div class="grid" id="comboList"></div></section>
   <section class="panel" id="score" role="tabpanel" aria-label="Scorecard"><button class="back" data-go="more">‹ My Mohjeta</button><h2>Scorecard</h2><p class="hint">Every finished pick is graded against the official result. Hit = picked side won. Accuracy (Brier): 0 is perfect, 0.25 is a coin flip, lower is better.</p><div id="scoreBox"></div></section>
   <section class="panel how" id="how" role="tabpanel" aria-label="How she picks">
@@ -1979,7 +1981,7 @@ const flipped=g=>g.bet&&g.pick&&!sameTeam(g.bet.team,g.pick.team);
 let D=null;
 
 // ---------------- navigation (tabs, sub-pages, game sheet)
-const TABS=['home','picks','teams','sim','record','play','chat','more'];const SUB={draft:'play',props:'teams',hub:'more',radio:'more',games:'more',ratings:'more',guess:'play',fantasy:'play',weekly:'play',feed:'more',combos:'more',news:'more',score:'more',how:'more',odds:'more',safe:'more',terms:'more',privacy:'more'};
+const TABS=['home','picks','teams','sim','record','play','chat','more'];const SUB={partners:'more',draft:'play',props:'teams',hub:'more',radio:'more',games:'more',ratings:'more',guess:'play',fantasy:'play',weekly:'play',feed:'more',combos:'more',news:'more',score:'more',how:'more',odds:'more',safe:'more',terms:'more',privacy:'more'};
 const LEGACY={today:'games',bets:'record',best:'picks'};
 const navBtns=[...document.querySelectorAll('#nav button[data-tab]')];
 function show(name,push){name=LEGACY[name]||name;
@@ -1991,7 +1993,8 @@ function show(name,push){name=LEGACY[name]||name;
   if(name==='hub')setTimeout(()=>{try{drawHub();}catch(e){}},0);
   if(name==='more')setTimeout(()=>{try{renderMine();}catch(e){}},0);
   if(name==='teams')setTimeout(()=>{try{drawTeamsDir();}catch(e){}},0);
-  if(name==='news')setTimeout(drawNews,0);   // chat = one floating overlay over any tab
+  if(name==='news')setTimeout(drawNews,0);
+  if(name==='partners')setTimeout(()=>{try{drawPartners();}catch(e){}},0);   // chat = one floating overlay over any tab
   const panel=name==='record'?'recordp':name;
   for(const s of document.querySelectorAll('main .panel'))s.classList.toggle('on',s.id===panel);
   {const p=document.getElementById(panel);if(p){p.classList.add('enter');clearTimeout(p._enterT);p._enterT=setTimeout(()=>p.classList.remove('enter'),900);}}
@@ -2888,6 +2891,41 @@ function partnerDash(m){const {box,x}=sheetGate('🤝 Partner dashboard');
   else box.append(el('p','No earnings yet. You earn each time someone who joined through you pays for a month.','hint small'));
   if((m.payouts||[]).length){const ul=el('ul',null,'plain');for(const r of m.payouts)ul.append(el('li',new Date(r.paid_at).toLocaleDateString()+' · '+money(r.amount)+' · '+r.method));box.append(el('h4','Payouts'),ul);}
   box.append(el('p','Rules: say you earn a commission (#ad) every time you post, show her full record, keep it 18+, and present it as a model’s estimate.','hint small'),x);}
+// fix727 (owner Dec 11: "Set up the sign up page"): Partner program page (#partners). Signed-in people apply
+// (supabase_affiliate_apply.sql: apply_affiliate / my_affiliate_application); the owner approves in Affiliates (owner).
+async function drawPartners(){const box=$('partnersBox');if(!box)return;box.replaceChildren(el('p','Loading…','hint'));
+  try{await supa();}catch(e){}
+  box.replaceChildren();
+  const hero=el('div',null,'card');hero.append(el('h3','Bring people to Mohjeta. Get paid every month they stay.'),
+    el('p','Partners earn 25% of what Mohjeta receives from every member who joins through their link or code, for as long as that member stays subscribed. Every renewal pays you again.','small'));
+  const how=el('ul',null,'plain');for(const t of ['1. Apply below (takes 2 minutes).','2. Once approved you get your own link (mohjeta.com/?ref=YOURCODE) and code.','3. Share Mohjeta the way you already post: game nights, reactions, Pick’em challenges.','4. Track sign-ups, members and earnings any time in your Partner dashboard.','5. Get paid monthly for what you’re owed.'])how.append(el('li',t,'small'));hero.append(how);box.append(hero);
+  const rules=el('div',null,'card');rules.append(el('b','The rules'));const rl=el('ul',null,'plain');
+  for(const t of ['18+ only, and your audience should be mostly adults.','Always disclose: “I earn a commission if you join” (or #ad) in every post, not just your bio.','Mohjeta is picks for fun and information. Never promise results or say anything is “guaranteed” or a “lock”.','If you mention her record, show the whole thing, losses included.','No spam, fake reviews, or paid ads on the Mohjeta name.','US partners give tax info (a W-9) before getting paid.'])rl.append(el('li','• '+t,'small'));
+  rules.append(rl,el('p','Breaking the rules ends the partnership.','hint small'));box.append(rules);
+  if(!me){const c=el('div',null,'card');const b=el('button','Sign in to apply','btn');b.type='button';b.onclick=()=>show('chat');c.append(el('p','Sign in first (Google or email). Your partner earnings are tied to your account.','small'),b);box.append(c);return;}
+  let mine=null,app=null;try{mine=(await sb.rpc('my_affiliate')).data;}catch(e){}try{app=(await sb.rpc('my_affiliate_application')).data;}catch(e){}
+  if(mine){const c=el('div',null,'card');const b=el('button','🤝 Open my Partner dashboard','btn');b.type='button';b.onclick=()=>partnerDash(mine);c.append(el('p','You’re a partner. Your code: '+mine.code,'small'),b);box.append(c);return;}
+  if(app&&app.status==='pending'){box.append(el('div','✅ Application received '+new Date(app.created_at).toLocaleDateString([],{month:'short',day:'numeric'})+' (code '+app.wanted_code+'). We’ll let you know here and by email.','card small'));return;}
+  if(app&&app.status==='declined')box.append(el('p','Your last application wasn’t approved'+(app.owner_note?': '+app.owner_note:'.')+' You can apply again below.','hint small'));
+  const f=el('div',null,'card');f.append(el('b','Apply'));
+  const inp=(ph,max,ta)=>{const i=el(ta?'textarea':'input');i.className='chatin';i.placeholder=ph;i.maxLength=max;if(ta)i.rows=3;f.append(i);return i;};
+  const nm=inp('Your name',80);nm.value=(myProfile&&myProfile.display_name)||'';
+  const hd=inp('Where you post (e.g. TikTok @you, YouTube channel, Instagram)',600,true);
+  const au=el('select');for(const o of ['under 1k','1k-10k','10k-100k','100k+']){const op=el('option','Audience: '+o);op.value=o;au.append(op);}f.append(au);
+  const pl=inp('How would you share Mohjeta? (a sentence or two)',1200,true);
+  const cd=inp('Code you want (3–20 letters or numbers, e.g. JAYPICKS)',20);cd.autocapitalize='characters';
+  const co=inp('Country',60);co.value='United States';
+  const ag=el('label',null,'small');const cb=el('input');cb.type='checkbox';ag.append(cb,document.createTextNode(' I’m 18+, I’ll disclose every post, and I agree to the rules above.'));f.append(ag);
+  const go=el('button','Send application','btn');go.type='button';const msg=el('p','','hint small');f.append(go,msg);
+  go.onclick=async()=>{const code=cd.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(!nm.value.trim()||!hd.value.trim()||pl.value.trim().length<10){msg.textContent='Please fill in every field (a short plan of at least a sentence).';return;}
+    if(!/^[A-Z0-9]{3,20}$/.test(code)){msg.textContent='Codes are 3 to 20 letters or numbers.';return;}
+    if(!cb.checked){msg.textContent='Please agree to the rules first.';return;}
+    go.disabled=true;msg.textContent='Sending…';
+    try{const {data,error}=await sb.rpc('apply_affiliate',{p_name:nm.value,p_handles:hd.value,p_audience:au.value,p_plan:pl.value,p_code:code,p_country:co.value,p_agreed:true});
+      if(error)throw error;if(data&&data.ok){toast('Application sent');drawPartners();return;}msg.textContent=(data&&data.reason)||'Could not send. Try again.';}
+    catch(e){msg.textContent='Could not send right now. Try again in a minute.';}finally{go.disabled=false;}};
+  box.append(f);}
 async function ownerAffiliates(){const {box,x}=sheetGate('💼 Affiliates');const list=el('div');box.append(list);
   const draw=async()=>{list.replaceChildren(el('p','Loading…','hint'));const {data}=await sb.rpc('affiliates_report');const rows=data||[];list.replaceChildren();
     if(!rows.length){list.append(el('p','No affiliates yet. Add your team below (they must sign in once first).','hint small'));return;}
@@ -2896,6 +2934,17 @@ async function ownerAffiliates(){const {box,x}=sheetGate('💼 Affiliates');cons
     const wrap=el('div',null,'tblwrap');wrap.append(t);list.append(wrap);};
   const form=(title,fields,btn,run)=>{const f=el('div',null,'card');f.append(el('b',title));const ins=fields.map(([ph,type,opts])=>{let i;if(opts){i=el('select');for(const o of opts){const op=el('option',o);op.value=o;i.append(op);}}else{i=el('input');i.className='chatin';i.placeholder=ph;if(type)i.type=type;}f.append(i);return i;});
     const b=el('button',btn,'btn small');b.type='button';b.onclick=async()=>{b.disabled=true;try{const msg=await run(ins.map(i=>i.value.trim()));toast(msg);draw();}catch(e){toast('Failed: '+(e.message||e));}finally{b.disabled=false;}};f.append(b);box.insertBefore(f,x);};
+  {const apw=el('div',null,'card');apw.append(el('b','Applications'));const apl=el('div');apw.append(apl);box.insertBefore(apw,list);   // fix727
+   const drawApps=async()=>{apl.replaceChildren(el('p','Loading…','hint small'));let rows=[];try{rows=(await sb.rpc('affiliate_applications_list')).data||[];}catch(e){}
+     apl.replaceChildren();const pend=rows.filter(r=>r.status==='pending');if(!pend.length)apl.append(el('p',rows.length?'No new applications.':'No applications yet. People apply at mohjeta.com/#partners.','hint small'));
+     for(const r of pend){const c=el('div',null,'card');c.append(el('b',r.full_name+' · '+(r.email||'')),el('div',r.handles,'small'),el('div','Audience '+r.audience+' · '+r.country+' · applied '+new Date(r.created_at).toLocaleDateString([],{month:'short',day:'numeric'}),'hint small'),el('p',r.plan,'small'));
+       const code=el('input');code.className='chatin';code.value=r.wanted_code;code.maxLength=20;const tier=el('select');for(const o of ['partner','team']){const op=el('option',o);op.value=o;tier.append(op);}
+       const note=el('input');note.className='chatin';note.placeholder='Note to them (optional)';
+       const act=async ok=>{try{const {data,error}=await sb.rpc('review_affiliate_application',{app_id:r.id,approve:ok,final_code:code.value.trim(),final_tier:tier.value,note:note.value});if(error)throw error;toast(data);drawApps();draw();}catch(e){toast('Failed: '+(e.message||e));}};
+       const yes=el('button','Approve','btn small');yes.type='button';yes.onclick=()=>act(true);const no=el('button','Decline','btn ghost small');no.type='button';no.onclick=()=>act(false);
+       c.append(code,tier,note,yes,no);apl.append(c);}
+     const done=rows.filter(r=>r.status!=='pending').slice(0,10);if(done.length){const d=el('details');d.append(el('summary','Reviewed ('+done.length+')'));for(const r of done)d.append(el('div',(r.status==='approved'?'✅ ':'❌ ')+r.full_name+' · '+r.wanted_code+(r.owner_note?' · '+r.owner_note:''),'small'));apl.append(d);}};
+   drawApps();}
   box.append(x);
   form('Add or change an affiliate',[['Their email'],['Code (e.g. JAYPICKS)'],['',null,['team','partner']]],'Save affiliate',async([e,c,t])=>{const {data,error}=await sb.rpc('add_affiliate',{email_addr:e,new_code:c,new_tier:t});if(error)throw error;return data;});
   form('Record a payout you sent',[['Code'],['Amount','number'],['Method (paypal, cash app…)']],'Record payout',async([c,a,m])=>{const {data,error}=await sb.rpc('record_payout',{aff_code:c,amount:Number(a),pay_method:m});if(error)throw error;return data;});
