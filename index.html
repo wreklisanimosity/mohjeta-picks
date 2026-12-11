@@ -2816,6 +2816,13 @@ function loadScript(src){return new Promise((ok,bad)=>{const s=document.createEl
 // fix725 (owner Dec 10: the mohjeta.com tab used 93% CPU): when Supabase can't be reached, every caller re-fetched live-config.json
 // (1,500 times in 10 s in a test) - now a failure is remembered for 30 s and callers share one attempt.
 let SUPA_FAIL=0,SUPA_P=null;
+// fix728: owner's notice banner (site_flags.notice, set from the Owner tab in the desktop app; blank = none)
+setTimeout(function noticeBanner(){(async()=>{try{const c=await supa();const {data}=await c.from('site_flags').select('notice').eq('id',1).maybeSingle();
+  const t=String((data&&data.notice)||'').trim();let b=document.getElementById('mjNotice');
+  if(!t){if(b)b.remove();return;}
+  if(!b){b=document.createElement('div');b.id='mjNotice';b.setAttribute('role','status');b.style.cssText='position:relative;z-index:50;margin:6px 12px;padding:9px 14px;border-radius:12px;background:#3b1d5c;border:1px solid #a855f7;color:#fff;font-size:14px;font-weight:600;text-align:center';
+    const hdr=document.querySelector('header');if(hdr&&hdr.parentNode)hdr.parentNode.insertBefore(b,hdr.nextSibling);else document.body.prepend(b);}
+  b.textContent=t;}catch(e){}})();setTimeout(noticeBanner,600000);},2500);
 async function supa(){if(sb)return sb;if(Date.now()-SUPA_FAIL<30000)throw Error('offline');if(SUPA_P)return SUPA_P;SUPA_P=supa0().catch(e=>{SUPA_FAIL=Date.now();throw e;}).finally(()=>{SUPA_P=null;});return SUPA_P;}
 async function supa0(){if(sb)return sb;const r=await fetch('live-config.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('not set up');const c=await r.json();window._cfg=c;
   if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4');
