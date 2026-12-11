@@ -2865,7 +2865,8 @@ function updateAcct(){const b=$('acct');if(!b||!sb)return;b.hidden=false;b.repla
     const del=el('button','Delete account','mlink');del.type='button';del.onclick=()=>deleteMyAccount(ov);
     const refBox=el('div');drawRefTools(refBox,ov);
     const plan=planBox();box.append(el('h2','Account'),head,el('p','You\u2019re signed in. Your chat name and messages show to other fans; your email stays private.','hint small'));if(plan)box.append(plan);
-    const acts=el('div',null,'acctacts');acts.append(chat,out,del,x);box.append(refBox,acts);openSheet(()=>box);};}
+    const ub=el('button','Unblock everyone','mlink');ub.type='button';ub.onclick=()=>{if(confirm('Unblock everyone you blocked in chat?'))unblockAll();};   // fix729
+    const acts=el('div',null,'acctacts');acts.append(chat,out,ub,del,x);box.append(refBox,acts);openSheet(()=>box);};}
 // ---------------- referral program (supabase_affiliates.sql): team 50% / partners 25% of what Mohjeta receives, for as long
 // as the subscriber stays. A link ?ref=CODE is remembered for 60 days and claimed when that person signs in.
 (function(){try{const r=new URLSearchParams(location.search).get('ref');if(r&&/^[A-Za-z0-9]{3,20}$/.test(r))localStorage.setItem('mohjeta.ref',JSON.stringify({c:r.toUpperCase(),t:Date.now()}));}catch(e){}})();
@@ -2990,6 +2991,17 @@ function applyLive(L){try{if(L&&Array.isArray(L.games))for(const g of L.games)if
 const BAD=/\b(fuck|shit|bitch|cunt|nigg\w*|fag\w*|retard\w*)\b/gi;
 function clean(t){return String(t).replace(BAD,m=>m[0]+'*'.repeat(m.length-1));}
 let chatGen=0;   // fix689: openChat can run several times at once (route, sign-in, refresh); only the newest one may draw
+// fix729 (owner Dec 11: "build a version that will pass Apple's review"): Apple 1.2 for chat apps = report, BLOCK abusive users,
+// and agree to rules with zero tolerance for objectionable content. Blocks live in Supabase (user_blocks, part 12) so they follow the account.
+let BLOCKED=new Set();
+async function loadBlocks(){BLOCKED=new Set();if(!sb||!me)return;try{const {data}=await sb.from('user_blocks').select('blocked');for(const r of data||[])BLOCKED.add(r.blocked);}catch(e){}}
+async function blockUser(uid,name){if(!sb||!me||!uid||uid===me.id)return;if(!confirm('Block '+(name||'this person')+'? You won\u2019t see their messages anymore. You can unblock them in your account.'))return;
+  const {error}=await sb.from('user_blocks').insert({blocked:uid});if(error&&!/duplicate/i.test(error.message)){toast('Could not block right now');return;}
+  BLOCKED.add(uid);toast('Blocked. Their messages are hidden for you.');try{openChat();}catch(e){}}
+async function unblockAll(){if(!sb||!me)return;const {error}=await sb.from('user_blocks').delete().eq('blocker',me.id);if(!error){BLOCKED=new Set();toast('Unblocked everyone');}}
+function chatRulesOk(){try{if(localStorage.getItem('mohjeta.chatRules')==='1')return true;}catch(e){}
+  const ok=confirm('Chat rules\n\nNo harassment, hate, threats, sexual content, spam or links. Zero tolerance: posts that break these rules are removed and the account is banned.\n\nYou can report any message and block anyone.\n\nTap OK to agree.');
+  if(ok)try{localStorage.setItem('mohjeta.chatRules','1');}catch(e){}return ok;}
 async function openChat(){const gen=++chatGen;const stale=()=>gen!==chatGen;chatRoom=window._nextRoom||'lobby';window._nextRoom=null;   // fix413: game chat rooms
   const box=$('chatBox');box.replaceChildren(el('p','Loading chat…','hint'));
   try{await supa();}catch(e){if(!stale())box.replaceChildren(el('p','Chat is being set up. Check back soon.','hint'));return;}if(stale())return;
@@ -3004,6 +3016,7 @@ async function openChat(){const gen=++chatGen;const stale=()=>gen!==chatGen;chat
   // messages.mentions (set by the server from the text) and message_reactions; without it chat works as before.
   const tries=['id,user_id,name,body,hidden,created_at,mentions,profiles(avatar_url,role,badge_show,title)','id,user_id,name,body,hidden,created_at,mentions,profiles(avatar_url,role,badge_show)','id,user_id,name,body,hidden,created_at,profiles(avatar_url,role)','id,user_id,name,body,hidden,created_at,profiles(avatar_url)','id,user_id,name,body,hidden,created_at'];
   let msgs=null,error=null;for(const cols of tries){({data:msgs,error}=await sb.from('messages').select(cols).eq('room',chatRoom).order('created_at',{ascending:false}).limit(80));if(stale())return;if(!error)break;}
+  await loadBlocks();if(stale())return;msgs=(msgs||[]).filter(m=>!BLOCKED.has(m.user_id));   // fix729
   for(const m of msgs||[]){if(m.profiles&&m.profiles.avatar_url)PICS[m.user_id]=m.profiles.avatar_url;if(m.profiles&&m.profiles.role)ROLES[m.user_id]=m.profiles.role;if(m.profiles&&Array.isArray(m.profiles.badge_show))BADGE_SHOW[m.user_id]=m.profiles.badge_show;if(m.profiles&&m.profiles.title)TITLES[m.user_id]=m.profiles.title;chatName(m.name);}
   if(myProfile)chatName(myProfile.display_name);
   if(error){list.append(el('p','Chat could not load right now.','hint'));}
@@ -3036,7 +3049,7 @@ function mbody(text){const box=el('div',null,'mb');const t=clean(text);const nam
   if(at<t.length)box.append(document.createTextNode(t.slice(at)));return box;}
 function dayLabel(d){const t=new Date(),y=new Date(Date.now()-864e5);const same=(a,b)=>a.toDateString()===b.toDateString();
   return same(d,t)?'Today':same(d,y)?'Yesterday':d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});}
-function chatAppend(list,m,live){let prev=null;for(let n=list.lastElementChild;n;n=n.previousElementSibling)if(n._m){prev=n._m;break;}
+function chatAppend(list,m,live){if(m&&BLOCKED.has(m.user_id))return;let prev=null;for(let n=list.lastElementChild;n;n=n.previousElementSibling)if(n._m){prev=n._m;break;}
   const d=new Date(m.created_at);if(!prev||new Date(prev.created_at).toDateString()!==d.toDateString())list.append(el('div',dayLabel(d),'mday'));
   const r=msgRow(m,prev);if(live)r.classList.add('fresh');list.append(r);}
 function msgRow(m,prev){const mine=me&&m.user_id===me.id;
@@ -3054,7 +3067,8 @@ function msgRow(m,prev){const mine=me&&m.user_id===me.id;
   const acts=el('div',null,'ma');
   if(me&&!m.hidden){const rp=el('button','↩ Reply','mlink');rp.type='button';rp.onclick=()=>mentionInsert(m.name);acts.append(rp);
     const add=el('button','＋ React','mlink');add.type='button';add.onclick=e=>{e.stopPropagation();reactPicker(m.id,add);};acts.append(add);}
-  if(me&&m.user_id!==me.id){const rp=el('button','Report','mlink');rp.type='button';rp.onclick=async()=>{const {error}=await sb.from('reports').insert({message_id:m.id,reason:'reported in chat'});toast(error?'Already reported':'Reported. Thanks, a moderator will look.');};acts.append(rp);}
+  if(me&&m.user_id!==me.id){const rp=el('button','Report','mlink');rp.type='button';rp.onclick=async()=>{const {error}=await sb.from('reports').insert({message_id:m.id,reason:'reported in chat'});toast(error?'Already reported':'Reported. Thanks, a moderator will look.');};acts.append(rp);
+    const bk=el('button','Block','mlink');bk.type='button';bk.onclick=e=>{e.stopPropagation();blockUser(m.user_id,m.name);};acts.append(bk);}
   if(myProfile&&myProfile.role!=='member'){
     const h=el('button',m.hidden?'Unhide':'Hide','mlink');h.type='button';h.onclick=async()=>{await sb.rpc('mod_hide',{msg:m.id,hide:!m.hidden});openChat();};
     const mu=el('button','Mute 1h','mlink');mu.type='button';mu.onclick=async()=>{const {error}=await sb.rpc('mod_user',{target:m.user_id,ban:false,mute_minutes:60});toast(error?error.message:'Muted for 1 hour');};
@@ -3139,7 +3153,7 @@ function composer(){const c=el('div',null,'card lounge-composer');
   const emo=el('div',null,'memo');for(const e of ['🔥','💯','😂','👀','🏀','🏈','🏒','⚾','🙌','😤']){const b=el('button',e,'memob');b.type='button';
     b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{const p=t.selectionStart??t.value.length;t.value=t.value.slice(0,p)+e+t.value.slice(p);t.focus();t.setSelectionRange(p+e.length,p+e.length);grow();};emo.append(b);}
   emo.classList.add('no-icons');
-  const go=el('button',null,'msend');go.type='button';go.setAttribute('aria-label','Send');go.append(el('span','➤'));const send=async()=>{const body=t.value.trim();if(!body)return;
+  const go=el('button',null,'msend');go.type='button';go.setAttribute('aria-label','Send');go.append(el('span','➤'));const send=async()=>{const body=t.value.trim();if(!body)return;if(!chatRulesOk())return;   // fix729
     if(/https?:\/\/|www\.|\.com\b/i.test(body)){toast('Links are not allowed in chat');return;}
     if(/\b(guarantee\w*|lock of|can'?t lose|free money)\b/i.test(body)){toast('No "guaranteed" or "lock" talk, please');return;}
     go.disabled=true;const {error}=await sb.from('messages').insert({room:chatRoom,body});go.disabled=false;
@@ -3634,6 +3648,25 @@ function myTeamsSection(d,bare){const mine=myTeams();const w=el('div',null,'myte
 function calDates(g){const s=new Date(g.start);const e=new Date(s.getTime()+(g.league==='NFL'||g.league==='NCAAF'?3.5:g.league==='MLB'?3:2.5)*3600e3);const f=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');return [f(s),f(e)];}
 function calText(g){const ts=g.teams||[];return {title:(ts[0]?shortTeam(ts[0].name):'')+' vs '+(ts[1]?shortTeam(ts[1].name):'')+' ('+sname(g.league)+')',
   details:'Watch: '+((g.tv||[]).join(', ')||'check local listings')+'\nHer pick and live score: '+location.origin+'/#game/'+g.id};}
+// fix729: iPhone app only - a real native reminder (Capacitor LocalNotifications), 10 minutes before the game.
+function capLocal(){return isIOSApp()&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications||null;}
+function remindId(g){let h=0;for(const c of String(g.id||g.name))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)%2000000000;}
+function remindRow(g){const L=capLocal();if(!L||g.state!=='UPCOMING'||!g.start)return null;const at=Date.parse(g.start)-10*60e3;if(!(at>Date.now()+60e3))return null;
+  const r=el('div',null,'calrow');r.append(el('span','🔔 REMINDER','rlbl'));const b=el('button','Remind me 10 min before','btn small');b.type='button';r.append(b);
+  const id=remindId(g);const set=on=>{b.textContent=on?'✅ Reminder set (tap to cancel)':'Remind me 10 min before';b.dataset.on=on?'1':'';};
+  L.getPending().then(p=>set((p.notifications||[]).some(n=>n.id===id))).catch(()=>{});
+  b.onclick=async()=>{try{if(b.dataset.on){await L.cancel({notifications:[{id}]});set(false);toast('Reminder canceled');return;}
+      let perm=await L.checkPermissions();if(perm.display!=='granted')perm=await L.requestPermissions();if(perm.display!=='granted'){toast('Turn on notifications for Mohjeta in Settings');return;}
+      const [a,h]=g.teams||[];const title=(a&&h)?shortTeam(a.name)+' vs '+shortTeam(h.name)+' starts in 10 minutes':'Game starts in 10 minutes';
+      await L.schedule({notifications:[{id,title,body:g.pick&&g.pick.team?'Her pick: '+g.pick.team+'. Tap to follow it live.':'Tap to follow it live.',schedule:{at:new Date(at)},extra:{game:String(g.id||g.name)}}]});
+      set(true);toast('I\u2019ll remind you 10 minutes before');}catch(e){toast('Could not set the reminder');}};
+  return r;}
+setTimeout(()=>{try{const L=capLocal();if(L)L.addListener('localNotificationActionPerformed',a=>{const id=a&&a.notification&&a.notification.extra&&a.notification.extra.game;if(id)try{openGame(id,true);}catch(e){}});}catch(e){}},1500);   // fix729: tap a reminder -> that game
+// fix729: iPhone app only - keep a small copy of today's picks on the phone (Capacitor Preferences) so the app's offline
+// screen can still show her latest picks with no signal.
+function saveOffline(d){try{const P=isIOSApp()&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Preferences;if(!P||!d)return;
+  const games=(d.games||[]).filter(g=>g.pick&&g.pick.team&&(g.state==='UPCOMING'||g.state==='LIVE')).slice(0,15).map(g=>({n:(g.teams||[]).map(t=>t.name).join(' vs '),lg:g.league,p:g.pick.team,c:g.pick.chance,s:g.start,st:g.state}));
+  P.set({key:'mohjeta.offline',value:JSON.stringify({at:d.updated,games})});}catch(e){}}
 function calRow(g){if(g.state!=='UPCOMING'||!g.start||Date.parse(g.start)<Date.now())return null;const [a,b]=calDates(g);const t=calText(g);const r=el('div',null,'calrow');r.append(el('span','📅 ADD TO CALENDAR','rlbl'));
   const goog=el('a',null,'wlink');goog.href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t.title)+'&dates='+a+'/'+b+'&details='+encodeURIComponent(t.details);goog.target='_blank';goog.rel='noopener noreferrer';goog.classList.add('wcal');goog.dataset.cal='google';goog.append(el('b','Google Calendar'),el('span','opens Google ↗'));
   if(!(typeof isIOSApp==='function'&&isIOSApp())){const ics=el('a',null,'wlink');const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mohjeta//Games//EN','BEGIN:VEVENT','UID:'+g.id+'@mohjeta.com','DTSTAMP:'+a,'DTSTART:'+a,'DTEND:'+b,'SUMMARY:'+t.title.replace(/[,;]/g,' '),'DESCRIPTION:'+t.details.replace(/\n/g,'\\n').replace(/[,;]/g,' '),'BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:Game starts in 15 minutes','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
@@ -3688,6 +3721,7 @@ function gameView(g){const b=el('div');const ln=laneOf(g);
   try{const gl=gcLive(g);if(gl)b.append(gl);}catch(e){}   // fix564: the latest play, animated
   {const hub=el('div',null,'card hub');hub.append(el('div',null,'hubhead'));hub.firstChild.append(el('span','GAME HUB','hubeyebrow'),el('span','follow · watch · listen · save','hubsub'));   // fix401: one bold card
     hub.append(followRow(g));if(g.state!=='FINAL'){const wr=watchRow(g);if(wr)hub.append(wr);const rr=radioRow(g,false);if(rr)hub.append(rr);const cr=calRow(g);if(cr)hub.append(cr);}
+    try{const rm=remindRow(g);if(rm)hub.append(rm);}catch(e){}   // fix729: iPhone app reminder
     for(const f of [weatherRow,gameChatRow,ticketsRow]){try{const x=f(g);if(x)hub.append(x);}catch(e){}}b.append(hub);}   // fix413
   for(const f of [highlightCard,boxCard,crowdCard,statsCard]){try{const x=f(g);if(x)b.append(x);}catch(e){}}   // fix709: + Game stats
   {const bl=g.state!=='FINAL'?bookLinks(g.league,g.kalshi_url):null;if(bl){bl.classList.add('bkgame');b.append(bl);}}
@@ -4298,7 +4332,7 @@ async function load(){try{const r=await fetchPublicSnapshot('data.json');if(!r.o
   const tag=r.headers.get('etag')||r.headers.get('last-modified');if(tag&&tag===dataTag&&!first){return;}dataTag=tag;
   const d=await r.json();const same=sameData(d);   // her PC republishes often; when nothing but the time changed, only the clock updates (no rebuild, no flicker)
   if(same&&!first){D.updated=d.updated;const u=$('updated');if(!lastLive||Date.parse(lastLive.updated)<=Date.parse(d.updated)){u.textContent='Updated '+hm(d.updated);u.classList.remove('stale','livedot');mjStale();}return;}
-  render(d);if(first){first=false;if(!document.querySelector('#sheet.on')&&location.hash===bootHash)route();}}   // fix695 (owner: "anything I open stays open a few seconds then goes back to the main page"): on a phone the first data arrives seconds after the page shows; if the visitor already opened a game/card or another page, leave them there
+  render(d);saveOffline(d);if(first){first=false;if(!document.querySelector('#sheet.on')&&location.hash===bootHash)route();}}   // fix695 (owner: "anything I open stays open a few seconds then goes back to the main page"): on a phone the first data arrives seconds after the page shows; if the visitor already opened a game/card or another page, leave them there
   catch(e){if(!D)$('updated').textContent='Waiting for her first update…';}}
 
 // ---------------- ratings (separate file, refreshed every 10 minutes)
@@ -6610,6 +6644,7 @@ function chatPersonMenu(m,opener){
    catch(e){status.textContent=e.message||'Could not send challenge. Try again.';send.disabled=false;}
   });
   action('Report this message',async()=>{const {error}=await sb.from('reports').insert({message_id:m.id,reason:'reported in chat'});toast(error?'Could not report, or already reported':'Message reported');close();});
+  action('Block '+(m.name||'this person'),()=>{close();blockUser(m.user_id,m.name);});
  }
  action('Build or view my fantasy team',()=>{close();show('fantasy');});
  dialog.append(el('p','Invitations are private. Both players need a saved team and membership. Accepted challenges create a league for nightly battles. No entry fees or prizes.','hint small'));
