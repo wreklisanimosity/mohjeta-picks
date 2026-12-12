@@ -905,7 +905,7 @@ nav.tabs button[role=tab] svg{width:16px!important;height:16px!important}
 main{padding-bottom:56px!important;padding-left:max(12px,env(safe-area-inset-left))!important;padding-right:max(12px,env(safe-area-inset-right))!important}
 }
 </style>
-<script src="languages.js?v=13" defer></script>
+<script src="languages.js?v=14" defer></script>
 <style>/* fix517 draft with friends */
 .drrow{gap:10px;align-items:center;margin:8px 0}.drsel{font:inherit;padding:6px 10px;border-radius:10px;background:#140b22;color:inherit;border:1px solid var(--line)}
 #draftBox input[type=text],#draftBox input[type=search]{width:100%;box-sizing:border-box;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#120a1e;color:inherit;font:inherit}
@@ -1461,7 +1461,7 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
     <h3>What to keep in mind</h3>
     <ul>
       <li>A few days of results is mostly luck. Judge her over hundreds of games.</li>
-      <li>She dropped soccer in October 2026 after it lost money. Its record is shown on the Record tab.</li>
+      <li>Four soccer leagues (La Liga, Serie A, Europa League, Conference League) are in her picks. Other soccer leagues and tennis are practice picks, shown on the Record tab.</li>
     </ul>
   </section>
   <section class="panel how" id="safe" role="tabpanel" aria-label="Keep it fun">
@@ -3293,7 +3293,7 @@ function ordinal(n){n=Number(n);const s=['th','st','nd','rd'],v=n%100;return n+(
 // fix734 (owner: "as much team and player stats as we can for soccer"): soccer team page cards from soccer.json
 function soccerCards(w,t,lg,abbr,before){const T=SOCT[lg]||{};const tbl=(h,rows,cls)=>{const x=el('table',null,'soctbl '+(cls||''));const hr=el('tr');h.forEach(c=>hr.append(el('th',c)));x.append(hr);rows.forEach(r=>{const tr=el('tr');if(r.me)tr.className='me';r.c.forEach(c=>tr.append(el('td',c==null?'':String(c))));x.append(tr);});const sc=el('div',null,'socscroll');sc.append(x);return sc;};
   {const k=el('div',null,'card tpstats');k.append(el('h4','📊 Season'));const gl=el('div',null,'socnums');
-    [['Record',t.wdl||'-'],['Points',t.pts??'-'],['Position',t.pos?ordinal(t.pos):'-'],['Goals for',t.pf??'-'],['Goals against',t.pa??'-'],['Goal diff',t.gd==null?'-':(t.gd>0?'+':'')+t.gd],['Home',t.home||'-'],['Away',t.road||'-']].forEach(([a,b])=>{const c=el('div');c.append(el('b',String(b)),el('span',a,'hint small'));gl.append(c);});
+    [['Record',t.wdl||'-'],['Points',t.pts??'-'],['Table position',t.pos?ordinal(t.pos):'-'],['Goals for',t.pf??'-'],['Goals against',t.pa??'-'],['Goal diff',t.gd==null?'-':(t.gd>0?'+':'')+t.gd],['Home games',t.home||'-'],['Away games',t.road||'-']].forEach(([a,b])=>{const c=el('div');c.append(el('b',String(b)),el('span',a,'hint small'));gl.append(c);});
     k.append(gl,el('p','Record is wins-draws-losses. Home / away count the whole season.','hint small'));w.insertBefore(k,before);}
   const grp=(T.groups||[]).find(g=>(g[1]||[]).some(r=>r[1]===abbr))||(T.groups||[])[0];
   if(grp&&grp[1]&&grp[1].length){const k=el('div',null,'card');k.append(el('h4','🏆 '+(T.name||sname(lg))+(grp[0]&&T.groups.length>1?' · '+grp[0]:'')+' table'));
