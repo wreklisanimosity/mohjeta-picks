@@ -3460,7 +3460,7 @@ function hudLift(v){if(!v||!/^#[0-9a-f]{6}/i.test(v))return v||null;let [r,g,b]=
   return '#'+[f(h+1/3),f(h),f(h-1/3)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');}
 function hudCol(n){try{return (typeof NHL_COLORS!=='undefined'&&NHL_COLORS[n]&&NHL_COLORS[n][0])||simColor(n);}catch(e){return null;}}
 const HUDIO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle('hudoff',!e.isIntersecting);},{rootMargin:'120px'}):null;   // fix690: frames off screen stop animating
-function hudMake(c,a,b,mx,cls){if(!c||c.querySelector(':scope>.hud'))return;if(HUDIO){c.classList.add('hudoff');HUDIO.observe(c);}const h=el('i',null,'hud');h.setAttribute('aria-hidden','true');h.style.cssText=`--ca:${a};--cb:${b};--hmx:${mx.toFixed(1)}%`;
+function hudMake(c,a,b,mx,cls){if(!c||c.querySelector(':scope>.hud'))return;if(HUDIO)HUDIO.observe(c);   /* fix736b: start running; only the observer pauses it once it reports off screen (a card that never got a report stayed frozen) */const h=el('i',null,'hud');h.setAttribute('aria-hidden','true');h.style.cssText=`--ca:${a};--cb:${b};--hmx:${mx.toFixed(1)}%`;
   for(const k of ['hgl','hr','hsw'])h.append(el('i',null,k));
   for(const k of ['hn t','hn b','hk tl','hk tr','hk bl','hk br','hp l','hp r'])h.append(el('b',null,k));
   c.classList.add('hashud');for(const k of String(cls||'').split(' ').filter(Boolean))c.classList.add(k);c.append(h);}
