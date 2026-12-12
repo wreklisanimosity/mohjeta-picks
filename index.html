@@ -7299,7 +7299,11 @@ mjSrc();mjTrack('visit','session');
 // isn't on screen; it resumes the moment it scrolls into view. Nothing looks different on screen.
 (function(){if(!('IntersectionObserver' in window)||!document.getAnimations)return;
   const seen=new WeakSet();const io=new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle('mj-off',!e.isIntersecting);},{rootMargin:'150px'});
-  const host=t=>t.closest('.card,.hstat,.tl,article,.fc,.hboard,.banner,.mjair,.deck,.mjdeckw,.hero')||t;
+  // fix736 (owner Dec 11: "Animated cards aren't moving"): never watch the moving piece itself. A crest shine or a
+  // sliding strip moves out of its own box; once paused off screen it could never move back in, so it froze for good.
+  // Watch a still container instead: the card, else the drawing (svg) or the element around the moving piece.
+  const host=t=>t.closest('.card,.hstat,.tl,article,.fc,.hboard,.banner,.mjair,.deck,.mjdeckw,.hero,.tdtile,.tile,.tphead,button')
+    ||(t.closest('svg')&&t.closest('svg').parentElement)||t.parentElement||t;
   const scan=()=>{if(document.hidden)return;try{for(const a of document.getAnimations()){const t=a.effect&&a.effect.target;if(!t||t.nodeType!==1)continue;const h=host(t);if(!seen.has(h)){seen.add(h);io.observe(h);}}}catch(e){}};
   setInterval(scan,2000);setTimeout(scan,800);})();
 </script>
