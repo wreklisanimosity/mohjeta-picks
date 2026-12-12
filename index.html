@@ -2975,7 +2975,7 @@ function deleteMyAccount(parent){
   };box.append(status,confirm,cancel);document.body.append(ov);
 }
 let liveKey=null;
-function applyLive(L){try{if(L&&Array.isArray(L.games))for(const g of L.games)if(!noLg(g)){g.lane='practice';g.bet=null;}   // fix706: live soccer games arrive as practice too (fix705 dropped them)
+function applyLive(L){try{if(L&&Array.isArray(L.games))for(const g of L.games)if(pracLg(g)){g.lane='practice';g.bet=null;}else if(!noLg(g))g.bet=null;   // fix706: live soccer games arrive as practice too (fix705 dropped them)
   if(L&&L.bets&&Array.isArray(L.bets.rows))L.bets.rows=L.bets.rows.filter(noLg);}catch(e){}   // fix705 (owner: "these games pop up and disappear"): the live feed still carries soccer; drop it like data.json (fix625)
   if(L&&L.radio){try{radioFeed(L.radio);}catch(e){}}if(!D||!L){lastLive=L;return;}{let k=null;try{const {updated,...rest}=L;k=JSON.stringify(rest);}catch(e){}
   if(k&&k===liveKey){lastLive=L;const u=$('updated');u.classList.remove('stale');u.textContent='● Live '+hm(L.updated);u.classList.add('livedot');mjStale();return;}liveKey=k;}lastLive=L;const byId=new Map(D.games.map(g=>[g.id||g.name,g]));
@@ -4310,7 +4310,8 @@ function liveWording(d){const on=!!(d&&d.bets&&d.bets.mode==='live');for(const n
 // off the public site too until her soccer model earns it): any soccer game / headline / live call that reaches the page is dropped.
 const NO_LG=new Set(['EPL','MLS','UCL','LA LIGA','SERIE A','BUNDESLIGA','LIGUE 1','UEL','UECL','EFL CHAMP','SOCCER']);
 const noLg=x=>!(x&&NO_LG.has(String(x.league||'').toUpperCase()));
-function mjNoSoccer(d){try{if(d&&Array.isArray(d.games))for(const g of d.games)if(!noLg(g)){g.lane='practice';g.bet=null;}}catch(e){}return d;}   // fix706 (owner: "I didn't wanna take off but put them in practice"): soccer games stay on the site as PRACTICE picks (no bet, out of her record) instead of being removed (fix625)
+const PUB_SOCCER=new Set(['LA LIGA','UEL','UECL','SERIE A']);const pracLg=x=>!noLg(x)&&!PUB_SOCCER.has(String(x.league||'').toUpperCase());   // fix733: her 4 best soccer leagues are public picks now
+function mjNoSoccer(d){try{if(d&&Array.isArray(d.games))for(const g of d.games)if(pracLg(g)){g.lane='practice';g.bet=null;}else if(!noLg(g))g.bet=null;}catch(e){}return d;}   // fix706 (owner: "I didn't wanna take off but put them in practice"): soccer games stay on the site as PRACTICE picks (no bet, out of her record) instead of being removed (fix625)
 // fix629 (owner: make sure she doesn't look stale again): when neither data.json nor the live feed has changed for 20+ minutes
 // (MOHJETA off / PC asleep), the header stops saying "Live 11:24 PM" and says her updates are paused. Checked every minute,
 // because no new data arrives to trigger a re-render while she is off.
