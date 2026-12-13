@@ -5784,7 +5784,7 @@ function vizText(tx){const t=String(tx||''),L=t.toLowerCase();let m;const o={sg:
   if(/up the middle/.test(L))o.gap='m';else if((m=L.match(/(left|right) (end|tackle|guard)/)))o.gap=m[1][0]+m[2][0];
   o.ob=/pushed ob|ran ob|out of bounds/.test(L);o.scr=/scrambles/.test(L);o.kneel=/kneels/.test(L);o.spike=/spiked? the ball/.test(L);
   if((m=L.match(/(?:kicks|punts) (\d+) yards/)))o.kd=+m[1];o.tb=/touchback/.test(L);o.fc=/fair catch/.test(L);o.onside=/onside/.test(L);
-  if((m=t.match(/(?:short|deep) (?:left|middle|right) to ([A-Z][A-Za-z.' -]*?)(?= to | for |\.|,| \(|$)/)))o.to=m[1].trim();
+  if((m=t.match(/(?:short|deep) (?:left|middle|right) to ([A-Z][A-Za-z.' -]*?)(?= to | for |\.(?:\s|$)|,| \(|$)/)))o.to=m[1].trim();   // fix743: 'A.Brown' kept whole (the period after the initial no longer ends the name)
   if((m=t.match(/\(([A-Z][A-Za-z.' -]+?)(?:;|\))/)))o.tk=m[1].trim();
   {const b=t.replace(/^(\([^)]*\)\s*)+/,'').replace(/^[A-Z.' -]+reported in as eligible\.?\s*/i,'');if((m=b.match(/^([A-Z][A-Za-z.'-]*(?: [A-Z][A-Za-z.'-]*){0,2}?) (?=pass|sacked|scrambles|kneels|spiked|up the middle|left|right|kicks|punts|\d+ yard field goal|extra point)/)))o.who=m[1];}
   if((m=t.match(/sacked .*?\((?:sack split by )?([A-Z][A-Za-z.'-]+(?: [A-Z][A-Za-z.'-]+)?)/)))o.sk=m[1];
@@ -5799,7 +5799,7 @@ function vizFb(v,A,H,u){const {N,dot,mv,path,r2,trail,jn}=u;const T2=u.T||[];let
   for(let y=15;y<110;y+=10)lines+=`<line x1="${y}" y1="1" x2="${y}" y2="2.2" stroke="#ffffff30" stroke-width=".3"/><line x1="${y}" y1="33.8" x2="${y}" y2="35" stroke="#ffffff30" stroke-width=".3"/>`;
   for(let y=11;y<110;y++)if(y%5)lines+=`<line x1="${y}" y1="13.5" x2="${y}" y2="14.2" stroke="#ffffff22" stroke-width=".2"/><line x1="${y}" y1="21.8" x2="${y}" y2="22.5" stroke="#ffffff22" stroke-width=".2"/>`;   // hash marks
   const fd=N(v.ds)>0&&N(v.ds)<40&&!td&&!/kick|punt/.test(p)?`<line x1="${X(N(v.f)+N(v.ds))}" y1="1" x2="${X(N(v.f)+N(v.ds))}" y2="35" stroke="#ffd400" stroke-width=".8"/>`:'';
-  const B=(x,y,an)=>`<ellipse cx="${r2(x)}" cy="${r2(y)}" rx="1.05" ry=".68" fill="#8b4a1f" stroke="#fff" stroke-width=".28">${an||''}</ellipse>`;
+  const B=(x,y,an)=>`<ellipse class="vball" cx="${r2(x)}" cy="${r2(y)}" rx="1.05" ry=".68" fill="#8b4a1f" stroke="#fff" stroke-width=".28">${an||''}</ellipse>`;
   const pa=(pts,b,dur)=>path(pts.map(q=>[q[0],q[1]]),b,dur);
   if(p==='fg'){const hold=f-d*7,post=d===1?119:1;
     [4,2,0,-2,-4,-6,6].forEach(l=>{const q=P(-1,l);out+=dot(q[0],q[1],off,R,'');});[5,2,-2,-5,7,-7].forEach(l=>{const q=P(1.5,l);out+=dot(q[0],q[1],def,R,mv(q[0],q[1],q[0]-d*1,q[1],0.1,0.5));});
@@ -5814,7 +5814,7 @@ function vizFb(v,A,H,u){const {N,dot,mv,path,r2,trail,jn}=u;const T2=u.T||[];let
     [-12,0,12,-6,6].forEach((l,i)=>{const q=[land-d*(10+(i%2)*4),Y(-d*l)];out+=dot(q[0],q[1],def,R,mv(q[0],q[1],end+d*(2+i%2),18+l*0.25,0.9,1.0));});
     out+=dot(land,18,def,R+0.1,tx.tb||tx.fc?'':mv(land,18,end,18,1.6,0.9),'',jn(tx.ret));tr+=trail([[from,18],[land,18]],'#ffffff',0.2,1.2,0.35,1)+(tx.tb||tx.fc?'':trail([[land,18],[end,18]],def,1.6,0.9,0.6));
     ball=B(from,18,pa([[from,18],[(from+land)/2,18],[land,18]].concat(tx.tb||tx.fc?[]:[[end,18]]),0.2,tx.tb||tx.fc?1.4:2.3)+`<animate attributeName="rx" values="1.05;2.1;1.05" begin="0.2s" dur="1.2s" fill="freeze"/><animate attributeName="ry" values=".68;1.4;.68" begin="0.2s" dur="1.2s" fill="freeze"/>`);   // top-down: hang time shows as the ball growing
-    txt=tx.tb?'TOUCHBACK':tx.fc?'FAIR CATCH':kick?'KICKOFF':'PUNT';t=end;extra=[from,land];}
+    txt=tx.tb?'TOUCHBACK':tx.fc?'FAIR CATCH':kick?'KICKOFF':'PUNT';u.BH=tx.tb||tx.fc?'':tx.ret;t=end;extra=[from,land];}
   else{   // a snap: 11 on 11 in the formation the text names
     const uc=!tx.sg&&!tx.pistol,qb0=uc?P(-1.2,0):P(tx.pistol?-4:-5,0),rb0=uc||tx.pistol?P(-7,0):P(-5,-2.3);
     const OL=[4,2,0,-2,-4].map(l=>P(-1,l)),TE=P(-1,-6.5),WRL=P(-1,20),WRR=P(-1,-20),SLOT=P(-1.5,12);
@@ -5826,7 +5826,7 @@ function vizFb(v,A,H,u){const {N,dot,mv,path,r2,trail,jn}=u;const T2=u.T||[];let
     if(kneel||spike){OL.forEach(q=>out+=dot(q[0],q[1],off,R,''));DL.forEach(q=>out+=dot(q[0],q[1],def,R,''));[TE,WRL,WRR,rb0].forEach(q=>out+=dot(q[0],q[1],off,R,''));LB.concat(CB,S).forEach(q=>out+=dot(q[0],q[1],def,R,''));
       out+=dot(qb0[0],qb0[1],off,R,kneel?`<animate attributeName="r" values="${R};${R*0.6}" begin=".5s" dur=".3s" fill="freeze"/>`:'');
       ball=B(f,18,kneel?mv(f,18,qb0[0],18,0.2,0.3):pa([[f,18],[qb0[0],18],[qb0[0]+d*1,18]],0.2,0.6));txt=kneel?'KNEEL':'SPIKE';}
-    else if(sack||scr){const drop=uc?P(-6,0):P(-6.5,0);const sx=sack?end:drop[0];const side=Math.random()<.5?1:-1;
+    else if(sack||scr){u.BH=tx.who;const drop=uc?P(-6,0):P(-6.5,0);const sx=sack?end:drop[0];const side=Math.random()<.5?1:-1;
       OL.forEach((q,i)=>out+=dot(q[0],q[1],off,R,mv(q[0],q[1],q[0]-d*1.6,q[1]+(i-2)*0.3,0.15,0.6)));
       DL.forEach((q,i)=>{const me=i===(side>0?0:3)&&sack;out+=dot(q[0],q[1],def,me?R+0.1:R,me?pa([q,[q[0]-d*1,q[1]+side*-3],[sx+d*0.5,18]],0.2,1.4):mv(q[0],q[1],q[0]-d*1.5,q[1],0.2,0.8),'',me?jn(tx.sk):'');if(me)tr+=trail([q,[q[0]-d*1,q[1]+side*-3],[sx+d*0.5,18]],def,0.2,1.4,0.6);});
       if(scr){const lat=tx.gap?gl*1.6:side*8;out+=dot(qb0[0],qb0[1],off,R+0.1,pa([qb0,drop,[drop[0],Y(lat*0.5)],[end,Y(lat)]],0.1,2.0),'',jn(tx.who));tr+=trail([qb0,drop,[drop[0],Y(lat*0.5)],[end,Y(lat)]],off,0.1,2.0,0.6);ball=B(f,18,pa([[f,18],qb0,drop,[drop[0],Y(lat*0.5)],[end,Y(lat)]],0,2.1));
@@ -5836,7 +5836,7 @@ function vizFb(v,A,H,u){const {N,dot,mv,path,r2,trail,jn}=u;const T2=u.T||[];let
       [TE,WRL,WRR,SLOT].forEach((q,i)=>out+=dot(q[0],q[1],off,R,mv(q[0],q[1],q[0]+d*(6+i*2),q[1],0.2,1.4)));out+=dot(rb0[0],rb0[1],off,R,mv(rb0[0],rb0[1],f-d*2,Y(-3),0.2,0.6));
       CB.concat([NB],S).forEach((q,i)=>out+=dot(q[0],q[1],def,R,mv(q[0],q[1],q[0]+d*(3+i),q[1],0.2,1.4)));}
     else if(pass){   // the pass goes where the text says: short / deep, left / middle / right, to the named receiver's spot
-      const dir=tx.dir||'m',dep=tx.dep||(Math.abs(gain)>=16?'d':'s'),inc=p==='incomplete'||/incomplete/i.test(v.tx||''),int=p==='int'||/intercept/i.test(v.tx||'');
+      const dir=tx.dir||'m',dep=tx.dep||(Math.abs(gain)>=16?'d':'s'),inc=p==='incomplete'||/incomplete/i.test(v.tx||''),int=p==='int'||/intercept/i.test(v.tx||'');u.BH=int?(tx.tk||''):inc?tx.who:(tx.to||tx.who);
       const tgt=dir==='l'?(dep==='d'?WRL:SLOT):dir==='r'?(dep==='d'?WRR:TE):(dep==='d'?SLOT:TE);
       const clat=dir==='l'?(dep==='d'?17:12):dir==='r'?(dep==='d'?-17:-11):(dep==='d'?3:-2);
       let air=inc||int?(dep==='d'?24:7):(dep==='d'?Math.max(16,Math.min(gain,gain-3)):Math.max(1,Math.min(gain,3+Math.random()*4)));if(td&&!inc)air=Math.min(air,N(100)-N(v.f));
@@ -5851,11 +5851,11 @@ function vizFb(v,A,H,u){const {N,dot,mv,path,r2,trail,jn}=u;const T2=u.T||[];let
       dbs.forEach((q,i)=>{if(q===cover){const at=int?cp:[cp[0]+d*(inc?0.4:1.4),cp[1]+(inc?0.6:1)];out+=dot(q[0],q[1],def,R+0.05,int?pa([q,at,[at[0]-d*Math.max(3,Math.abs(gain)||6),at[1]]],0.2,arr+0.9):inc?mv(q[0],q[1],at[0],at[1],0.2,arr-0.15):pa([q,at,[yac[0]+d*1.2,yac[1]]],0.2,arr+0.8),'',jn(tx.tk));return;}
         out+=dot(q[0],q[1],def,R,mv(q[0],q[1],(inc||int?q[0]:yac[0]+d*(2+i))-(inc||int?0:0),inc||int?q[1]+(cp[1]-q[1])*0.3:yac[1]+(i-2)*2.2,0.35,inc||int?1.2:arr+0.8));});
       LB.forEach((q,i)=>out+=dot(q[0],q[1],def,R,mv(q[0],q[1],q[0]+d*4,q[1]+(cp[1]-q[1])*0.25,0.3,1.0)));
-      const bx=int?[cp[0]-d*Math.max(3,Math.abs(gain)||6),cp[1]]:yac;
+      const bx=int?[cp[0]-d*Math.max(3,Math.abs(gain)||6),cp[1]]:yac;if(!inc&&tx.who&&(int?tx.tk:tx.to))u.BH=[[tx.who,0],[int?tx.tk:tx.to,r2((arr+0.85)*0.75)]];
       ball=B(f,18,pa(inc?[[f,18],qb0,drop,cp,[cp[0]+d*2,cp[1]+1]]:int?[[f,18],qb0,drop,cp,bx]:[[f,18],qb0,drop,cp,yac],0,inc?arr+0.3:arr+0.85));
       if(inc)txt='INCOMPLETE';if(int)txt='PICKED OFF';extra=[cp[0]];}
     else{   // run: the back takes it through the gap the text names (left end ... right end), pushed out of bounds goes to the sideline
-      const hole=P(0,gl),lat=tx.ob?(gl>=0?24:-24):gl*1.25,fin=[end,Y(lat)];
+      u.BH=tx.who;const hole=P(0,gl),lat=tx.ob?(gl>=0?24:-24):gl*1.25,fin=[end,Y(lat)];
       OL.forEach((q,i)=>{const push=[q[0]+d*1.6,q[1]-d*(gl>0?0.5:gl<0?-0.5:0)*0.675];out+=dot(q[0],q[1],off,R,mv(q[0],q[1],push[0],push[1],0.15,0.6));});
       out+=dot(TE[0],TE[1],off,R,mv(TE[0],TE[1],TE[0]+d*1.5,TE[1],0.15,0.6));
       DL.forEach((q,i)=>out+=dot(q[0],q[1],def,R,mv(q[0],q[1],q[0]+d*0.4,q[1],0.15,0.6)));
@@ -5889,7 +5889,7 @@ function vizBb(v,A,H,u){const {N,dot,mv,path,hop,r2,trail,jn}=u;let tr='';if(u.F
         pull=/pullup|step back|fadeaway|turnaround/.test(L),put=/putback|tip/.test(L),ast=(T.match(/\(([^()]+?) assists\)/)||[])[1],blk=/block/.test(L+' '+NX);
   // names from the text -> jersey numbers on the players in the play
   let shN=(T.match(/^(.+?) (?:makes|misses)/)||[])[1]||'',blkN=(String(v.nx||'').match(/^(.+?) blocks/)||[])[1]||'';{const bm=T.match(/^(.+?) blocks (.+?) ?'s/);if(bm){blkN=bm[1];shN=bm[2];}}
-  const rebN=(String(v.nx||'').match(/^(.+?) (?:offensive|defensive) rebound/i)||[])[1]||'';
+  const rebN=(String(v.nx||'').match(/^(.+?) (?:offensive|defensive) rebound/i)||[])[1]||'';u.BH=shN;
   const SP={cL:[1.5,1.5],cR:[48.5,1.5],wL:[8,18.5],wR:[42,18.5],sL:[16,24],sR:[34,24],top:[25,27],dL:[20,2],dR:[30,2],eL:[19,13],eR:[31,13]};
   let out='',c=m?'#39ff8f':'#ff5a6a',landAt=1.6;const toward=(q,k)=>[q[0]+(rim[0]-q[0])*k,q[1]+(rim[1]-q[1])*k];
   if(ft){const lane=[[17.6,12],[32.4,12],[17.6,15.5],[32.4,15.5],[17.6,19],[32.4,19]].map(q=>[q[0],q[1]]);
@@ -5925,14 +5925,14 @@ function vizBb(v,A,H,u){const {N,dot,mv,path,hop,r2,trail,jn}=u;let tr='';if(u.F
     if(start!==sh)tr+=trail([start,sh],off,passer?0.75:0.15,rel-(passer?0.7:0.15),0.5);if(passer)tr+=trail([passer,sh],'#ffffff',0.35,0.38,0.3,1);if(!(blk&&!m))tr+=trail([sh,rim],'#ff8a00',rel,land-rel,0.3,1);
     out+=dot(start[0],start[1],off,R+0.18,(start!==sh?mv(start[0],start[1],sh[0],sh[1],passer?0.75:0.15,rel-(passer?0.7:0.15)):'')+`<animate attributeName="r" values="${R+0.18};${R+0.6};${R+0.18}" begin="${rel}s" dur=".4s" fill="freeze"/>`+(rb&&orb&&mine===sh?mv(sh[0],sh[1],rb[0],rb[1],land,0.5):''),'',jn(shN));
     // the ball: pass (assist) -> shot arc to the rim -> rebound to where it lands
-    const b0=passer?passer:start;
+    const b0=passer?passer:start;if(passer&&ast&&shN)u.BH=[[ast,0],[shN,0.73]];
     const seq=[];if(passer)seq.push(`<animate attributeName="cx" values="${r2(b0[0])};${r2(sh[0])}" begin="0.35s" dur=".38s" fill="freeze"/><animate attributeName="cy" values="${r2(b0[1])};${r2(sh[1])}" begin="0.35s" dur=".38s" fill="freeze"/>`);
     else if(start!==sh)seq.push(`<animate attributeName="cx" values="${r2(start[0])};${r2(sh[0])}" begin="0.15s" dur="${r2(rel-0.15)}s" fill="freeze"/><animate attributeName="cy" values="${r2(start[1])};${r2(sh[1])}" begin="0.15s" dur="${r2(rel-0.15)}s" fill="freeze"/>`);
     const mx=(sh[0]+rim[0])/2,blkTo=[sh[0]+(sh[0]-25)*0.3+3,sh[1]+4];
     seq.push(blk&&!m?`<animate attributeName="cx" values="${r2(sh[0])};${r2(blkTo[0])}" begin="${rel}s" dur=".45s" fill="freeze"/><animate attributeName="cy" values="${r2(sh[1])};${r2(blkTo[1])}" begin="${rel}s" dur=".45s" fill="freeze"/>`
       :`<animate attributeName="cx" values="${r2(sh[0])};${r2(rim[0])}" begin="${rel}s" dur="${r2(land-rel)}s" fill="freeze"/><animate attributeName="cy" values="${r2(sh[1])};${r2(rim[1])}" begin="${rel}s" dur="${r2(land-rel)}s" fill="freeze"/><animate attributeName="r" values=".72;${close?1:1.35};.8" begin="${rel}s" dur="${r2(land-rel)}s" fill="freeze"/>`);   // top-down: height shows as the ball swelling
     if(rb&&!blk)seq.push(`<animate attributeName="cx" values="${r2(rim[0])};${r2(rb[0])}" begin="${land}s" dur=".5s" fill="freeze"/><animate attributeName="cy" values="${r2(rim[1])};${r2(rb[1])}" begin="${land}s" dur=".5s" fill="freeze"/>`);
-    out+=`<circle cx="${r2(b0[0])}" cy="${r2(b0[1])}" r=".72" fill="#ff8a00" stroke="#000" stroke-width=".15">${seq.join('')}</circle>`;
+    out+=`<circle class="vball" cx="${r2(b0[0])}" cy="${r2(b0[1])}" r=".72" fill="#ff8a00" stroke="#000" stroke-width=".15">${seq.join('')}</circle>`;
     if(blk&&!m)c='#ffd400';}
   const word=ft?(m?'GOOD':'MISS'):m?(dunk?'SLAM!':three?'THREE!':'BUCKET'):blk?'BLOCKED':'NO GOOD';
   return `<svg viewBox="0 -1 50 38.5" role="img" aria-label="Court: the shot"><rect y="-1" width="50" height="40" fill="#7a4a22"/><rect y="-1" width="50" height="1" fill="${H}" opacity=".8"/><rect x="0" y="-1" width=".8" height="40" fill="${H}" opacity=".5"/><rect x="49.2" y="-1" width=".8" height="40" fill="${H}" opacity=".5"/><g fill="none" stroke="#ffffff90" stroke-width=".3"><rect x="17" y="0" width="16" height="19" fill="${H}" fill-opacity=".32"/><line x1="17" y1="7" x2="16.3" y2="7"/><line x1="33" y1="7" x2="33.7" y2="7"/><line x1="17" y1="10" x2="16.3" y2="10"/><line x1="33" y1="10" x2="33.7" y2="10"/><line x1="17" y1="13" x2="16.3" y2="13"/><line x1="33" y1="13" x2="33.7" y2="13"/><circle cx="25" cy="19" r="6"/><path d="M3 0 V14 A23.75 23.75 0 0 0 47 14 V0"/><path d="M21 5.25 A4 4 0 0 0 29 5.25"/><line x1="22" y1="4" x2="28" y2="4" stroke="#fff"/></g>
@@ -5946,7 +5946,7 @@ function vizHk(v,A,H,u){const {N,dot,mv,path,r2,trail,jn}=u;const T2=u.T||[];let
   const stype=(L.match(/(wrist shot|snap shot|slap shot|backhand|tip-in|deflected|wrap-around|poke|bat)/)||[])[1]||'shot';
   const shN=(T.match(/^(?:goal scored by )?(.+?)(?: \(\d+\))?,? (?:wrist shot|snap shot|slap shot|backhand|tip-in|deflected|wrap-around|poke|bat|shot|goal)/i)||[])[1]||'';
   const gkN=(T.match(/saved by ([A-Z][A-Za-z.' -]+?)(?:$|,|\.)/)||[])[1]||'';const asts=((T.match(/assists?:? (.+)$/i)||[])[1]||'').split(/,| and /).map(z=>z.replace(/\(\d+\)/,'').trim()).filter(Boolean);
-  const blkN=(T.match(/blocked by ([A-Z][A-Za-z.' -]+?)(?:$|,|\.)/)||[])[1]||'';
+  const blkN=(T.match(/blocked by ([A-Z][A-Za-z.' -]+?)(?:$|,|\.)/)||[])[1]||'';u.BH=shN;
   const off=v.s==='h'?H:v.s==='a'?A:(x>=0?A:H),def=off===A?H:A;if(u.F){u.F[off]=s>0?0:180;u.F[def]=s>0?180:0;}
   const sh=[x,y],gk=[gx-s*3.5,0],net=[gx+s*1.2,Math.max(-2.2,Math.min(2.2,y*0.06))];
   // the other skaters: two D at the points, a forward at the back door, one high; defenders box the slot
@@ -5960,9 +5960,9 @@ function vizHk(v,A,H,u){const {N,dot,mv,path,r2,trail,jn}=u;const T2=u.T||[];let
   // the puck: pass -> shot -> in the net / off the goalie / wide / into the blocker
   const end=kind==='goal'?net:kind==='save'?[gx-s*4.2,y*0.12]:kind==='block'?[x+s*5,y*0.85]:[gx+s*4,(y>=0?1:-1)*(5+Math.random()*3)];
   const after=kind==='save'?[gx-s*8,(y>=0?1:-1)*14]:kind==='miss'?[gx+s*7,(y>=0?1:-1)*18]:kind==='block'?[x-s*2,y*0.7]:end;
-  const pk=[];if(pas)pk.push(`<animate attributeName="cx" values="${r2(pas[0])};${r2(x)}" begin=".2s" dur=".5s" fill="freeze"/><animate attributeName="cy" values="${r2(pas[1])};${r2(y)}" begin=".2s" dur=".5s" fill="freeze"/>`);
+  if(pas&&asts[0]&&shN)u.BH=[[asts[0],0],[shN,0.7]];const pk=[];if(pas)pk.push(`<animate attributeName="cx" values="${r2(pas[0])};${r2(x)}" begin=".2s" dur=".5s" fill="freeze"/><animate attributeName="cy" values="${r2(pas[1])};${r2(y)}" begin=".2s" dur=".5s" fill="freeze"/>`);
   pk.push(`<animate attributeName="cx" values="${r2(x)};${r2(end[0])};${r2(after[0])}" keyTimes="0;.55;1" begin="${rel}s" dur=".7s" fill="freeze"/><animate attributeName="cy" values="${r2(y)};${r2(end[1])};${r2(after[1])}" keyTimes="0;.55;1" begin="${rel}s" dur=".7s" fill="freeze"/>`);
-  out+=`<circle cx="${r2(pas?pas[0]:x)}" cy="${r2(pas?pas[1]:y)}" r="1.4" fill="#111" stroke="#fff" stroke-width=".25">${pk.join('')}</circle>`;
+  out+=`<circle class="vball" cx="${r2(pas?pas[0]:x)}" cy="${r2(pas?pas[1]:y)}" r="1.4" fill="#111" stroke="#fff" stroke-width=".25">${pk.join('')}</circle>`;
   if(pas)tr+=trail([pas,sh],'#334155',0.2,0.5,0.6,1);tr+=trail([sh,end],kind==='goal'?'#e11d48':'#0f172a',rel,0.4,0.6,1);
   const word=kind==='goal'?'GOAL!':kind==='save'?'SAVE':kind==='block'?'BLOCKED':'WIDE',wc=kind==='goal'?'#e11d48':'#1e3a8a';
   const homeN=T2[1],awayN=T2[0];let hn='';try{hn=teamNick(homeN).toUpperCase();}catch(e){}
@@ -6006,6 +6006,7 @@ function avCss(){if(document.getElementById('avcss'))return;const s=document.cre
 .avbn{position:relative;font-family:'DIN Condensed','Bahnschrift','Roboto Condensed','Arial Narrow',system-ui,sans-serif;font-style:italic;font-weight:900;font-size:clamp(26px,9vw,44px);letter-spacing:.04em;color:#fff;
  -webkit-text-stroke:1.5px #000;text-shadow:0 3px 0 #000,0 0 22px #ff4fd8;opacity:0;animation:avbn 2.2s cubic-bezier(.2,1.4,.3,1) 1.55s both}
 .avfx.td .avbn{color:#ffd400;text-shadow:0 3px 0 #000,0 0 26px #ffb000}.avfx.turn .avbn{color:#ff5050;text-shadow:0 3px 0 #000,0 0 22px #ff2020}
+.avbh{position:absolute;left:8px;top:8px;z-index:3;display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:1;font-weight:800;color:#fff;background:rgba(0,0,0,.62);border:1px solid #ffd40088;padding:4px 8px;border-radius:99px;pointer-events:none}.avbh i{font-style:normal}
 .avcf{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:2px;opacity:0;animation:avcf 1.1s ease-out 1.55s both}
 @keyframes avfl{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 @keyframes avbn{0%{opacity:0;transform:scale(.3) rotate(-8deg)}18%{opacity:1;transform:scale(1.15) rotate(-4deg)}30%{transform:scale(1) rotate(-4deg)}80%{opacity:1;transform:scale(1) rotate(-4deg)}100%{opacity:0;transform:scale(1.05) rotate(-4deg) translateY(-8px)}}
@@ -6051,14 +6052,29 @@ function airViz0(l,teams,gid){const v=l&&l.viz;if(!v)return null;const N=(x,d)=>
   if(gid)try{jerLoad(gid,(typeof l.league==='string'&&l.league)||({fb:'NFL',bb:'NBA',hk:'NHL'})[v.k]);}catch(e){}
   const jn=n=>{try{return jerOf(gid,n);}catch(e){return '';}};
   const U=all=>({N,dot:tok(all),mv,path,hop,r2,trail,jn,T,F:FACE});const withDefs=x=>x?x.replace(/^(<svg[^>]*>)/,'$1'+defs):x;
-  if(v.k==='fb'){svg=withDefs(vizFb(v,A,H,U(false)));}
-  else if(v.k==='bb'){svg=withDefs(vizBb(v,A,H,U(true)));}
-  else if(v.k==='hk'){svg=withDefs(vizHk(v,A,H,U(false)));}
+  const UU=U(v.k==='bb');
+  if(v.k==='fb'){svg=withDefs(vizFb(v,A,H,UU));}
+  else if(v.k==='bb'){svg=withDefs(vizBb(v,A,H,UU));}
+  else if(v.k==='hk'){svg=withDefs(vizHk(v,A,H,UU));}
   if(!svg)return null;
   // fix742 (owner picked: broadcast camera angle, everyone moves, big-play effects, smoother & bigger): every move eases in and out
   svg=svg.replace(/<(animate|animateTransform)\b([^>]*?)\/>/g,(m0,tg,at)=>{if(/calcMode=/.test(at))return m0;const vs=(at.match(/values="([^"]*)"/)||[])[1];const n=vs?vs.split(';').length:(/from="/.test(at)?2:0);if(n<2)return m0;
     return `<${tg}${at} calcMode="spline" keySplines="${Array(n-1).fill('.42 0 .25 1').join(';')}"${!vs?'':(/keyTimes=/.test(at)?'':` keyTimes="${Array.from({length:n},(_,i)=>r2(i/(n-1)*1000)/1000).join(';')}"`)}/>`;});
   w.innerHTML='<div class="avcam">'+svg+'</div>';w.classList.add('v2');
+  // fix743 (owner: "show who has the ball"): a glowing ring rides on the ball and the holder's name floats above it the whole play
+  try{const bl=w.querySelector('.vball');if(bl){const NS='http://www.w3.org/2000/svg',k=v.k,hr=k==='hk'?5.2:k==='fb'?2.7:2.1,fs=k==='hk'?6.2:k==='fb'?2.7:2.2,dy=k==='hk'?7.6:k==='fb'?3.4:2.9;
+    const bx=bl.getAttribute('cx'),by=bl.getAttribute('cy'),anim=[...bl.children].filter(a=>/^c[xy]$/.test(a.getAttribute('attributeName')||''));
+    const shift=(a,d)=>{const c=a.cloneNode(true);for(const at of ['values','from','to']){const q=c.getAttribute(at);if(q!=null)c.setAttribute(at,q.split(';').map(z=>r2(Number(z)-d)).join(';'));}return c;};
+    const halo=document.createElementNS(NS,'circle');halo.setAttribute('class','vhalo');halo.setAttribute('cx',bx);halo.setAttribute('cy',by);halo.setAttribute('r',hr);halo.setAttribute('fill','#ffd400');halo.setAttribute('fill-opacity','.28');halo.setAttribute('stroke','#ffd400');halo.setAttribute('stroke-width',r2(hr*0.16));
+    anim.forEach(a=>halo.append(a.cloneNode(true)));const pu=document.createElementNS(NS,'animate');pu.setAttribute('attributeName','r');pu.setAttribute('values',r2(hr*0.85)+';'+r2(hr*1.25)+';'+r2(hr*0.85));pu.setAttribute('dur','.9s');pu.setAttribute('repeatCount','indefinite');halo.append(pu);
+    bl.parentNode.insertBefore(halo,bl);
+    const seq=(Array.isArray(UU.BH)?UU.BH:[[UU.BH,0]]).map(q=>[String(q[0]||'').trim(),Number(q[1])||0]).filter(q=>q[0]);
+    if(seq.length){const lnOf=n=>n.replace(/^[A-Z]\.\s*/,'').split(' ').slice(-1)[0].toUpperCase().slice(0,12);
+      seq.forEach(([who,t0],i)=>{const t=document.createElementNS(NS,'text');t.setAttribute('class','vbh');t.setAttribute('x',bx);t.setAttribute('y',r2(Number(by)-dy));t.setAttribute('font-size',fs);t.setAttribute('text-anchor','middle');t.setAttribute('fill','#ffd400');t.setAttribute('stroke','#000');t.setAttribute('stroke-width',r2(fs*0.22));t.setAttribute('paint-order','stroke');t.setAttribute('font-weight','900');t.setAttribute('font-family','system-ui,sans-serif');t.textContent='● '+lnOf(who);try{const vb=(bl.ownerSVGElement.getAttribute('viewBox')||'').split(/\s+/).map(Number),xs=[Number(bx)].concat(anim.filter(z=>z.getAttribute('attributeName')==='cx').map(z=>Number(String(z.getAttribute('values')||z.getAttribute('to')||'').split(';').pop()))).filter(isFinite),fx=(xs[xs.length-1]-vb[0])/vb[2];if(fx>0.8)t.setAttribute('text-anchor','end');else if(fx<0.2)t.setAttribute('text-anchor','start');}catch(e){}   // keep the name on screen near the edges
+        anim.forEach(a=>{const c=a.getAttribute('attributeName')==='cy'?shift(a,dy):a.cloneNode(true);c.setAttribute('attributeName',c.getAttribute('attributeName')==='cx'?'x':'y');t.append(c);});
+        const st=(to,b)=>{const z=document.createElementNS(NS,'set');z.setAttribute('attributeName','opacity');z.setAttribute('to',to);z.setAttribute('begin',b+'s');z.setAttribute('fill','freeze');t.append(z);};
+        if(i>0){t.setAttribute('opacity','0');st('1',t0);}if(seq[i+1])st('0',seq[i+1][1]);bl.parentNode.append(t);});   // the name changes hands with the ball (passer -> shooter / QB -> receiver)
+      const cap=el('span',null,'avbh');cap.append(el('i',k==='hk'?'🏒':k==='fb'?'🏈':'🏀'),document.createTextNode(' '+(seq.length>1?seq.map(q=>q[0]).join(' → '):seq[0][0]+(k==='hk'?' has the puck':' has the ball'))));w.append(cap);}}}catch(e){}
   {const tx=String(v.tx||l.text||'').toLowerCase(),p=String(v.p||'');let big=null;
     if(v.k==='bb'&&v.m){big=/dunk/.test(tx)?['SLAM!','dunk']:/three point|3-pt|3pt/.test(tx)?['THREE!','three']:p==='ft'?null:/layup/.test(tx)?['AND IN!','bucket']:['BUCKET!','bucket'];}
     else if(v.k==='fb'){const gain=Math.abs(N(v.t)-N(v.f));big=p==='td'?['TOUCHDOWN!','td']:p==='int'?['PICKED OFF!','turn']:p==='fumble'?['FUMBLE!','turn']:p==='sack'?['SACKED!','turn']:p==='fg'&&/good/.test(tx)?['IT’S GOOD!','bucket']:gain>=20&&(p==='pass'||p==='run')?['BIG PLAY!','bucket']:null;}
