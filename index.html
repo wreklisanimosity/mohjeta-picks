@@ -14,6 +14,7 @@ if (location.hash.startsWith('#play-purchase=')) {
 <head>
 <meta charset="utf-8">
 <script>try{if(localStorage.getItem('mohjeta.cb')==='1')document.documentElement.classList.add('cb')}catch(e){}</script>
+<script>/* fix741 (owner: "when it loads does the screen have to blank out"): the iPhone app keeps its dark logo splash up until this page has drawn, then fades it out (no blank flash) */(function(){function h(){try{var S=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SplashScreen;if(S)S.hide({fadeOutDuration:250});}catch(e){}}if(document.readyState!=='loading')setTimeout(h,150);else addEventListener('DOMContentLoaded',function(){requestAnimationFrame(function(){setTimeout(h,150);});});addEventListener('load',h);})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mohjeta · The AI that grades herself in public</title>
 <meta name="description" content="Mohjeta is an AI that picks every game and grades herself in public after each one. Every pick, every result, her full record. Free beta, 18+.">
