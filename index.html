@@ -3887,6 +3887,7 @@ let tonSport=null;
 function drawBetting(d){const box=$('betting');box.replaceChildren();
   const bet=d.games.filter(g=>g.state!=='LIVE'&&isBetLane(g)&&g.pick).sort((x,y)=>String(x.start).localeCompare(String(y.start)));
   {const lk=memberTeaser(d);if(lk)box.append(lk);}
+  {const tz=memberPerks(d);if(tz)box.append(tz);}   // fix739
   if(!bet.length){box.append(el('p','No locked picks left in the next 24 hours.','empty'));return;}
   const by={};for(const g of bet)(by[g.league]=by[g.league]||[]).push(g);const sports=Object.keys(by).sort((a,b)=>by[b].length-by[a].length||String(by[a][0].start).localeCompare(String(by[b][0].start)));
   if(tonSport&&!by[tonSport])tonSport=null;
@@ -4785,6 +4786,44 @@ function drawSimLock(){['simMode','anyBox','simBox'].forEach(id=>{const n=$(id);
   const c=el('div',null,'banner members');c.append(iel('b','🔒 The simulator is for members'),
     el('div','Play any matchup 10,000 times with every player, make trades, sit stars, and (coming soon) build fantasy teams and battle other fans.','hint small'));
   const row=el('div',null,'row');row.append(...membershipButtons());c.append(row);$('anyBox').append(c);}
+// fix739 (owner: "on the free page I want teaser buttons that make you wanna press, like radio and other site amenities, and
+// they take them to subscribe"): free visitors (paywall on, no membership) get a grid of glowing locked tiles for what members
+// get. Tapping one plays a little unlock wiggle, then opens the membership screen. Owner preview: add ?freeview=1 to the URL.
+function perksOn(){let fv=false;try{fv=new URLSearchParams(location.search).get('freeview')==='1';}catch(e){}return fv||(!!pw().on&&!(ACCESS&&ACCESS.access));}
+function memberPerks(d){if(!perksOn())return null;perksCss();const gs=(d&&d.games)||[];const fr=freeIds();
+  const open=gs.filter(g=>g.state==='LIVE'||g.state==='UPCOMING');const lockedCalls=open.filter(g=>!fr.has(String(g.id))).length;const lockedPicks=gs.filter(g=>g.locked&&g.state!=='FINAL').length;
+  const live=open.some(g=>g.state==='LIVE'&&!fr.has(String(g.id)));
+  const T=[['🎙','Her live call',lockedCalls?'On '+lockedCalls+' more game'+(lockedCalls>1?'s':'')+' tonight':'On every game, every night',live?'LIVE NOW':'RADIO',live],
+    ['🔮','Every pick',lockedPicks?lockedPicks+' more waiting tonight':'All of tonight’s picks','UNLOCK',false],
+    ['🧠','Why she picked it','Her full reasoning, game by game','INSIDE',false],
+    ['⚔️','Simulator','Any matchup, 10,000 times','PLAY',false],
+];
+  const w=el('div',null,'mjperks');const hd=el('div',null,'mjphd');hd.append(el('b','🔒 Members get all of this'),el('span','Tap to unlock','mjptap'));w.append(hd);const g=el('div',null,'mjpgrid');
+  T.forEach(([ic,tt,sub,tag,hot],i)=>{const b=el('button',null,'mjpt'+(hot?' hot':''));b.type='button';b.style.setProperty('--d',(i*.35)+'s');
+    const icn=el('span',ic,'mjpi');const lk=el('span','🔒','mjpl');const tg=el('span',tag,'mjptag');const tx=el('span',null,'mjptx');tx.append(el('b',tt),el('small',sub));
+    if(i===0){const eq=el('span',null,'mjpeq');eq.setAttribute('aria-hidden','true');eq.append(el('i'),el('i'),el('i'),el('i'));icn.append(eq);}
+    b.append(tg,icn,tx,lk);b.setAttribute('aria-label',tt+': members only. Opens membership.');
+    b.onclick=e=>{e.stopPropagation();if(b._go)return;b._go=1;b.classList.add('pop');lk.textContent='🔓';try{MJSound.play('tick');}catch(x){}
+      setTimeout(()=>{b.classList.remove('pop');lk.textContent='🔒';b._go=0;try{openMembership();}catch(x){}},380);};g.append(b);});
+  w.append(g);return w;}
+function perksCss(){if(document.getElementById('mjperkscss'))return;const s=document.createElement('style');s.id='mjperkscss';s.textContent=`
+.mjperks{margin:12px 0 16px}.mjphd{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}.mjphd b{font-size:15px}
+.mjptap{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#ff4fd8;animation:mjpblink 1.8s ease-in-out infinite}
+.mjpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mjpt{position:relative;overflow:hidden;text-align:left;font:inherit;color:#fff;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:14px 12px 12px;min-height:118px;border-radius:18px;
+ border:1px solid rgba(255,79,216,.35);background:radial-gradient(120% 80% at 0% 0%,rgba(180,77,255,.28),transparent 60%),linear-gradient(160deg,#1c0f2b,#0e0817);box-shadow:0 0 0 1px rgba(255,255,255,.03) inset,0 8px 22px -12px #b44dff99;transition:transform .15s}
+.mjpt::before{content:"";position:absolute;inset:-40% auto -40% -60%;width:45%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:mjpshine 3.6s ease-in-out infinite;animation-delay:var(--d,0s);pointer-events:none}
+.mjpt:active{transform:scale(.97)}.mjpt.pop{animation:mjppop .38s ease}
+.mjpt.hot{border-color:#ff4fd8;box-shadow:0 0 18px -2px #ff4fd8aa;animation:mjpglow 1.6s ease-in-out infinite}
+.mjpi{font-size:26px;line-height:1;display:flex;align-items:flex-end;gap:6px}.mjptx b{display:block;font-size:14.5px;font-weight:800}.mjptx small{display:block;color:#cbbfe0;font-size:12px;line-height:1.3;margin-top:2px}
+.mjpl{position:absolute;right:10px;bottom:10px;font-size:15px;filter:drop-shadow(0 0 6px #ff4fd8)}
+.mjptag{position:absolute;top:10px;right:10px;font-size:9.5px;font-weight:900;letter-spacing:.12em;padding:3px 7px;border-radius:99px;background:linear-gradient(90deg,#b44dff,#ff4fd8)}
+.mjpt.hot .mjptag{background:#ff2d55}
+.mjpeq{display:inline-flex;gap:2px;align-items:flex-end;height:16px}.mjpeq i{width:3px;background:#ff4fd8;border-radius:2px;animation:mjpeq 1s ease-in-out infinite}
+.mjpeq i:nth-child(1){height:6px}.mjpeq i:nth-child(2){height:14px;animation-delay:.15s}.mjpeq i:nth-child(3){height:9px;animation-delay:.3s}.mjpeq i:nth-child(4){height:12px;animation-delay:.45s}
+@keyframes mjpshine{0%,60%{left:-60%}100%{left:130%}}@keyframes mjpglow{50%{box-shadow:0 0 28px 0 #ff4fd8cc}}@keyframes mjpblink{50%{opacity:.45}}
+@keyframes mjpeq{50%{transform:scaleY(.35)}}@keyframes mjppop{30%{transform:scale(1.05) rotate(-2deg)}60%{transform:scale(.98) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.mjpt,.mjpt::before,.mjptap,.mjpeq i{animation:none!important}}`;document.head.append(s);}
 function memberTeaser(d){if(!pw().on)return null;const locked=(d.games||[]).filter(g=>g.locked&&g.state!=='FINAL').length;
   const box=el('div',null,'banner members');
   if(ACCESS&&ACCESS.access){if(ACCESS.sub_until||ACCESS.staff)return null;
