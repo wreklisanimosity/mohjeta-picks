@@ -1650,6 +1650,11 @@ function deckCss(){if(document.getElementById('mjdeckcss'))return;const s=docume
 .mjdeck .pd .go button.hot{background:linear-gradient(135deg,#b44dff,#ff4fd8);border-color:transparent}
 .mjdeck .pd.op{align-items:center;justify-content:center;text-align:center;gap:10px}.mjdeck .pd.op img{width:84px;height:84px;filter:drop-shadow(0 0 18px rgba(255,79,216,.55))}.mjdeck .pd.op b{font-size:20px}.mjdeck .pd.op small{color:var(--dim,#9d8fb5)}
 .mjdots{display:flex;justify-content:center;gap:6px;margin-top:-30px}.mjdots i{width:6px;height:6px;border-radius:99px;background:#33244a;transition:all .3s}.mjdots i.on{width:20px;background:linear-gradient(90deg,#b44dff,#ff4fd8)}
+.mjdeck .pk .w .dkl{margin-left:auto;font:inherit;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;padding:6px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);cursor:pointer;white-space:nowrap;position:relative;z-index:2}
+.mjdeck .pk .w .podtag+.dkl,.mjdeck .pk .w .mindtag+.dkl{margin-left:6px}
+.mjdeck .pk .w .dkl.live{background:linear-gradient(135deg,#b44dff,#ff4fd8);border-color:transparent;box-shadow:0 0 14px #ff4fd866;animation:dklp 1.6s ease-in-out infinite}
+.mjdeck .pk .w .dkl.on{background:#ff4fd8;border-color:transparent}
+@keyframes dklp{50%{box-shadow:0 0 22px #ff4fd8aa}}
 .mjdeckhint{text-align:center;color:var(--dim,#9d8fb5);font-size:12px;margin:6px 0 2px}
 @media (prefers-reduced-motion:reduce){.mjdeck .dk,.mjdeck .in,.mjdeck .tl,.mjdeck .bar i{transition:none!important}}`;document.head.append(s);}
 function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g.state==='UPCOMING')&&g.pick&&g.pick.team&&(g.teams||[]).length===2&&!SOLO.has(g.league))
@@ -1680,11 +1685,17 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
     if(g.state==='UPCOMING'&&(g.why_changed||[]).length){const mt2=el('span','📰 NEWS','mindtag');mt2.style.cssText='margin:0 0 0 '+(isFreePick(g)?'6px':'auto')+';font-size:10px';wh.append(mt2);}   // fix712
     const ln=el('div',null,'ln');ln.append(el('em',g.pick.team),document.createTextNode(' wins'));const bar=el('div',null,'bar');const bi=el('i');bi.dataset.w=chance;bar.append(bi);
     const rw=el('div',null,'rw');rw.append(el('span',chance+'% · '+SURE(chance)),el('span','Graded after the game'));pk.append(wh,ln,bar,rw);
+    {const lb=el('button',null,'dkl');lb.type='button';lb._upd=()=>{const on=RAD.gid&&String(RAD.gid)===String(g.id);const t=on?'■ Stop':radioLocked(g.id)?'🔒 Listen':g.state==='LIVE'?'▶ Listen':'🎙 Listen';if(lb.textContent!==t)lb.textContent=t;lb.classList.toggle('on',!!on);lb.classList.toggle('live',!on&&g.state==='LIVE');};lb._upd();lb.setAttribute('aria-label','Listen to Mohjeta call this game');
+      lb.onkeydown=e=>e.stopPropagation();lb.onclick=e=>{e.stopPropagation();e.preventDefault();const on=RAD.gid&&String(RAD.gid)===String(g.id);if(on){radioStop();lb._upd();return;}if(radioLocked(g.id)){radioGate();return;}
+        if(g.state!=='LIVE'){toast('🎙 She goes live at tip-off ('+hm(g.start)+'). Come back then and tap Listen.');return;}
+        const fg=((RAD.feed&&RAD.feed.games)||[]).find(x=>String(x.id)===String(g.id));if(!fg){toast('🎙 She’s getting set up on this game. Try again in a few seconds.');try{radioPoll();}catch(x){}return;}radioListen(fg.id);setTimeout(lb._upd,300);};
+      wh.append(lb);}   // fix738 (owner: "put a radio listen button on the deck cards"): her live call, right on the card
     if(sbr){const lv=mt.lastChild;mt.insertBefore(sbr,lv);tl.classList.add('dklive');}tl.append(mt,ar,pk);fr.append(tl);
     const bk=el('div',null,'fc bk');const pd=el('div',null,'pd op');const lg=el('img');lg.src='logo-cut.webp?v=2';lg.alt='';
     pd.append(lg,el('b',(g.teams||[]).map(t=>teamNick(t.name)).join(' vs ')),el('small','Opening the game…'));bk.append(pd);
     hudFrame(fr,g,true);const inn=el('div',null,'in');inn.append(fr,bk);c.append(inn);deck.append(c);dots.append(el('i'));return c;});
   let order=cards.map((_,i)=>i);
+  if(!window.__mjDklT)window.__mjDklT=setInterval(()=>{for(const b of document.querySelectorAll('.mjdeck .dkl'))try{b._upd&&b._upd();}catch(e){}},2000);   // fix738: Listen/Stop label follows the radio
   if(!window.__mjDeckNudged){window.__mjDeckNudged=1;setTimeout(()=>{const t=cards[order[0]];if(!t||t.classList.contains('drag'))return;t.style.transform='translate3d(-46px,0,0) rotateZ(-5deg)';setTimeout(()=>{if(!t.classList.contains('drag'))t.style.transform='';},420);},1300);}   // fix614: a little nudge shows the cards swipe
   {const k=cards.findIndex(c=>c._gid===window.__mjDeckTop);if(k>0)order=order.slice(k).concat(order.slice(0,k));}   // fix611: keep your place when Home refreshes
   function lay(){window.__mjDeckTop=cards[order[0]]._gid;order.forEach((ci,pos)=>{const c=cards[ci];c.style.zIndex=20-pos;c.style.opacity=pos>2?0:1;c.style.pointerEvents=pos?'none':'auto';c.classList.toggle('mj-off',pos>2);   /* fix725: cards hidden at the back of the deck stop animating */
