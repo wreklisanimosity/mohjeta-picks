@@ -1,6 +1,6 @@
 // Mohjeta Picks offline helper: the app shell is cached; picks data is always fetched fresh and
 // falls back to the last copy only when the phone is offline.
-const SHELL = 'mohjeta-shell-legs-v37';
+const SHELL = 'mohjeta-shell-legs-v38';   // fix740: new name drops copies saved during the Dec 13 empty-file outage
 // fix464 (owner, Nov 15 2026: "When my signal is bad the site won't load ... android doesn't load logos"). On a weak
 // signal a request can hang for a minute before it fails, so "network first" alone left a blank page and empty logos.
 // Now: the page and its files answer from the phone's copy if the network is slow (3.5 s), pictures (team portraits,
@@ -16,7 +16,8 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => ![SHELL, IMG, DATA].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 const late = (ms) => new Promise(res => setTimeout(() => res(null), ms));
-function save(name, key, r) { if (r && (r.ok || r.type === 'opaque')) { const copy = r.clone(); caches.open(name).then(c => c.put(key, copy)).catch(() => {}); } return r; }
+// fix740 (Dec 13: GitHub Pages served 0-byte files for ~10 min and the phone saved them, so the app stayed blank): never save an empty file
+function save(name, key, r) { if (r && r.type !== 'opaque' && r.headers.get('content-length') === '0') return r; if (r && (r.ok || r.type === 'opaque')) { const copy = r.clone(); caches.open(name).then(c => c.put(key, copy)).catch(() => {}); } return r; }
 // fresh copy if it arrives within `ms`, else the saved copy; with no saved copy, keep waiting for the network
 function freshOrSaved(e, name, key, ms, opts) {
   const net = (opts ? fetch(e.request.url, opts) : fetch(e.request)).then(r => save(name, key, r));
