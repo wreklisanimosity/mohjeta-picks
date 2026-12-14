@@ -6681,10 +6681,99 @@ let WA=null;
 function waMomentum(s,S){const W=(s&&s.winprobability)||[];if(W.length<12)return null;const now=+W[W.length-1].homeWinPercentage,then=+W[Math.max(0,W.length-12)].homeWinPercentage;
   if(!isFinite(now)||!isFinite(then))return null;const d=Math.round((now-then)*100);if(Math.abs(d)<6)return {txt:'Even swing lately: nobody has the momentum',cls:''};
   const who=d>0?S.h:S.a;return {txt:'🔥 Momentum: '+(who.ab||who.name)+' (+'+Math.abs(d)+' pts of win probability in the last few plays)',cls:' hot'};}
+// fix745 (owner: XREAL 1S glasses arriving; picked "Glasses mode" + "her plays in real 3D"): a full-screen layout built for the
+// glasses' 32:9 ultrawide virtual screen. Left: her pick + score for the game you are on. Middle: the latest play, big, with
+// who-has-the-ball. Right: every other game today (tap to switch) + her live call. "3D" = side-by-side stereo (switch the
+// glasses to 3D / SBS mode): each eye gets its own copy, the field sits slightly behind the screen and the big-play banner
+// and ball chip pop out toward you. Open with mohjeta.com/?glasses=1 or the 🕶 button in Watch-along.
+let GL=null;
+function glCss(){if(document.getElementById('glcss'))return;const s=document.createElement('style');s.id='glcss';s.textContent=`
+html.gl-on,html.gl-on body{overflow:hidden}
+.glm{position:fixed;inset:0;z-index:9990;background:radial-gradient(120% 90% at 50% 0%,#1a0d2b,#05030a 70%);color:#fff;display:flex;flex-direction:column;font-family:inherit}
+.glm .gltop{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid #ffffff14;flex:none}
+.glm .gltop b{font-size:18px;letter-spacing:.12em}.glm .gltop .sp{flex:1}.glm .glclk{font-variant-numeric:tabular-nums;color:#cbbfe0;font-weight:700}
+.glm .glbtn{font:inherit;font-weight:800;font-size:13px;color:#fff;padding:8px 14px;border-radius:99px;border:1px solid #ffffff26;background:#ffffff10;cursor:pointer}
+.glm .glbtn.on{background:linear-gradient(135deg,#b44dff,#ff4fd8);border-color:transparent}
+.glm .gleyes{flex:1;display:flex;min-height:0}.glm .gleye{flex:1;min-width:0;display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2.4fr) minmax(260px,1fr);gap:16px;padding:16px;overflow:hidden}
+.glm .glcol{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+.glm .glcard{background:#140d22cc;border:1px solid #2c1f45;border-radius:18px;padding:14px}
+.glm .glmatch{font-size:clamp(18px,1.6vw,30px);font-weight:900;line-height:1.1}.glm .glst{color:#cbbfe0;font-size:14px;margin-top:4px}
+.glm .glpick{font-size:clamp(20px,1.8vw,34px);font-weight:900}.glm .glpick em{font-style:normal;color:#ff4fd8}
+.glm .glbar{height:10px;border-radius:99px;background:#2a1d3a;overflow:hidden;margin:8px 0 4px}.glm .glbar i{display:block;height:100%;background:linear-gradient(90deg,#b44dff,#ff4fd8)}
+.glm .glmid{display:flex;flex-direction:column;min-height:0}.glm .glmid .gclive{flex:1;margin:0;display:flex;flex-direction:column;min-height:0}
+.glm .glmid .airviz{margin:6px 0 0}.glm .glmid .airviz svg{max-height:calc(100vh - 210px)}
+.glm .glempty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;color:#cbbfe0}.glm .glempty b{font-size:clamp(22px,2vw,40px);color:#fff}
+.glm .glrow{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;cursor:pointer;font-size:14px}.glm .glrow:hover{background:#ffffff0d}
+.glm .glrow.on{background:#ff4fd822;outline:1px solid #ff4fd866}.glm .glrow .sp{flex:1}.glm .glrow .lv{color:#ff4fd8;font-weight:800;font-size:12px}
+.glm .glq{font-size:15px;line-height:1.4;font-style:italic;color:#f3eaff}
+.glm .glstrip{display:none}
+.glm.sbs .gltop{display:none}.glm.sbs .gleye{grid-template-columns:1fr;padding:10px 14px}.glm.sbs .glL,.glm.sbs .glR{display:none}
+.glm.sbs .glstrip{display:flex;align-items:center;gap:12px;justify-content:center;font-weight:800;font-size:16px;margin-bottom:6px}
+.glm.sbs .gleye.r{pointer-events:none}
+.glm.sbs .gleye.l .avcam svg{transform:translateX(-.7%)}.glm.sbs .gleye.r .avcam svg{transform:translateX(.7%)}
+.glm.sbs .gleye.l .avfx{transform:translateX(1.4%)}.glm.sbs .gleye.r .avfx{transform:translateX(-1.4%)}
+.glm.sbs .gleye.l .avbh{transform:translateX(10px)}.glm.sbs .gleye.r .avbh{transform:translateX(-10px)}
+.glm.sbs .gleye.l .glstrip{transform:translateX(6px)}.glm.sbs .gleye.r .glstrip{transform:translateX(-6px)}
+.glm .glhint{font-size:12px;color:#9d8fb5}`;document.head.append(s);}
+function glGames(){const gs=((D&&D.games)||[]).filter(g=>(g.teams||[]).length===2&&g.state!=='FINAL');const soon=Date.now()+14*3600e3;
+  return gs.filter(g=>g.state==='LIVE'||Date.parse(g.start)<soon).sort((a,b)=>(a.state==='LIVE'?0:1)-(b.state==='LIVE'?0:1)||String(a.start).localeCompare(String(b.start)));}
+function glClose(){if(!GL)return;clearInterval(GL.t);try{GL.mo&&GL.mo.disconnect();}catch(e){}try{GL.lock&&GL.lock.release();}catch(e){}GL.el.remove();document.documentElement.classList.remove('gl-on');GL=null;
+  try{const u=new URL(location.href);if(u.searchParams.has('glasses')){u.searchParams.delete('glasses');history.replaceState(null,'',u);}}catch(e){}}
+function openGlasses(id){glClose();glCss();const box=el('div',null,'glm');box.setAttribute('role','dialog');box.setAttribute('aria-label','Glasses mode');document.body.append(box);document.documentElement.classList.add('gl-on');
+  let sbs=false;try{sbs=localStorage.getItem('mohjeta.gl3d')==='1';}catch(e){}
+  GL={el:box,id:id?String(id):null,t:null,mo:null,lock:null,sbs,sig:''};try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(GL)GL.lock=l;}).catch(()=>{});}catch(e){}
+  const top=el('div',null,'gltop');const lg=el('img');lg.src='logo-cut.webp?v=2';lg.alt='';lg.style.cssText='width:28px;height:28px';const clk=el('span','','glclk');
+  const b3=el('button','3D','glbtn'+(sbs?' on':''));b3.type='button';b3.title='Side-by-side 3D: set your glasses to 3D (SBS) mode';
+  const x=el('button','✕ Close','glbtn');x.type='button';x.onclick=glClose;
+  top.append(lg,el('b','MOHJETA'),el('span','🕶 Glasses mode','glhint'),el('span',null,'sp'),clk,b3,x);box.append(top);
+  const eyes=el('div',null,'gleyes');box.append(eyes);
+  b3.onclick=()=>{GL.sbs=!GL.sbs;b3.classList.toggle('on',GL.sbs);try{localStorage.setItem('mohjeta.gl3d',GL.sbs?'1':'0');}catch(e){}GL.sig='';draw(true);
+    if(GL.sbs)toast('3D on: switch your glasses to 3D (side-by-side) mode. Each eye gets its own copy.');};
+  const onKey=e=>{if(!GL||GL.el!==box){removeEventListener('keydown',onKey);return;}if(e.key==='Escape')glClose();};addEventListener('keydown',onKey);
+  function mirror(L,R){try{GL.mo&&GL.mo.disconnect();}catch(e){}if(!GL.sbs){R.remove();return;}let pend=0;
+    const copy=()=>{pend=0;R.replaceChildren(...[...L.childNodes].map(n=>n.cloneNode(true)));
+      try{for(const sv of box.querySelectorAll('.airviz svg'))sv.setCurrentTime&&sv.setCurrentTime(0);for(const an of box.getAnimations({subtree:true}))an.currentTime=0;}catch(e){}};   // both eyes restart the play togethercopy();
+    GL.mo=new MutationObserver(()=>{if(!pend)pend=requestAnimationFrame(copy);});GL.mo.observe(L,{childList:true,subtree:true,characterData:true});}
+  function draw(force){if(!GL||GL.el!==box)return;clk.textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+    const gs=glGames();if(!GL.id||!gs.some(g=>String(g.id)===GL.id))GL.id=gs[0]?String(gs[0].id):null;const g=gs.find(z=>String(z.id)===GL.id);
+    const sig=JSON.stringify([GL.id,GL.sbs,gs.map(z=>[z.id,z.state,(z.teams||[]).map(t=>t.score),z.pick&&z.pick.team,z.pick&&z.pick.chance,z.detail]),RAD.gid]);if(!force&&sig===GL.sig)return;GL.sig=sig;
+    box.classList.toggle('sbs',GL.sbs);const L=el('div',null,'gleye l'),R=el('div',null,'gleye r');
+    const colL=el('div',null,'glcol glL'),mid=el('div',null,'glmid'),colR=el('div',null,'glcol glR');L.append(colL,mid,colR);
+    if(!g){mid.append(el('div',null,'glempty'));mid.firstChild.append(el('b','No games in the next 14 hours'),el('span','Her next picks show up here as soon as the board fills.'));eyes.replaceChildren(L,R);mirror(L,R);return;}
+    const ts=g.teams;const nm=ts.map(t=>shortTeam(t.name)).join(ts.some(t=>t.home)?' at ':' vs ');
+    // left: the matchup, score, her pick
+    {const c=el('div',null,'glcard');c.append(el('div',(sname(g.league)||g.league)+' · '+(g.state==='LIVE'?'● LIVE':'Starts '+hm(g.start)),'glhint'),el('div',nm,'glmatch'));try{c.append(scoreBug(g,true));}catch(e){}
+      c.append(el('div',g.state==='LIVE'?(g.detail||'Live'):g.detail||'','glst'));colL.append(c);}
+    if(g.pick&&!g.locked){const c=el('div',null,'glcard');const p=el('div',null,'glpick');p.append(el('em',shortTeam(g.pick.team)),document.createTextNode(' wins'));
+      const ch=g.pick.chance>1?g.pick.chance/100:g.pick.chance;const bar=el('div',null,'glbar');const bi=el('i');bi.style.width=Math.round(ch*100)+'%';bar.append(bi);
+      c.append(el('div','Mohjeta’s pick','glhint'),p,bar,el('div',pct(ch)+' · '+SURE(Math.round(ch*100)),'glst'));colL.append(c);}
+    else if(g.locked){const c=el('div',null,'glcard');c.append(el('div','🔒 Her pick on this game is for members','glst'));colL.append(c);}
+    // middle: the latest play (same live drawing as the game card, with who has the ball and the big-play effects)
+    let lv=null;if(g.state==='LIVE'){try{lv=gcLive(g);}catch(e){lv=null;}}
+    if(lv){lv.classList.remove('card');mid.append(lv);}
+    else{const e=el('div',null,'glempty');e.append(el('b',g.state==='LIVE'?'Waiting for the first play…':'Tip-off '+hm(g.start)),el('span',g.state==='LIVE'?'The play-by-play drawing shows up here as soon as ESPN posts a play.':'The play-by-play drawing goes live here when the game starts. Pick a live game on the right to watch one now.'));mid.append(e);}
+    {const st=el('div',null,'glstrip');st.append(el('span',nm));try{st.append(scoreBug(g,false));}catch(e){}if(g.pick&&!g.locked)st.append(el('span','Her pick: '+shortTeam(g.pick.team)+' '+pct(g.pick.chance>1?g.pick.chance/100:g.pick.chance)));
+      if(GL.sbs){const t3=el('button','3D','glbtn on');t3.type='button';t3.onclick=()=>b3.click();const tx=el('button','✕','glbtn');tx.type='button';tx.onclick=glClose;st.append(t3,tx);}   // in 3D each eye sees the same strip (the top bar would differ per eye)
+      mid.prepend(st);}
+    // right: every game today + her live call
+    {const c=el('div',null,'glcard');c.append(el('div','Today · tap to switch','glhint'));
+      for(const z of gs.slice(0,24)){const r=el('div',null,'glrow'+(String(z.id)===GL.id?' on':''));r.tabIndex=0;r.setAttribute('role','button');
+        const zs=z.teams.map(t=>shortTeam(t.name)).join(' · ');r.append(el('span',zs),el('span',null,'sp'));
+        if(z.state==='LIVE'){r.append(el('span',(z.teams[0].score??'')+'–'+(z.teams[1].score??''),'lv'));}else r.append(el('span',hm(z.start),'glhint'));
+        r.onclick=()=>{GL.id=String(z.id);draw(true);};r.onkeydown=e=>{if(e.key==='Enter'){GL.id=String(z.id);draw(true);}};c.append(r);}
+      colR.append(c);}
+    {const fg=((RAD.feed&&RAD.feed.games)||[]).find(z=>String(z.id)===GL.id);const c=el('div',null,'glcard');const on=RAD.gid&&String(RAD.gid)===GL.id;
+      const b=el('button',on?'■ Stop her call':radioLocked(g.id)?'🔒 Her call (members)':'▶ Hear her call','glbtn'+(on?' on':''));b.type='button';
+      b.onclick=()=>{if(on){radioStop();}else if(radioLocked(g.id)){radioGate();return;}else if(fg)radioListen(fg.id);else{toast(g.state==='LIVE'?'🎙 She’s getting set up on this game. Try again in a few seconds.':'🎙 She goes live at tip-off.');try{radioPoll();}catch(e){}}setTimeout(()=>draw(true),400);};
+      c.append(el('div','Her live call · plays in your glasses’ speakers','glhint'),b);const ln=fg&&(fg.lines||[]).length?fg.lines[fg.lines.length-1].text:'';if(ln)c.append(el('p','“'+ln+'”','glq'));colR.append(c);}
+    eyes.replaceChildren(L,R);mirror(L,R);}
+  draw(true);GL.t=setInterval(()=>draw(false),10000);}
+function glAuto(){try{if(new URLSearchParams(location.search).get('glasses')!=='1')return;}catch(e){return;}let n=0;const t=setInterval(()=>{if(D&&D.games){clearInterval(t);openGlasses();}else if(++n>60)clearInterval(t);},500);}
+glAuto();
 function waClose(){if(!WA)return;clearTimeout(WA.t);try{WA.lock&&WA.lock.release();}catch(e){}WA.el.remove();document.documentElement.classList.remove('wa-on');WA=null;}
 function openWatchAlong(id){waClose();const box=el('div',null,'wa');box.setAttribute('role','dialog');box.setAttribute('aria-label','Watch-along mode');document.body.append(box);document.documentElement.classList.add('wa-on');
   WA={el:box,id:String(id),t:null,lock:null};try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(WA)WA.lock=l;}).catch(()=>{});}catch(e){}
-  const top=el('div',null,'watop');const x=el('button','✕ Close','btn small ghost');x.type='button';x.onclick=waClose;top.append(el('b','📺 Watch-along'),el('span',null,'sp'),x);box.append(top);
+  const top=el('div',null,'watop');const x=el('button','✕ Close','btn small ghost');x.type='button';x.onclick=waClose;const gb=el('button','🕶 Glasses','btn small ghost');gb.type='button';gb.onclick=()=>{const gid=WA&&WA.id;waClose();openGlasses(gid);};top.append(el('b','📺 Watch-along'),el('span',null,'sp'),gb,x);   // fix745box.append(top);
   const main=el('div',null,'wamain');box.append(main);
   const draw=async()=>{if(!WA||WA.el!==box)return;const g=((D&&D.games)||[]).find(z=>String(z.id)===WA.id);if(!g){main.replaceChildren(el('p','This game isn’t on the board anymore.','hint'));return;}
     const parts=[];{const ts=g.teams||[];const hm2=ts.find(t=>t.home),aw=ts.find(t=>!t.home);if(ts.length===2)parts.push(el('div',hm2&&aw?shortTeam(aw.name)+' at '+shortTeam(hm2.name):ts.map(t=>shortTeam(t.name)).join(' vs '),'wateams'));}try{parts.push(scoreBug(g,true));}catch(e){}
