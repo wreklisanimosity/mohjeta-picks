@@ -1699,7 +1699,7 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
   if(!window.__mjDklT)window.__mjDklT=setInterval(()=>{for(const b of document.querySelectorAll('.mjdeck .dkl'))try{b._upd&&b._upd();}catch(e){}},2000);   // fix738: Listen/Stop label follows the radio
   if(!window.__mjDeckNudged){window.__mjDeckNudged=1;setTimeout(()=>{const t=cards[order[0]];if(!t||t.classList.contains('drag'))return;t.style.transform='translate3d(-46px,0,0) rotateZ(-5deg)';setTimeout(()=>{if(!t.classList.contains('drag'))t.style.transform='';},420);},1300);}   // fix614: a little nudge shows the cards swipe
   {const k=cards.findIndex(c=>c._gid===window.__mjDeckTop);if(k>0)order=order.slice(k).concat(order.slice(0,k));}   // fix611: keep your place when Home refreshes
-  function lay(){window.__mjDeckTop=cards[order[0]]._gid;order.forEach((ci,pos)=>{const c=cards[ci];c.style.zIndex=20-pos;c.style.opacity=pos>2?0:1;c.style.pointerEvents=pos?'none':'auto';c.classList.toggle('mj-off',pos>2);   /* fix725: cards hidden at the back of the deck stop animating */
+  function lay(){window.__mjDeckTop=cards[order[0]]._gid;order.forEach((ci,pos)=>{const c=cards[ci];c.style.zIndex=20-pos;c.style.opacity=pos>2?0:1;c.style.pointerEvents=pos?'none':'auto';c.classList.toggle('mj-off',pos>2);c.classList.toggle('dkback',pos>0);   /* fix725: cards hidden at the back of the deck stop animating */
       c.style.transform=pos?`translate3d(${pos===1?-16:18}px,${pos*14}px,${-pos*70}px) rotateZ(${pos===1?-4.5:5}deg) scale(${1-pos*.04})`:'';c.style.filter=pos?`brightness(${pos===1?.72:.55})`:'';if(pos)c.classList.remove('flip');
       if(pos<2)for(const v of c.querySelectorAll('video[data-src]')){v.src=v.dataset.src;v.removeAttribute('data-src');v.preload='auto';}   // fix690
       for(const v of c.querySelectorAll('video')){if(pos===0){v.play().catch(()=>{});}else v.pause();}
@@ -7479,6 +7479,22 @@ async function mjTrack(ev,once){try{const k='mohjeta.tr.'+ev;if(once==='session'
   await fetch(c.url+'/rest/v1/rpc/track_visit',{method:'POST',keepalive:true,headers:{apikey:c.anon_key,Authorization:'Bearer '+c.anon_key,'Content-Type':'application/json'},body:JSON.stringify({p_src:mjSrc(),p_ev:ev})});}catch(e){}}
 mjSrc();mjTrack('visit','session');
 </script>
+<style>/* fix746 (owner Dec 14: the Mohjeta app used 65% CPU while just sitting open): the costly loops repaint the whole
+card on every frame (the HUD border spin/tug animate a custom property through a conic gradient; the legend sparkles
+animate SVG paths). They now step at ~8-12 frames a second instead of 60 (same motion, a tenth of the repaints), the
+dimmed cards at the back of the deck hold still, and after 2 minutes with no mouse/keys/scroll while the window isn't
+focused everything pauses until you come back (data keeps refreshing). */
+.hsw{animation-timing-function:steps(45)!important}.hud{animation-timing-function:steps(28)!important}
+.mjlsp,.mjlfire{animation-timing-function:steps(22)!important}
+.mjdeck .dk.dkback *,.mjdeck .dk.dkback *::before,.mjdeck .dk.dkback *::after{animation-play-state:paused!important}
+html.mj-idle *,html.mj-idle *::before,html.mj-idle *::after{animation-play-state:paused!important}
+</style>
+<script>(function(){let last=Date.now(),idle=false,vids=[];const wake=()=>{last=Date.now();if(!idle)return;idle=false;document.documentElement.classList.remove('mj-idle');
+  try{for(const sv of document.querySelectorAll('svg'))if(sv.unpauseAnimations)sv.unpauseAnimations();}catch(e){}for(const v of vids){try{v.play().catch(()=>{});}catch(e){}}vids=[];};
+  ['pointermove','pointerdown','keydown','wheel','touchstart','focus','scroll'].forEach(ev=>addEventListener(ev,wake,{passive:true,capture:true}));document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});
+  setInterval(()=>{if(idle||document.hasFocus()||Date.now()-last<120000)return;if(document.querySelector('.glm'))return;   // Glasses mode stays animated
+    idle=true;document.documentElement.classList.add('mj-idle');try{for(const sv of document.querySelectorAll('svg'))if(sv.pauseAnimations)sv.pauseAnimations();}catch(e){}
+    vids=[...document.querySelectorAll('video')].filter(v=>!v.paused&&!v.closest('.radio,#radioDock'));for(const v of vids){try{v.pause();}catch(e){}}},15000);})();</script>
 <style>/* fix725 */.mj-off,.mj-off *,.mj-off::before,.mj-off::after,.mj-off *::before,.mj-off *::after{animation-play-state:paused!important}</style>
 <script>
 // fix725 (owner Dec 10: "find what's eating the cpu"): dozens of looping CSS animations (the HUD card borders spin a conic
