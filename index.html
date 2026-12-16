@@ -1334,7 +1334,7 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
     <h2>Track record</h2><details class="card gradehow" id="gradeHow"><summary><b>How grading works</b><span class="hint small"> · tap to read</span></summary><p class="small">When a game ends, she checks the final result and grades her pick two ways. Nothing is skipped or deleted after the fact.</p><p class="small"><b>1. Right or wrong.</b> Did the team she picked win? A pick counts once the game is final. Canceled or postponed games are not graded. Picks lock before the start, so she can’t change one after the game begins.</p><p class="small"><b>2. Honest confidence.</b> Each pick also gets an honesty score (the Brier score forecasters use). Saying 90% and being wrong costs a lot; saying 55% and being wrong costs a little. Lower is better.</p><p class="small"><b>3. Reading the chart.</b> “Are her percentages honest?” below groups her picks by how sure she said she was (Said) and how often they came true (Happened). When the two bars match, her percentages mean what they say.</p><p class="small" id="gradeLive"></p></details><div class="chips seg" id="recSwitch" role="tablist" aria-label="Show"><button type="button" data-rv="bets" aria-pressed="true">📒 Her picks</button><button type="button" data-rv="prac" aria-pressed="false">🧪 Practice</button></div><div id="dropNote"></div>
     <div class="chips" id="periodChips"></div><div class="stats" id="periodStats"></div>
     <h3 id="everyPickH">Every pick</h3><div class="chips" id="sportChips"></div><div class="tablewrap" id="betTable"></div>
-    <p class="hint small">Tap any pick for the game recap and why she picked it. 🔒 = sealed: fingerprinted the moment she placed it.</p>
+    <p class="hint small">Tap any pick for the game recap and why she picked it. 🔒 = sealed: fingerprinted the moment she made it.</p>
     <div class="card" hidden><div class="row"><b>Profit by day</b><span class="sp"></span><span class="hint small" id="barsNote"></span></div><div class="bars" id="dayBars"></div></div>
     <div id="dayCard"></div><div id="unitsBox"></div><div id="skipBox"></div><div id="bySport"></div><div id="bestWorst"></div>
     <div id="practiceBox"></div>
@@ -3613,7 +3613,8 @@ function radioDrag(d,btn){let sx=0,sy=0,ox=0,oy=0,moved=false,down=false;
 function radioAutoFold(d){const y0=scrollY;const on=()=>{if(!document.body.contains(d)){removeEventListener('scroll',on);return;}if(Math.abs(scrollY-y0)>140){radioFold(d);removeEventListener('scroll',on);}};
   setTimeout(()=>addEventListener('scroll',on,{passive:true}),1500);}
 addEventListener('resize',()=>{const d=$('radioDock');if(d)radioPlace(d);});
-function playRadio(id,label,url){if(!/^s\d+$/.test(String(id||'')))return false;let d=$('radioDock');
+function playRadio(id,label,url){if(!/^s\d+$/.test(String(id||'')))return false;if(isIOSApp())return false;   // fix750: iPhone app opens stations in TuneIn (no third-party stream inside the app)
+  let d=$('radioDock');
   if(!d){d=el('div',null,'radiodock');d.id='radioDock';d.setAttribute('role','region');d.setAttribute('aria-label','Radio player');document.body.append(d);}
   // fix394 (owner: "the overlay takes up too much of the screen"): one slim 56px row (TuneIn's player cropped to its play
   // button + station name), ⌄ shrinks it to a small pill (the player keeps playing off-screen), ✕ stops it.
@@ -4791,7 +4792,8 @@ function drawSimLock(){['simMode','anyBox','simBox'].forEach(id=>{const n=$(id);
 // they take them to subscribe"): free visitors (paywall on, no membership) get a grid of glowing locked tiles for what members
 // get. Tapping one plays a little unlock wiggle, then opens the membership screen. Owner preview: add ?freeview=1 to the URL.
 function perksOn(){let fv=false;try{fv=new URLSearchParams(location.search).get('freeview')==='1';}catch(e){}return fv||(!!pw().on&&!(ACCESS&&ACCESS.access));}
-function memberPerks(d){if(!perksOn())return null;perksCss();const gs=(d&&d.games)||[];const fr=freeIds();
+function memberPerks(d){if(!perksOn()||isIOSApp())return null;   // fix750: no locked member tiles in the iPhone app (Apple 3.1.1)
+  perksCss();const gs=(d&&d.games)||[];const fr=freeIds();
   const open=gs.filter(g=>g.state==='LIVE'||g.state==='UPCOMING');const lockedCalls=open.filter(g=>!fr.has(String(g.id))).length;const lockedPicks=gs.filter(g=>g.locked&&g.state!=='FINAL').length;
   const live=open.some(g=>g.state==='LIVE'&&!fr.has(String(g.id)));
   const T=[['🎙','Her live call',lockedCalls?'On '+lockedCalls+' more game'+(lockedCalls>1?'s':'')+' tonight':'On every game, every night',live?'LIVE NOW':'RADIO',live],
@@ -4825,7 +4827,8 @@ function perksCss(){if(document.getElementById('mjperkscss'))return;const s=docu
 @keyframes mjpshine{0%,60%{left:-60%}100%{left:130%}}@keyframes mjpglow{50%{box-shadow:0 0 28px 0 #ff4fd8cc}}@keyframes mjpblink{50%{opacity:.45}}
 @keyframes mjpeq{50%{transform:scaleY(.35)}}@keyframes mjppop{30%{transform:scale(1.05) rotate(-2deg)}60%{transform:scale(.98) rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.mjpt,.mjpt::before,.mjptap,.mjpeq i{animation:none!important}}`;document.head.append(s);}
-function memberTeaser(d){if(!pw().on)return null;const locked=(d.games||[]).filter(g=>g.locked&&g.state!=='FINAL').length;
+function memberTeaser(d){if(!pw().on||isIOSApp())return null;   // fix750: no member banner in the iPhone app
+  const locked=(d.games||[]).filter(g=>g.locked&&g.state!=='FINAL').length;
   const box=el('div',null,'banner members');
   if(ACCESS&&ACCESS.access){if(ACCESS.sub_until||ACCESS.staff)return null;
     box.append(el('b','⭐ Free trial: '+daysLeft(ACCESS.trial_ends)+' day'+(daysLeft(ACCESS.trial_ends)===1?'':'s')+' left'),el('div','You see every pick, her reasoning and her open bets.','hint small'),subBtn());return box;}
