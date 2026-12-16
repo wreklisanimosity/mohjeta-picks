@@ -784,7 +784,7 @@ body.tfx3 .card{animation-duration:1.8s}
 .twingrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.twincol{display:flex;flex-direction:column;gap:2px;border-radius:12px;padding:10px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .twincol.real{background:linear-gradient(160deg,rgba(76,217,123,.14),rgba(255,255,255,.03));border-color:rgba(76,217,123,.35)}.twinlab{font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--muted)}
 .twinnet{font-size:24px;font-weight:900}.twinrec{font-size:13px;font-weight:700}
-</style>
+.gradehow{margin:8px 0 12px}.gradehow summary{cursor:pointer;list-style:none;display:flex;gap:6px;align-items:center}.gradehow summary::-webkit-details-marker{display:none}.gradehow summary:before{content:"ⓘ";opacity:.8}.gradehow[open] summary{margin-bottom:6px}.gradehow p{margin:6px 0}</style>
 <link rel="stylesheet" href="mohjeta-icons.css?v=8">
 <link rel="stylesheet" href="intro.css?v=3">
 <link rel="stylesheet" href="community.css?v=1">
@@ -1331,7 +1331,7 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
     <div class="chips" id="gameChips"></div><div class="chips" id="laneChips"></div><div id="gameList"></div>
   </section>
   <section class="panel" id="recordp" role="tabpanel" aria-label="Track record">
-    <h2>Track record</h2><div class="chips seg" id="recSwitch" role="tablist" aria-label="Show"><button type="button" data-rv="bets" aria-pressed="true">📒 Her picks</button><button type="button" data-rv="prac" aria-pressed="false">🧪 Practice</button></div><div id="dropNote"></div>
+    <h2>Track record</h2><details class="card gradehow" id="gradeHow"><summary><b>How grading works</b><span class="hint small"> · tap to read</span></summary><p class="small">When a game ends, she checks the final result and grades her pick two ways. Nothing is skipped or deleted after the fact.</p><p class="small"><b>1. Right or wrong.</b> Did the team she picked win? A pick counts once the game is final. Canceled or postponed games are not graded. Picks lock before the start, so she can’t change one after the game begins.</p><p class="small"><b>2. Honest confidence.</b> Each pick also gets an honesty score (the Brier score forecasters use). Saying 90% and being wrong costs a lot; saying 55% and being wrong costs a little. Lower is better.</p><p class="small"><b>3. Reading the chart.</b> “Are her percentages honest?” below groups her picks by how sure she said she was (Said) and how often they came true (Happened). When the two bars match, her percentages mean what they say.</p><p class="small" id="gradeLive"></p></details><div class="chips seg" id="recSwitch" role="tablist" aria-label="Show"><button type="button" data-rv="bets" aria-pressed="true">📒 Her picks</button><button type="button" data-rv="prac" aria-pressed="false">🧪 Practice</button></div><div id="dropNote"></div>
     <div class="chips" id="periodChips"></div><div class="stats" id="periodStats"></div>
     <h3 id="everyPickH">Every pick</h3><div class="chips" id="sportChips"></div><div class="tablewrap" id="betTable"></div>
     <p class="hint small">Tap any pick for the game recap and why she picked it. 🔒 = sealed: fingerprinted the moment she placed it.</p>
@@ -4083,7 +4083,7 @@ function renderRecord(d){const b=d.bets;if(!b)return;
     tw.append(tb);det.append(tw);box.append(det);}
   if(!rows.length)box.append(el('p','No picks yet.','hint'));
   $('betTable').replaceChildren(box);
-  const cal=$('calib');cal.replaceChildren();const C=d.calibration;
+  try{const S=d.scorecard,g=$('gradeLive');if(g&&S&&S.overall){const h=S.overall.her,l=S.overall.line;const pc=v=>Math.round(v*100)+'%';g.textContent=(S.graded?S.graded.toLocaleString()+' games graded so far. ':'')+(h&&h.n?'Her read: right '+pc(h.hit)+', honesty score '+h.brier.toFixed(2)+'. ':'')+(l&&l.n?'The pre-game favorite, for comparison: right '+pc(l.hit)+', score '+l.brier.toFixed(2)+'.':'');}}catch(e){}const cal=$('calib');cal.replaceChildren();const C=d.calibration;
   if(C&&(C.picks.length||C.bets.length)){cal.append(el('h3','Are her percentages honest?'),el('p',C.note,'hint small'));
     for(const [label,rr,n] of [['Her game picks',C.picks,C.n_picks],['Her locked picks',C.bets,C.n_bets]]){if(!rr.length)continue;cal.append(el('h4',label+' · '+n+' graded'));const g=el('div',null,'cal');g.append(el('b','Sure'),el('b','Said'),el('b','Happened'),el('b','Count'));
       for(const r of rr){const bar=(v,c)=>{const x=el('div',null,'bar '+c);const i=el('i');i.style.width=Math.round(v*100)+'%';x.append(i);x.title=Math.round(v*100)+'%';return x;};g.append(el('span',r.range),bar(r.said,'said'),bar(r.happened,'hap'),el('span',Math.round(r.happened*100)+'% of '+r.n));}
