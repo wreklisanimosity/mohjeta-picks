@@ -3983,7 +3983,7 @@ function reportDetails(box,Y){const fin=Y.filter(y=>y.res==='WON'||y.res==='LOST
   if(best.length){const b=el('div',null,'rcrow good');b.append(el('b','🎯 Best calls'),el('span',best.map(lab).join(' · ')),el('small','She picked the underdog and was right.','hint'));box.append(b);}
   if(miss.length){const m=el('div',null,'rcrow bad');m.append(el('b','😬 Tough misses'),el('span',miss.map(lab).join(' · ')),el('small','Strong favorites that lost.','hint'));box.append(m);}
   const fav=fin.filter(y=>isP(y.price)&&y.price>=0.5),fw=fav.filter(y=>y.res==='WON').length;
-  if(fav.length>=4)box.append(el('p','Favorites she picked went '+fw+'–'+(fav.length-fw)+'. Underdogs she picked went '+fin.filter(y=>y.res==='WON'&&isP(y.price)&&y.price<0.5).length+'–'+fin.filter(y=>y.res==='LOST'&&isP(y.price)&&y.price<0.5).length+'.','hint small'));
+  if(fav.length>=4){const uw=fin.filter(y=>y.res==='WON'&&isP(y.price)&&y.price<0.5).length,ul=fin.filter(y=>y.res==='LOST'&&isP(y.price)&&y.price<0.5).length;box.append(el('p','Favorites she picked went '+fw+'–'+(fav.length-fw)+'.'+(uw+ul?' Underdogs she picked went '+uw+'–'+ul+'.':' She picked the favorite in every game.'),'hint small'));}
   const det=el('details',null,'rcall');det.append(el('summary','See all '+Y.length+' picks from the day'));
   const tw=el('div',null,'tablewrap');const tb=el('table');
   for(const y of Y.slice().sort((a,b)=>({LOST:0,WON:1}[a.res]??2)-({LOST:0,WON:1}[b.res]??2)))try{pickRow(tb,y.row);}catch(e){}
