@@ -2170,8 +2170,8 @@ function simHero(s,r,title){const c=el('div',null,'card simhero');c.append(el('s
   }
   c.append(el('p',simVerdict(s,r),'simverdict'));
   const chips=el('div',null,'simchips');const chip=(t,p)=>{const k=el('span',null,'simchip'+(p>=0.55?' yes':p<=0.45?' no':''));k.append(el('b',Math.round(p*100)+'%'),el('span',t));chips.append(k);};
-  if(r.spread!=null)chip(simNick(s.home)+' '+(r.spread>0?'+':'')+r.spread+' covers',r.cover);
-  if(r.line!=null)chip('Over '+r.line,r.over);
+  if(r.spread!=null&&!isIOSApp())chip(simNick(s.home)+' '+(r.spread>0?'+':'')+r.spread+' covers',r.cover);
+  if(r.line!=null&&!isIOSApp())chip('Over '+r.line,r.over);
   if(chips.childElementCount)c.append(chips);
   if(r.ms){const h=el('div',null,'simhist');h.append(el('span','How the 10,000 games ended','simsub'),marginChart(r.ms,r.margin,r.sd,s.home,s.away));c.append(h);}
   return c;}
@@ -3648,7 +3648,7 @@ function radioRow(g,small){if((g.league==='NCAAF'||g.league==='NCAAB')&&!RADIO_C
   const college=g.league==='NCAAF'||g.league==='NCAAB';const r=el('div',null,'radiorow'+(small?' sm':''));if(!small)r.append(el('span',college?'🎧 Free radio broadcast':'🎧 Free local radio','rlbl'));
   for(const [t,x] of ts){const a=el('a',null,'rlink');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.title='Listen free (TuneIn): '+x.label+' ('+shortTeam(t.name)+' radio). Plays right here in Mohjeta. Game audio usually plays only in the team’s home area.';
     a.onclick=e=>{e.stopPropagation();if(x.id&&playRadio(x.id,shortTeam(t.name)+' · '+x.label,x.url))e.preventDefault();};a.append(el('b',(small?'🎧 ':'')+shortTeam(t.name)),el('span',x.label));r.append(a);}
-  if(!small)r.append(el('small',college?'Plays the school’s radio broadcast right here (TuneIn’s free player). Some games may be limited by the school’s radio rights.':'Plays right here while you browse. Game audio plays in each team’s home area; elsewhere the station may air other shows.','hint small'));return r;}
+  if(!small)r.append(el('small',college?(isIOSApp()?'Opens the school’s radio broadcast in TuneIn. Some games may be limited by the school’s radio rights.':'Plays the school’s radio broadcast right here (TuneIn’s free player). Some games may be limited by the school’s radio rights.'):(isIOSApp()?'Opens the station in TuneIn. Game audio plays in each team’s home area; elsewhere the station may air other shows.':'Plays right here while you browse. Game audio plays in each team’s home area; elsewhere the station may air other shows.'),'hint small'));return r;}
 // ---------------- fix400 (owner: one-stop sport shop): Where to watch, My teams, Add to calendar
 // Where to watch: national channels -> their official app/site; local channels and team apps are shown as text.
 const WATCH=[[/^(ESPN|ESPN2|ESPNU|ESPNEWS|ESPN\+|ABC|SECN|SECN\+|ACCN|ACCNX|LHN|ESPN Deportes)$/i,'ESPN app','https://www.espn.com/watch/'],
@@ -3838,7 +3838,8 @@ function renderCopyAll(d){const box=$('copyBox');if(!box)return;box.replaceChild
   const w=el('div',null,'cpall');w.append(copyBtn('📋 Copy her top picks ('+bet.length+')',()=>copySlip('Mohjeta: her top picks',bet.map(g=>teamSlip(g.pick.team,g)+' — she says '+pct(g.pick.chance)))),
     copyBtn('📋 Copy all her picks ('+gs.length+')',()=>copySlip('Mohjeta: all her picks',gs.map(g=>teamSlip(g.pick.team,g)+' — she says '+pct(g.pick.chance)))));
   if(!bet.length)w.firstChild.remove();box.append(w);}
-function renderLegs(d){try{renderCopyAll(d);}catch(e){}const box=$('legsBox');if(!box)return;box.replaceChildren();
+function renderLegs(d){try{renderCopyAll(d);}catch(e){}const box=$('legsBox');if(!box)return;box.replaceChildren();if(isIOSApp())return;   // fix751: no multi-leg combos in the iPhone app
+  
   {// fix403 (owner: "where did the [🧩] button go ... it showed the parlays she bet"): a fixed way in from Tonight
     const C=d.combo_record&&d.combo_record.overall;const n=(d.combos||[]).length;const cb=el('button',null,'card cmblink');cb.type='button';
     const t=el('div');t.append(el('b','🧩 Her combos'),el('small',(C&&(C.won+C.lost)?'Combo record '+C.won+'-'+C.lost+(C.open?' · '+C.open+' open':'')+' · ':(C&&C.open?C.open+' open · ':''))+(n?n+' combo idea'+(n>1?'s':'')+' tonight':'Team combos, player combos and your own builder'),'hint'));
@@ -4123,11 +4124,13 @@ function bookLinks(lg,kurl,opts){return null;   // fix630: no Kalshi / sportsboo
   if(kurl&&/^https:\/\/kalshi\.com\//.test(kurl))a('Kalshi ↗',kurl,'bk-k');
   if(!opts.kalshiOnly){a('DraftKings ↗','https://sportsbook.draftkings.com/'+(DK_LG[lg]?'leagues/'+DK_LG[lg]:''),'bk-dk');a('FanDuel ↗','https://sportsbook.fanduel.com/'+(FD_LG[lg]?'navigation/'+FD_LG[lg]:''),'bk-fd');}
   if(w.querySelectorAll('a').length===0)return null;return w;}
-function copyBtn(label,fn){const b=el('button',label,'btn ghost small cpbtn');b.type='button';b.onclick=e=>{e.stopPropagation();fn();};return b;}
+function copyBtn(label,fn){if(isIOSApp())return el('span');   // fix751: no copy-a-slip buttons in the iPhone app
+  const b=el('button',label,'btn ghost small cpbtn');b.type='button';b.onclick=e=>{e.stopPropagation();fn();};return b;}
 // fix376 (owner: combo ideas "looks out of date"): ticket-style cards: payout up top, a risk tag, each leg with its team
 // logo, game and time (tap to open the game), her chance vs Kalshi's per leg, and an "all legs hit" comparison bar.
 function comboGame(team){const gs=(D&&D.games||[]).filter(g=>g.state!=='FINAL');return gs.find(g=>(g.teams||[]).some(t=>t.name===team))||gs.find(g=>(g.teams||[]).some(t=>sameTeam(t.name,team)))||null;}
-function comboCard(c,i){const a=el('article',null,'card cmb');const n=c.legs.length,her=c.all_hit,kal=c.kalshi;
+function comboCard(c,i){if(isIOSApp())return el('span');   // fix751
+  const a=el('article',null,'card cmb');const n=c.legs.length,her=c.all_hit,kal=c.kalshi;
   const risk=her>=0.35?['Steadier','cr-lo']:her>=0.2?['Swing','cr-mid']:['Long shot','cr-hi'];
   const top=el('div',null,'cmbtop');const tl=el('div');tl.append(el('span',(i===0?'⭐ BEST · ':'')+n+'-LEG COMBO','simeyebrow'),el('b',n+' legs'),el('small','Wins only if every leg wins','hint'));
   top.append(tl,el('span',risk[0],'cmbrisk '+risk[1]));a.append(top);
