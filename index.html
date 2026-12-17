@@ -3968,6 +3968,27 @@ function pickRowsFor(d,b,per){const now=new Date();let t0=0;
   for(const g of ((d&&d.games)||[])){if(!g.pick||!g.pick.team||g.bet||!g.event||g.state==='FINAL'||/^practice/.test(g.lane||''))continue;const k=evKey(g.event);if(seen.has(k))continue;seen.add(k);
     out.push({opened:g.start,bet:g.pick.team+' to win',result:'OPEN',league:g.league,event:g.event,why:g.thesis||'',pickOnly:true});}
   return out;}
+// fix752: Yesterday's report card details: record by sport, her best calls (underdog wins), the tough misses (a strong
+// favorite she picked that lost), and every pick from the day (tap one for the game recap). The price only sorts
+// favorites from underdogs; no prices or money are shown.
+function reportDetails(box,Y){const fin=Y.filter(y=>y.res==='WON'||y.res==='LOST');if(!fin.length)return;
+  const short=t=>String(t||'').replace(/^Against /,'');
+  const bl={};for(const y of fin){const g=bl[y.league]=bl[y.league]||{w:0,l:0};if(y.res==='WON')g.w++;else g.l++;}
+  const sp=Object.entries(bl).sort((a,b)=>(b[1].w+b[1].l)-(a[1].w+a[1].l));
+  const line=el('div',null,'rcsports');for(const [lg,g] of sp){const c=el('span',null,'rcsport'+(g.w>g.l?' up':g.w<g.l?' down':''));c.append(el('b',sname(lg)),el('span',' '+g.w+'–'+g.l));line.append(c);}box.append(line);
+  const isP=v=>typeof v==='number'&&v>0&&v<1;
+  const best=fin.filter(y=>y.res==='WON'&&isP(y.price)&&y.price<0.5).sort((a,b)=>a.price-b.price).slice(0,3);
+  const miss=fin.filter(y=>y.res==='LOST'&&isP(y.price)&&y.price>=0.7).sort((a,b)=>b.price-a.price).slice(0,3);
+  const lab=y=>(/^Against /.test(y.team)?'Against '+shortTeam(short(y.team)):shortTeam(y.team))+' · '+sname(y.league);
+  if(best.length){const b=el('div',null,'rcrow good');b.append(el('b','🎯 Best calls'),el('span',best.map(lab).join(' · ')),el('small','She picked the underdog and was right.','hint'));box.append(b);}
+  if(miss.length){const m=el('div',null,'rcrow bad');m.append(el('b','😬 Tough misses'),el('span',miss.map(lab).join(' · ')),el('small','Strong favorites that lost.','hint'));box.append(m);}
+  const fav=fin.filter(y=>isP(y.price)&&y.price>=0.5),fw=fav.filter(y=>y.res==='WON').length;
+  if(fav.length>=4)box.append(el('p','Favorites she picked went '+fw+'–'+(fav.length-fw)+'. Underdogs she picked went '+fin.filter(y=>y.res==='WON'&&isP(y.price)&&y.price<0.5).length+'–'+fin.filter(y=>y.res==='LOST'&&isP(y.price)&&y.price<0.5).length+'.','hint small'));
+  const det=el('details',null,'rcall');det.append(el('summary','See all '+Y.length+' picks from the day'));
+  const tw=el('div',null,'tablewrap');const tb=el('table');
+  for(const y of Y.slice().sort((a,b)=>({LOST:0,WON:1}[a.res]??2)-({LOST:0,WON:1}[b.res]??2)))try{pickRow(tb,y.row);}catch(e){}
+  tw.append(tb);det.append(tw);box.append(det);
+  if(!document.getElementById('rccss')){const st=document.createElement('style');st.id='rccss';st.textContent='.rcsports{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rcsport{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}.rcsport.up b{color:var(--green)}.rcsport.down b{color:var(--red)}.rcrow{display:flex;flex-direction:column;gap:2px;margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--card2)}.rcrow.good{border-left:3px solid var(--green)}.rcrow.bad{border-left:3px solid var(--red)}.rcall summary{cursor:pointer;margin-top:8px;color:var(--pink);font-weight:700}';document.head.append(st);}}
 // fix616: Results tab helpers: pick groups, recaps (site/recaps.json, built by game_recaps.py) and one pick row.
 const PICK_GROUPS=[['open','🟡 Open'],['won','✅ Wins'],['lost','❌ Losses'],['other','⚠️ Other']];
 let pickOpen={open:true,won:false,lost:false,other:false},RECAPS=null,recapsAt=0;
@@ -4030,11 +4051,15 @@ function renderRecord(d){const b=d.bets;if(!b)return;
   // every pick from yesterday's 6 AM-6 AM day, the same picks her record counts (bets + the picks she didn't bet).
   {const now=new Date(),st=new Date(now);st.setHours(6,0,0,0);if(now<st)st.setDate(st.getDate()-1);const t1=st.getTime(),t0=t1-864e5;
    let W=0,Lo=0,O=0;const seen=new Set();
-   for(const r of (b.rows||[])){if(r.carried)continue;const t=Date.parse(r.opened);if(!(t>=t0&&t<t1))continue;if(r.event)seen.add(r.event);if(r.pnl==null)O++;else if(r.pnl>0)W++;else if(r.pnl<0)Lo++;}
-   for(const x of ((d.skipped&&d.skipped.rows)||[])){const t=(x.at||0)*1000;if(!(t>=t0&&t<t1)||(x.event&&seen.has(x.event)))continue;if(x.result==='WON')W++;else if(x.result==='LOST')Lo++;else O++;}
+   const Y=[];   // fix752: yesterday's picks, kept for the details below
+   for(const r of (b.rows||[])){if(r.carried)continue;const t=Date.parse(r.opened);if(!(t>=t0&&t<t1))continue;if(r.event)seen.add(r.event);if(r.pnl==null)O++;else if(r.pnl>0)W++;else if(r.pnl<0)Lo++;Y.push({row:r,team:String(r.bet||r.title||'').replace(/ to win$/,''),league:r.league,res:r.pnl==null?'OPEN':r.pnl>0?'WON':r.pnl<0?'LOST':'PUSH',price:r.price});}
+   for(const x of ((d.skipped&&d.skipped.rows)||[])){const t=(x.at||0)*1000;if(!(t>=t0&&t<t1)||(x.event&&seen.has(x.event)))continue;if(x.result==='WON')W++;else if(x.result==='LOST')Lo++;else O++;
+     Y.push({row:{opened:new Date(t).toISOString(),bet:String(x.team||'').startsWith('Against ')?x.team:(x.team||'?')+' to win',result:x.result||'OPEN',league:x.league,event:x.event,pickOnly:true},team:String(x.team||'?'),league:x.league,res:x.result||'OPEN',price:x.price});}
    const day=new Date(t0+12*36e5).toLocaleDateString('en-CA');
    if(W+Lo+O){const box=el('div',null,'card');box.append(el('h4',"Yesterday's report card · "+day));const tl=el('div',null,'tiles');const t=(l,v,k)=>{const x=el('div',null,'tile');x.append(l,el('b',v,k||''));tl.append(x);};
-    t('Picks',String(W+Lo+O));t('Finished',W+' won · '+Lo+' lost');if(W+Lo)t('Win rate',pct(W/(W+Lo)));box.append(tl);dc.append(box);}}
+    t('Picks',String(W+Lo+O));t('Finished',W+' won · '+Lo+' lost');if(W+Lo)t('Win rate',pct(W/(W+Lo)));box.append(tl);
+    try{reportDetails(box,Y);}catch(e){}   // fix752 (owner: "if someone misses a day they only get her record"): more detail
+    dc.append(box);}}
   // by sport (in the window)
   const src=w?w.rows:b.rows.filter(r=>r.pnl!=null&&!r.carried);const m={};for(const r of src){const g=m[r.league]=m[r.league]||{league:r.league,n:0,won:0,net:0,spent:0};g.n++;g.spent+=r.paid||0;g.net+=r.pnl;if(r.pnl>0)g.won++;}
   if(period!=='today'){if(w){for(const x of skipWin(D,period).rows){const g=m[x.league]=m[x.league]||{league:x.league,n:0,won:0,net:0,spent:0};g.n++;if(x.result==='WON')g.won++;}}   // fix508
