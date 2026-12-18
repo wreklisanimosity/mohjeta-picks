@@ -1712,7 +1712,7 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
     pd.append(lg,el('b',(g.teams||[]).map(t=>teamNick(t.name)).join(' vs ')),el('small','Opening the game…'));bk.append(pd);
     hudFrame(fr,g,true);const inn=el('div',null,'in');inn.append(fr,bk);c.append(inn);deck.append(c);dots.append(el('i'));return c;});
   let order=cards.map((_,i)=>i);
-  if(!window.__mjDklT)window.__mjDklT=setInterval(()=>{for(const b of document.querySelectorAll('.mjdeck .dkl'))try{b._upd&&b._upd();}catch(e){}},2000);   // fix738: Listen/Stop label follows the radio
+  if(!window.__mjDklT)window.__mjDklT=setInterval(()=>{if(document.hidden)return;for(const b of document.querySelectorAll('.mjdeck .dkl'))try{b._upd&&b._upd();}catch(e){}},2000);   // fix738: Listen/Stop label follows the radio
   if(!window.__mjDeckNudged){window.__mjDeckNudged=1;setTimeout(()=>{const t=cards[order[0]];if(!t||t.classList.contains('drag'))return;t.style.transform='translate3d(-46px,0,0) rotateZ(-5deg)';setTimeout(()=>{if(!t.classList.contains('drag'))t.style.transform='';},420);},1300);}   // fix614: a little nudge shows the cards swipe
   {const k=cards.findIndex(c=>c._gid===window.__mjDeckTop);if(k>0)order=order.slice(k).concat(order.slice(0,k));}   // fix611: keep your place when Home refreshes
   function lay(){window.__mjDeckTop=cards[order[0]]._gid;order.forEach((ci,pos)=>{const c=cards[ci];c.style.zIndex=20-pos;c.style.opacity=pos>2?0:1;c.style.pointerEvents=pos?'none':'auto';c.classList.toggle('mj-off',pos>2);c.classList.toggle('dkback',pos>0);   /* fix725: cards hidden at the back of the deck stop animating */
@@ -2804,7 +2804,7 @@ function countdown(g){if(g.state!=='UPCOMING'||!g.start)return null;const d=el('
 function tick1(d){const ms=new Date(d.dataset.start)-Date.now();if(ms<=0){d.textContent='🔒 locked';return;}
   const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),sec=Math.floor(ms%60000/1000);
   d.textContent='⏱ locks in '+(h>23?Math.floor(h/24)+'d '+(h%24)+'h':(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(sec).padStart(2,'0'));d.classList.toggle('soon',ms<3600000);}
-setInterval(()=>{for(const d of document.querySelectorAll('.cd'))tick1(d);},1000);
+setInterval(()=>{if(document.hidden)return;for(const d of document.querySelectorAll('.cd'))tick1(d);},1000);
 // Guess her number: guess her chance for a game before seeing it
 function guessData(){try{return JSON.parse(localStorage.getItem('mohjeta.guess')||'{}')||{};}catch(e){return {};}}
 function drawGuess(){const box=$('guessBox');box.replaceChildren();const G=guessData();G.done=G.done||{};G.pts=G.pts||0;G.n=G.n||0;
@@ -3290,7 +3290,11 @@ function myChampionships(){return (CHAMPS||[]).filter(r=>me&&r.user_id===me.id);
 // ---------------- team pages (fix360, owner: "add team schedules and synopsis" -> team page): record, a short synopsis
 // written from her ratings and their results, last results and next games, key players. teams.json from team_pages.py.
 let TEAMPG=null,teamsAt=0;
-async function loadTeams2(){if(TEAMPG&&Date.now()-teamsAt<1800000)return TEAMPG;try{const r=await fetch('teams.json?v='+Math.floor(Date.now()/600000),{cache:'no-cache'});if(!r.ok)throw Error();TEAMPG=await r.json();teamsAt=Date.now();}catch(e){TEAMPG=TEAMPG||{leagues:{}};}
+// fix757: one download at a time. Home is redrawn on every live update and each redraw asked for the ~1 MB team files
+// again while the first download was still running.
+let teamsP=null;
+function loadTeams2(){if(TEAMPG&&Date.now()-teamsAt<1800000)return Promise.resolve(TEAMPG);return teamsP||(teamsP=loadTeams2Real().finally(()=>{teamsP=null;}));}
+async function loadTeams2Real(){if(TEAMPG&&Date.now()-teamsAt<1800000)return TEAMPG;try{const r=await fetch('teams.json?v='+Math.floor(Date.now()/600000),{cache:'no-cache'});if(!r.ok)throw Error();TEAMPG=await r.json();teamsAt=Date.now();}catch(e){TEAMPG=TEAMPG||{leagues:{}};}
   try{const r=await fetch('soccer.json?v='+Math.floor(Date.now()/600000),{cache:'no-cache'});if(r.ok){const S=await r.json();TEAMPG.leagues=Object.assign({},TEAMPG.leagues||{},S.leagues||{});SOCT=S.tables||{};}}catch(e){}   // fix734: soccer teams, tables, players
   return TEAMPG;}
 let SOCT={};const isSoc=lg=>NO_LG.has(String(lg||'').toUpperCase());
@@ -4776,7 +4780,7 @@ function drawTicker(){const bar=$('ticker'),tr=$('tkTrack');if(!bar||!tr)return;
 {const bar=$('ticker');if(bar){bar.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')bar.classList.toggle('paused');},{passive:true});
   $('tkClose').onclick=()=>{try{sessionStorage.setItem('mohjeta.tk','0');}catch(e){}bar.hidden=true;try{drawNewsBar();}catch(e){}};}}
 function loadNews(){fetch('news.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(n=>{if(!n)return;NEWS=n;drawNewsBar();try{drawTicker();}catch(e){}if(document.querySelector('#news.on'))drawNews();}).catch(()=>{});}
-loadNews();setInterval(loadNews,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadNews();});
+loadNews();setInterval(()=>{if(!document.hidden)loadNews();},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadNews();});   // fix757: no news checks while the site is in the background
 // new version of the page: it reloads itself at a quiet moment (never while someone is typing, chatting or building props)
 try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(e){}   // fix357: after a reload start at the top, not deep in a page that has not loaded yet
 let pageTag=null,newPage=false,lastTouch=Date.now();
@@ -6190,7 +6194,7 @@ function airSoon(g){let st=null;try{const nm=t=>String((t&&(t.name||t))||'').toL
     st=x&&x.start?new Date(x.start):null;}catch(e){}
   if(!st||isNaN(st)){if(!airSoon._t&&(airSoon._n=(airSoon._n||0)+1)<=8)airSoon._t=setTimeout(()=>{airSoon._t=0;try{document.querySelectorAll('.mjair').forEach(b=>{b.dataset.ak='';});drawAir();}catch(e){}},2500);return {txt:'At tip-off',at:''};}   // fix681: the box can draw before the game list loads; try again shortlyconst m=Math.round((st-Date.now())/6e4),at=st.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   return {txt:m<=1?'Any minute':m<60?'In '+m+'m':m<24*60?'In '+Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':at,at};}
-setInterval(()=>{try{document.querySelectorAll('.mjair').forEach(b=>{b.dataset.ak='';});if(typeof drawAir==='function'&&document.querySelector('.airbtn.soon'))drawAir();}catch(e){}},60000);   // fix668: the countdown ticks
+setInterval(()=>{if(document.hidden)return;try{document.querySelectorAll('.mjair').forEach(b=>{b.dataset.ak='';});if(typeof drawAir==='function'&&document.querySelector('.airbtn.soon'))drawAir();}catch(e){}},60000);   // fix668: the countdown ticks
 // fix686 (owner: "Mohjeta Live 'previously' recap / Listen buttons"): a fold under each live game with her earlier calls, newest first,
 // each with its own ▶ (plays just that clip; does not touch the live stream). Open/closed is remembered per game.
 const AIRCATCH={};let airClipAu=null;
@@ -7349,7 +7353,8 @@ function homeFavBlock(){const L=favList();const w=el('div',null,'favblock');
   const add=el('button',null,'favadd');add.type='button';add.append(el('b','+'),el('span','Add a team'));add.onclick=openFavPicker;track.append(add);w.append(track);
   if(order.length>1){const dots=el('div',null,'favdots');order.forEach((x,i)=>dots.append(el('i',null,i?'':'on')));w.append(dots);
     track.addEventListener('scroll',()=>{const i=Math.round(track.scrollLeft/Math.max(1,track.firstChild.offsetWidth+12));[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));},{passive:true});}
-  if(EVO.score==null||!TEAMPG)Promise.all([evoScore(),loadTeams2()]).then(()=>{try{if(!w.isConnected)return;const nw=homeFavBlock();w.replaceWith(nw);tfxApply();}catch(e){}});
+  if(EVO.score==null||!TEAMPG)(window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:4000}):f=>setTimeout(f,2500))(()=>{if(!w.isConnected)return;   // fix757: team files wait until the first screen is up
+    Promise.all([evoScore(),loadTeams2()]).then(()=>{try{if(!w.isConnected)return;const nw=homeFavBlock();w.replaceWith(nw);tfxApply();}catch(e){}});});
   return w;}
 
 // fix686 (owner: "first-time Who's your team? welcome"): right after the first-visit tour (or, for visitors who never picked a
