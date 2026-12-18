@@ -1509,6 +1509,22 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 (function(){'use strict';
 const $=id=>document.getElementById(id);
 const el=(t,txt,cls)=>{const n=document.createElement(t);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n;};
+// fix756 (owner, Dec 17: "would it help the speed of the site if there wasn't so much to scroll"): measured on the live
+// site, 28,000 page elements existed at once and about 20,000 of them were in tabs nobody was looking at (Tonight 10k,
+// Track record 9k). They were rebuilt on every data update and every live-score update (every ~15 s during games),
+// which is what makes phones lag. Now a hidden tab only remembers that it needs redrawing; it is built when it opens.
+const LAZY_TAB={renderPicks:['picks','play'],renderGames:['games'],renderRecord:['recordp','play'],renderProps:['props'],
+  renderPractice:['recordp'],renderSkipped:['recordp'],renderUnits:['recordp']};
+const LAZY_REAL={renderPicks,renderGames,renderRecord,renderProps,renderPractice,renderSkipped,renderUnits};
+const lazyDue=new Map();
+const lazyOn=ids=>ids.some(id=>{const p=document.getElementById(id);return !!(p&&p.classList.contains('on'));});
+const lazyWrap=k=>function(...a){if(lazyOn(LAZY_TAB[k])){lazyDue.delete(k);return LAZY_REAL[k].apply(this,a);}lazyDue.set(k,a);};
+function lazyFlush(){for(const [k,a] of [...lazyDue]){if(!lazyOn(LAZY_TAB[k]))continue;lazyDue.delete(k);try{LAZY_REAL[k](...a);}catch(e){console.warn(e);}}}
+renderPicks=lazyWrap('renderPicks');renderGames=lazyWrap('renderGames');renderRecord=lazyWrap('renderRecord');
+renderProps=lazyWrap('renderProps');renderPractice=lazyWrap('renderPractice');renderSkipped=lazyWrap('renderSkipped');
+renderUnits=lazyWrap('renderUnits');
+{const showReal=show;show=function(...a){const r=showReal.apply(this,a);try{lazyFlush();}catch(e){}return r;};}
+
 const iel=(t,txt,cls)=>{const n=el(t,txt,cls);return window.MohjetaIcons?MohjetaIcons.decorate(n):n;};
 if(window.MohjetaIcons){
  document.querySelectorAll('.hi,h2,#recSwitch button,#more button span').forEach(n=>MohjetaIcons.decorate(n));
