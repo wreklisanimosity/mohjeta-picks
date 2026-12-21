@@ -1001,7 +1001,8 @@ html.wa-on,html.wa-on body{overflow:hidden}.wa{position:fixed;inset:0;z-index:90
 .airtm:hover .airtn,.airtm:focus-visible .airtn{color:#ff9ce9;border-bottom-color:#ff9ce9}.airi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .airbar{position:fixed;left:8px;right:8px;bottom:calc(var(--navh) + var(--safe) + 8px);z-index:40;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;
  background:linear-gradient(135deg,#2a1145,#160a26);border:1px solid #ff4fd877;box-shadow:0 8px 24px #000a;max-width:560px;margin:0 auto}
-.airclip{margin-top:8px;display:flex;flex-direction:column;gap:4px}.airclipv{position:relative;width:min(220px,62vw);aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#000;border:1px solid #ff4fd855}
+.airclip{margin-top:8px;display:flex;flex-direction:column;gap:4px}.airrow{flex-wrap:wrap}.airext{flex:1 1 100%;min-width:0;display:flex;flex-direction:column;align-items:flex-start}.airext>*{max-width:100%}   /* fix761 */
+.airclipv{position:relative;width:min(200px,48vw);aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#000;border:1px solid #ff4fd855}
 .airclipv video{width:100%;height:100%;object-fit:cover;display:block}.airclipv video::cue{font-size:13px;background:#000a}
 .airclipsnd{position:absolute;right:6px;bottom:6px;border:0;border-radius:999px;padding:4px 9px;font:inherit;font-size:11px;font-weight:700;background:#000b;color:#fff;cursor:pointer}
 .airbar.min{left:auto;right:12px;padding:0;border-radius:50%;width:52px;height:52px;margin:0;justify-content:center;background:none;border:0;box-shadow:none}
@@ -6216,9 +6217,10 @@ function drawAir(){const R=RAD.feed,gs=((R&&R.games)||[]).filter(g=>g.why!=='fre
     for(const g of gs){const r=el('div',null,'airrow'+(g.id===RAD.gid?' on':''));const info=el('div',null,'airi');info.append(airName(g),
         el('span',g.state==='LIVE'?(g.why==='crunch'?'🔥 Crunch time':'● Live now'):g.state==='UPCOMING'?'She calls this one tonight':'Final','airst'+(g.state==='LIVE'?' live':'')));
       if(g.state==='LIVE'&&(g.lines||[]).length)info.append(el('span','“'+(g.lines[g.lines.length-1].text||'').slice(0,90)+'”','airq'));
-      if(g.state==='LIVE'&&(g.lines||[]).length>1){try{info.append(airCatch(g));}catch(e){}}   // fix686: "Previously…" catch-up
-      if(g.state==='LIVE'){const al=airVizLine(g);const vz=al&&airViz(Object.assign({},al,{league:g.league}),g.teams,'air'+bi+'|'+g.id);if(vz)info.append(vz);}
-      if(g.state==='LIVE'&&g.vbrk&&bi===0){try{const cv=airClip(g);if(cv)info.append(cv);}catch(e){}}   // fix596: her videos during breaks (one box only, so it never plays twice)   // fix562: the play, animated
+      const ext=el('div',null,'airext');   // fix761 (owner: "why is this so long"): extras go full width under the row, not squeezed beside the Listen button
+      if(g.state==='LIVE'&&(g.lines||[]).length>1){try{ext.append(airCatch(g));}catch(e){}}   // fix686: "Previously…" catch-up
+      if(g.state==='LIVE'){const al=airVizLine(g);const vz=al&&airViz(Object.assign({},al,{league:g.league}),g.teams,'air'+bi+'|'+g.id);if(vz)ext.append(vz);}
+      if(g.state==='LIVE'&&g.vbrk&&bi===0){try{const cv=airClip(g);if(cv)ext.append(cv);}catch(e){}}   // fix596: her videos during breaks (one box only, so it never plays twice)   // fix562: the play, animated
       // fix668 (owner: "can we jazz this up a bit it doesn't scream press me"): before tip-off the button was a greyed-out
       // "Listen". Now: live = big glowing "LISTEN LIVE" with a pulse ring and moving bars; upcoming = a bright countdown
       // you can tap (tells you when she goes on); playing = Stop with live bars.
@@ -6227,7 +6229,7 @@ function drawAir(){const R=RAD.feed,gs=((R&&R.games)||[]).filter(g=>g.why!=='fre
       else if(soon){const cd=airSoon(g);b.append(el('i',null,'airdot'),el('span',cd.txt));b.setAttribute('aria-label','She goes live at tip-off '+cd.at);}
       else if(radioLocked(g.id)){b.append(el('span','🔒','airbi'),el('span','MEMBERS'));b.setAttribute('aria-label','Members only: her live call on this game');}
       else{b.append(el('span','▶','airbi'),el('span','LISTEN LIVE'));b.setAttribute('aria-label','Listen to Mohjeta Live');}
-      b.onclick=e=>{e.stopPropagation();if(soon){const cd=airSoon(g);b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');try{toast('🎙 She goes live at tip-off'+(cd.at?' ('+cd.at+')':'')+'. Come back then and tap Listen.');}catch(x){}return;}on?radioStop():radioListen(g.id);};r.append(info,b);
+      b.onclick=e=>{e.stopPropagation();if(soon){const cd=airSoon(g);b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig');try{toast('🎙 She goes live at tip-off'+(cd.at?' ('+cd.at+')':'')+'. Come back then and tap Listen.');}catch(x){}return;}on?radioStop():radioListen(g.id);};r.append(info,b);if(ext.childElementCount)r.append(ext);
       if(typeof openGame==='function'){r.classList.add('tap');r.tabIndex=0;r.setAttribute('role','button');r.setAttribute('aria-label','Open the game card: '+(g.name||''));   // fix528: tap the row -> game card
         r.onclick=()=>openGame(g.id);r.onkeydown=e=>{if(e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openGame(g.id);}};}c.append(r);
       if(g.take&&g.take.id){try{c.append(takeCard(g.take,{live:true}));}catch(e){}}}   // fix591: her live question
