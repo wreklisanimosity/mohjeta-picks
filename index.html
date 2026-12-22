@@ -641,6 +641,7 @@ footer{max-width:1100px;margin:10px auto 0;padding:0 16px 20px;color:var(--dim);
 .mbet.won{border-color:var(--green)}.mbet.lost{border-color:var(--red);background:#1b0f1b}
 .mpick{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.mpick b{font-size:15px}.mpick .mpct{margin-left:auto;font-size:20px;font-weight:800;color:var(--green)}
 .mread{font-size:11px;color:var(--muted)}
+.mres{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;flex-basis:auto}.mres.ok{background:rgba(57,217,138,.16);color:var(--green)}.mres.no{background:rgba(255,92,122,.16);color:#ff7a93}
 .mini .why2{font-size:12px;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .mini .pickem{flex-wrap:wrap;gap:4px;font-size:11px}.mini .pickem .pk{min-height:30px;padding:0 8px;font-size:12px}.mini .pickem .cd{font-size:11px}
 .mini .mtop .lv{overflow:hidden;text-overflow:ellipsis}
@@ -2450,6 +2451,9 @@ async function shareIt(o){const title=o.title||'Mohjeta',text=o.text||'',url=o.u
 // fix711 (owner Dec 8 "Do all" -> #2 shareable receipts): after a game, one tap makes a branded image of her call, locked
 // before the start: "CALLED IT ✅" when she was right, an honest self-roast when she missed. Uses the same share path as
 // every other card (native share sheet / Web Share / download). No betting words.
+// fix765 (owner, Dec 22 2026): once a game starts, the card shows her PRE-GAME pick (graded), never the live read dressed up as her pick
+function callOf(g){return (g&&g.state&&g.state!=='UPCOMING'&&g.pregame&&g.pregame.team)?g.pregame:(g&&g.pick);}
+function resultLine(g){const r=receiptOf(g);if(!r)return null;return 'Final: '+shortTeam(r.win.name)+' won '+r.win.score+'–'+r.lose.score+(r.right?' · she called it':' · she missed this one');}
 function receiptOf(g){if(g.state!=='FINAL'||!g.teams||g.teams.length!==2)return null;const call=g.pregame||g.pick;if(!call||!call.team)return null;
   const [t1,t2]=g.teams;if(t1.score==null||t2.score==null||+t1.score===+t2.score)return null;const win=+t1.score>+t2.score?t1:t2,lose=win===t1?t2:t1;
   return {right:sameTeam(call.team,win.name),call,win,lose};}
@@ -3499,7 +3503,7 @@ function hudMake(c,a,b,mx,cls){if(!c||c.querySelector(':scope>.hud'))return;if(H
   c.classList.add('hashud');for(const k of String(cls||'').split(' ').filter(Boolean))c.classList.add(k);c.append(h);}
 function hudFrame(c,g,big,cls){try{const ts=(g&&g.teams)||[];if(ts.length!==2)return;
   let a=hudLift(hudCol(ts[0].name))||'#ff4fd8',b=hudLift(hudCol(ts[1].name))||'#8a2be2';if(a.toLowerCase()===b.toLowerCase())b='#ffc83d';
-  let mx=50;const p=g.pick;if(p&&typeof p.chance==='number'&&p.team){const s=Math.max(p.chance,1-p.chance);const lean=Math.min(22,(s-.5)*44);mx=p.team===ts[0].name?50+lean:p.team===ts[1].name?50-lean:50;}
+  let mx=50;const p=callOf(g);if(p&&typeof p.chance==='number'&&p.team){const s=Math.max(p.chance,1-p.chance);const lean=Math.min(22,(s-.5)*44);mx=p.team===ts[0].name?50+lean:p.team===ts[1].name?50-lean:50;}
   hudMake(c,a,b,mx,(big?'hudbig ':'')+(g.state==='LIVE'?'live ':'')+(cls||''));}catch(e){}}
 function hudTeamTile(b,n){try{let a=hudLift(hudCol(n))||'#ff4fd8';let c2=null;try{c2=typeof NHL_COLORS!=='undefined'&&NHL_COLORS[n]&&NHL_COLORS[n][1]?hudLift(NHL_COLORS[n][1]):null;}catch(e){}
   hudMake(b,a,c2&&c2.toLowerCase()!==a.toLowerCase()?c2:a,50,'hudsm hudtile');}catch(e){}}   // fix672: Teams page tiles, each in its own team's colors
@@ -3509,20 +3513,23 @@ function miniCard(g){const c=el('article',null,'card tap mini');c.tabIndex=0;c.s
   const top=el('div',null,'mtop');{const lgl=el('span',null,'league');try{lgl.append(mjLeague(g.league,'mjl-mini'));lgl.classList.add('ringonly');lgl.title=sname(g.league);lgl.setAttribute('aria-label',sname(g.league));}catch(e){lgl.append(sportIcon(g.league)+' '+sname(g.league).toUpperCase());}top.append(lgl);}   // fix682: the ring replaces the sport name
   top.append(g.state==='LIVE'?el('span','● LIVE','lv'):el('span',when(g.start),'when'));c.append(top);
   {const ts=g.teams||[];const face=el('div',null,'mface');   // fix367 (owner): big logos, one each side; name under one, over the other
-    ts.slice(0,2).forEach((t,i)=>{const sd=el('div',null,'mside '+(i?'mright':'mleft')+(g.pick&&g.pick.team===t.name?' mine':''));const nm=el('span',shortTeam(t.name),'mnm');{const lw=Math.max(0,...String(shortTeam(t.name)).split(/\s+/).map(x=>x.length));if(lw>=11)nm.classList.add('lw2');else if(lw>=8)nm.classList.add('lw');}   // fix385: long names shrink, never split mid-word
+    ts.slice(0,2).forEach((t,i)=>{const sd=el('div',null,'mside '+(i?'mright':'mleft')+(callOf(g)&&callOf(g).team===t.name?' mine':''));const nm=el('span',shortTeam(t.name),'mnm');{const lw=Math.max(0,...String(shortTeam(t.name)).split(/\s+/).map(x=>x.length));if(lw>=11)nm.classList.add('lw2');else if(lw>=8)nm.classList.add('lw');}   // fix385: long names shrink, never split mid-word
       if(i){sd.append(nm,teamBadge(t.name));}else sd.append(teamBadge(t.name),nm);face.append(sd);
       if(!i)face.append(el('span','vs','mvs'));});
     c.append(face);if(g.state==='LIVE'||(g.state==='FINAL'&&ts[0]&&ts[0].score!=null)){face.classList.add('scored');c.append(scoreBug(g,false));}}
   if(g.state==='LIVE'){const rr=radioRow(g,true);if(rr)c.append(rr);}   // fix389: free radio while it's on
   if(g.bet){c.append(betBlock(g,false));if(g.pick&&(g.state==='LIVE'||flipped(g)))c.append(el('div',(flipped(g)?'⇄ ':'')+'Her read now: '+shortTeam(g.pick.team)+' '+pct(g.pick.chance),'mread'));}
-  else if(g.pick){const p=el('div',null,'mpick');p.append(el('span',laneOf(g).t==='PRACTICE'?'🧪 HER PICK':'HER PICK','lbl'),el('b',shortTeam(g.pick.team)),el('span',pct(g.pick.chance)+' · '+SURE(g.pick.chance),'mpct'));c.append(p);}
+  else if(g.pick){const cl=callOf(g),pre=g.state!=='UPCOMING'&&cl!==g.pick;const p=el('div',null,'mpick');p.append(el('span',(laneOf(g).t==='PRACTICE'?'🧪 ':'')+(pre?'HER PRE-GAME PICK':'HER PICK'),'lbl'),el('b',shortTeam(cl.team)),el('span',pct(cl.chance)+' · '+SURE(cl.chance),'mpct'));
+    if(g.state==='FINAL'){const r=receiptOf(g);if(r)p.append(el('span',r.right?'✓ Right':'✗ Wrong','mres '+(r.right?'ok':'no')));}
+    c.append(p);if(g.state==='LIVE'&&pre)c.append(el('div',(sameTeam(cl.team,g.pick.team)?'':'⇄ ')+'Her read now: '+shortTeam(g.pick.team)+' '+pct(g.pick.chance),'mread'));}
   else c.append(el('div','Pick coming soon','hint small'));
   if(g.pick){const k=kal(g),gt=gapText(g);if(k!=null||gt)c.append(el('div',[k!=null?'Market '+k+'%':'',gt?gt[0].replace('She is ','').replace('She agrees with the market','same as the market'):''].filter(Boolean).join(' · '),'mread'));
     const ol=oddsLine(g);if(ol)c.append(el('div',ol,'mread'));
     const wm=winMeter(g);if(wm)c.append(wm);
     if(laneOf(g).t==='PRACTICE')c.append(el('div','🧪 Practice: still learning this sport, use with caution','mread prac-note'));
     if(g.pick.held)c.append(el('div',heldLine(g),'mread'));
-    if(g.thesis)c.append(el('div',(g.own_team?'Her own read: ':'')+firstLine(g.thesis),'why2'));
+    if(g.state==='FINAL'){const rl=resultLine(g);if(rl)c.append(el('div',rl,'why2'));}
+    else if(g.thesis)c.append(el('div',(g.state==='LIVE'?'Live: ':'')+(g.own_team?'Her own read: ':'')+firstLine(g.thesis),'why2'));
     {const vc=voiceFor(g);if(vc&&g.state==='UPCOMING')c.append(voiceButton(vc,'Hear her'));}
     if(g.no_bet&&!g.bet)c.append(el('div','🚫 '+g.no_bet.charAt(0).toUpperCase()+g.no_bet.slice(1),'hint small nobet'));
     if(g.teams.length===2&&(g.state==='UPCOMING'||pkLoad()[pkKey(g)])){const pr=pickemRow(g);const cd=countdown(g);if(cd)pr.append(cd);c.append(pr);}}
@@ -3534,9 +3541,11 @@ function pickCard(g,opts){opts=opts||{};const c=el('article',null,'card tap');if
   const top=el('div',null,'row');top.append(el('span',sname(g.league).toUpperCase(),'league'));
   if(g.state==='LIVE')top.append(el('span','● LIVE '+(g.detail||''),'pill p-live'));else top.append(el('span',when(g.start),'hint small'));
   top.append(el('span',null,'sp'));const ln=laneOf(g);top.append(el('span',ln.t,'pill '+ln.c));c.append(top);
-  const tms=el('div',null,'teams');for(const t of g.teams){const r=el('div',null,'tm'+(g.pick&&g.pick.team===t.name?' mine':''));r.append(teamBadge(t.name),el('span',t.name,'nm'),el('b',g.state==='LIVE'?String(t.score??0):(t.record||''),'hint'));tms.append(r);}c.append(tms);
+  const tms=el('div',null,'teams');for(const t of g.teams){const r=el('div',null,'tm'+(callOf(g)&&callOf(g).team===t.name?' mine':''));r.append(teamBadge(t.name),el('span',t.name,'nm'),el('b',g.state==='LIVE'?String(t.score??0):(t.record||''),'hint'));tms.append(r);}c.append(tms);
   if(g.bet)c.append(betBlock(g,true));
-  if(g.pick){const pl=el('div',null,'pickline'+(g.bet?' minor':''));pl.append(el('span',g.bet?'Her read now':'Her pick','hint'),el('b',g.pick.team),el('span',null,'sp'),el('span',pct(g.pick.chance),'big'),el('span',SURE(g.pick.chance),'hint small sure'));c.append(pl);
+  if(g.pick){const cl=g.bet?g.pick:callOf(g),pre=!g.bet&&g.state!=='UPCOMING'&&cl!==g.pick;const pl=el('div',null,'pickline'+(g.bet?' minor':''));pl.append(el('span',g.bet?'Her read now':pre?'Her pre-game pick':'Her pick','hint'),el('b',cl.team),el('span',null,'sp'),el('span',pct(cl.chance),'big'),el('span',SURE(cl.chance),'hint small sure'));
+    if(!g.bet&&g.state==='FINAL'){const r=receiptOf(g);if(r)pl.append(el('span',r.right?'✓ Right':'✗ Wrong','mres '+(r.right?'ok':'no')));}c.append(pl);
+    if(g.state==='LIVE'&&pre)c.append(el('div',(sameTeam(cl.team,g.pick.team)?'':'⇄ ')+'Her read now: '+g.pick.team+' '+pct(g.pick.chance),'hint small'));
     const gt=gapText(g);const k=kal(g);const sub=el('div',null,'row small xp');if(k!=null)sub.append(el('span','Market '+k+'%','hint'));if(gt)sub.append(el('span','· '+gt[0],'gap '+gt[1]));c.append(sub);
     const ol=oddsLine(g);if(ol)c.append(el('div',ol,'small odds xp'));
     const wm=winMeter(g);if(wm)c.append(wm);
@@ -3544,7 +3553,8 @@ function pickCard(g,opts){opts=opts||{};const c=el('article',null,'card tap');if
     if(g.pick.held)c.append(el('div',heldLine(g),'hint small'));
     if(ln.t==='PRACTICE')c.append(el('div','🧪 Practice pick: still learning this sport. Use with caution.','hint small prac-note'));
     if(flipped(g))c.append(el('div','⇄ Her read has changed since she bet: she now favors '+g.pick.team+', but her locked pick stays on '+g.bet.team+'.','small open'));
-    if(g.thesis&&!opts.short)c.append(el('div',(g.own_team?'Her own read (her pick follows the market): ':'')+firstLine(g.thesis),'why1'));
+    if(g.state==='FINAL'&&!g.bet){const rl=resultLine(g);if(rl&&!opts.short)c.append(el('div',rl,'why1'));}
+    else if(g.thesis&&!opts.short)c.append(el('div',(g.state==='LIVE'?'Live: ':'')+(g.own_team?'Her own read (her pick follows the market): ':'')+firstLine(g.thesis),'why1'));
     {const vc=voiceFor(g);if(vc&&g.state==='UPCOMING')c.append(voiceButton(vc,'Hear her'));}
     if(g.no_bet&&!g.bet)c.append(el('div','🚫 '+g.no_bet.charAt(0).toUpperCase()+g.no_bet.slice(1),'hint small nobet'));}
   else c.append(el('p','Her pick is coming soon.','hint'));
