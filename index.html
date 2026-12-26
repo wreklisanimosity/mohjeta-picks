@@ -3953,6 +3953,9 @@ function renderPicks(d){const b=d.bets,rec=$('record');rec.replaceChildren();try
   const best=d.games.filter(g=>g.pick&&typeof g.pick.chance==='number'&&g.state!=='LIVE').sort((x,y)=>y.pick.chance-x.pick.chance).slice(0,6);
   $('best').replaceChildren(...(best.length?best.map(g=>miniCard(g)):[el('p','Picks are coming soon.','empty')]));
   const rc=$('recent');rc.replaceChildren();
+  {const fin=d.games.map(g=>[g,receiptOf(g)]).filter(x=>x[1]).sort((x,y)=>String(y[0].start).localeCompare(String(x[0].start))).slice(0,15);   // fix792: her graded PICKS (newest first), not old bets
+    for(const [g,r] of fin)rc.append(el('span',(r.right?'✅ ':'❌ ')+shortTeam(r.call.team)+' · '+shortTeam(r.win.name)+' '+r.win.score+'–'+r.lose.score,r.right?'up':'down'));
+    if(fin.length)return;}
   if(b&&b.rows){const done=b.rows.filter(r=>r.pnl!=null&&!r.carried).sort((x,y)=>String(y.opened).localeCompare(String(x.opened))).slice(0,15);
     for(const r of done)rc.append(el('span',icon(r.result)+' '+(r.bet||r.title).replace(/ to win$/,'').replace(/ wins$/,''),cls(r.pnl)));
     if(!done.length)rc.append(el('span','No finished picks yet','hint'));}}
