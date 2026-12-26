@@ -6042,7 +6042,7 @@ function vizHk(v,A,H,u){const {N,dot,mv,path,r2,trail,jn}=u;const T2=u.T||[];let
 // animation and reloaded the team art each time. Same play in the same spot -> the same picture keeps playing (no restart).
 const VIZC=new Map();
 function airViz(l,teams,slot){const v=l&&l.viz;if(!v)return null;const ck=(slot||'x')+'|'+JSON.stringify(v)+'|'+(teams||[]).join(',');
-  {const hit=VIZC.get(ck);if(hit){const lb=hit.querySelector('.airvizl');if(lb)lb.textContent=(l.text||'').slice(0,80);return hit;}}
+  {const hit=VIZC.get(ck);if(hit){const lb=hit.querySelector('.airvizl');if(lb)lb.textContent=(l.text||'').slice(0,80);if(hit._cam)setTimeout(hit._cam,0);return hit;}}
   const gid=String(slot||'').split('|').pop().replace(/^gc/,'');const w0=airViz0(l,teams,gid);if(w0){VIZC.set(ck,w0);if(VIZC.size>40)VIZC.delete(VIZC.keys().next().value);}return w0;}
 // fix599 (owner picked: trails + scoreboard, real field / court look, hockey upgrade, jersey numbers): jersey numbers come from ESPN's
 // box score for the game (read by the phone, cached 10 min); once they arrive the next drawing of the play shows them.
@@ -6074,6 +6074,76 @@ function avCss(){if(document.getElementById('avcss'))return;const s=document.cre
 @keyframes avbn{0%{opacity:0;transform:scale(.3) rotate(-8deg)}18%{opacity:1;transform:scale(1.15) rotate(-4deg)}30%{transform:scale(1) rotate(-4deg)}80%{opacity:1;transform:scale(1) rotate(-4deg)}100%{opacity:0;transform:scale(1.05) rotate(-4deg) translateY(-8px)}}
 @keyframes avcf{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(220deg) scale(.6)}}
 @media (prefers-reduced-motion:reduce){.airviz.v2 .avcam{animation:none}.avfl,.avcf{display:none}.avbn{animation:none;opacity:1;transform:rotate(-4deg)}}`;document.head.append(s);}
+// fix789 (owner picked "A": polish the live play drawing): real-looking surfaces, arena + crowd, shadows under everyone,
+// running feet, the ball/puck flying in an arc over its shadow, and a broadcast camera that follows the ball.
+// Light on the phone (owner: "take some of the stress of the graphics so they don't affect the site"): older / low-memory phones,
+// battery or data saver and reduce-motion keep the old simple drawing; the camera runs only while the play is on screen, the tab
+// is open and the play is moving (about 7 s), and at most 30 frames a second.
+if(window.VZP_ON===undefined)window.VZP_ON=true;   // fix789 switch (false = the old drawing)
+const VZP_LITE=(()=>{try{const n=navigator,c=n.connection||{};return !!(c.saveData||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2)||matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){return false;}})();
+function vizPolish(w,v){if(!window.VZP_ON||VZP_LITE)return;vzpCss();const svg=w.querySelector('svg');if(!svg)return;const NS='http://www.w3.org/2000/svg',k=v.k;
+  const mk=(t,a,kids)=>{const n=document.createElementNS(NS,t);for(const q in a)n.setAttribute(q,a[q]);(kids||[]).forEach(c=>n.append(c));return n;};
+  const uid='z'+Math.random().toString(36).slice(2,7);let defs=svg.querySelector('defs');if(!defs){defs=mk('defs');svg.prepend(defs);}
+  const base=[...svg.children].find(n=>n.tagName==='rect');w.classList.add('v3');
+  const grad=(id,type,stops,attrs)=>{defs.append(mk(type,Object.assign({id:uid+id},attrs||{}),stops.map(s=>mk('stop',{offset:s[0],'stop-color':s[1],'stop-opacity':s[2]==null?1:s[2]}))));return 'url(#'+uid+id+')';};
+  if(base){const bx=+base.getAttribute('x')||0,by=+base.getAttribute('y')||0,bw=+base.getAttribute('width'),bh=+base.getAttribute('height'),rx=base.getAttribute('rx');
+    const lay=[];const R=(fill,op,extra)=>mk('rect',Object.assign({x:bx,y:by,width:bw,height:bh,fill,opacity:op==null?1:op},rx?{rx}:{},extra||{}));
+    if(k==='bb'){   // hardwood: planks of slightly different tones, then a gloss shine
+      const p=mk('pattern',{id:uid+'wd',width:3.2,height:12,patternUnits:'userSpaceOnUse'});
+      [['#9a6232',0],['#a86c39',.8],['#8f5a2d',1.6],['#a06735',2.4]].forEach(([c,x],i)=>{p.append(mk('rect',{x,y:0,width:.8,height:12,fill:c}));p.append(mk('rect',{x,y:(i*3.7)%12,width:.8,height:.06,fill:'#000',opacity:.25}));});
+      defs.append(p);lay.push(R('url(#'+uid+'wd)',.55));
+      lay.push(R(grad('gl','linearGradient',[[0,'#fff',.0],[.45,'#fff',.16],[.55,'#fff',.0],[1,'#fff',0]],{x1:0,y1:0,x2:1,y2:1}),1));}
+    else if(k==='fb'){   // mowed stripes every 5 yards + a little grain
+      const p=mk('pattern',{id:uid+'tf',width:10,height:36,patternUnits:'userSpaceOnUse',x:0});p.append(mk('rect',{x:0,y:0,width:5,height:36,fill:'#fff',opacity:.07}));
+      defs.append(p);lay.push(R('url(#'+uid+'tf)'));
+      const g=mk('pattern',{id:uid+'gr',width:1.3,height:1.3,patternUnits:'userSpaceOnUse'});g.append(mk('circle',{cx:.3,cy:.4,r:.12,fill:'#000',opacity:.18}));g.append(mk('circle',{cx:.95,cy:1,r:.1,fill:'#fff',opacity:.08}));
+      defs.append(g);lay.push(R('url(#'+uid+'gr)'));}
+    else if(k==='hk'){   // ice: cool sheen, skate scratches, darker boards edge
+      lay.push(R(grad('ic','radialGradient',[[0,'#ffffff',.9],[.7,'#dcebf5',.4],[1,'#b9d2e3',.6]]),1));
+      const p=mk('pattern',{id:uid+'sc',width:22,height:14,patternUnits:'userSpaceOnUse',patternTransform:'rotate(-18)'});
+      [[0,3,9,3.6],[6,9,19,8.2],[12,1,20,1.9],[2,12,8,11.3]].forEach(q=>p.append(mk('line',{x1:q[0],y1:q[1],x2:q[2],y2:q[3],stroke:'#7d9bb3','stroke-width':.18,opacity:.35})));
+      defs.append(p);lay.push(R('url(#'+uid+'sc)'));
+      lay.push(R('none',1,{stroke:'#2c3e50','stroke-width':1.6,'stroke-opacity':.55}));}
+    lay.push(R(grad('sp','radialGradient',[[0,'#fff',.14],[.55,'#fff',0],[1,'#000',.28]],{cx:.5,cy:.45,r:.75}),1));   // arena lights: bright middle, darker edges
+    let at=base.nextSibling;lay.forEach(n=>svg.insertBefore(n,at));}
+  // the ball / puck: a shadow stays on the ground, the ball flies in an arc on long fast moves (passes, shots, kicks)
+  const bl=svg.querySelector('.vball');let sh=null;
+  if(bl){const isC=bl.tagName==='circle',r0=isC?+bl.getAttribute('r'):+bl.getAttribute('rx');
+    sh=mk('ellipse',{class:'vbsh',cx:bl.getAttribute('cx'),cy:bl.getAttribute('cy'),rx:r2z(r0*1.1),ry:r2z(r0*.7),fill:'#000',opacity:k==='hk'?.22:.38});
+    const an=[...bl.children].filter(a=>/^c[xy]$/.test(a.getAttribute('attributeName')||''));an.forEach(a=>sh.append(a.cloneNode(true)));
+    bl.parentNode.insertBefore(sh,bl);
+    if(k!=='hk'){const grp={};for(const a of an){const key=(a.getAttribute('begin')||'0')+'|'+(a.getAttribute('dur')||'0');(grp[key]=grp[key]||{b:a.getAttribute('begin'),d:a.getAttribute('dur')})[a.getAttribute('attributeName')]=a;}
+      const pts=a=>{if(!a)return null;const vs=a.getAttribute('values');return vs?vs.split(';').map(Number):[+a.getAttribute('from'),+a.getAttribute('to')];};
+      for(const g of Object.values(grp)){const xs=pts(g.cx),ys=pts(g.cy),n=Math.max(xs?xs.length:0,ys?ys.length:0);if(n<2)continue;
+        const X=i=>xs?xs[Math.min(i,xs.length-1)]:+bl.getAttribute('cx'),Y=i=>ys?ys[Math.min(i,ys.length-1)]:+bl.getAttribute('cy');
+        const dist=Math.hypot(X(n-1)-X(0),Y(n-1)-Y(0)),dur=parseFloat(g.d)||1,spd=dist/dur;
+        if(dist<(k==='fb'?6:5)||spd<(k==='fb'?9:7))continue;   // a carry / dribble stays on the ground
+        const h=Math.min(dist*(k==='fb'?.22:.3),k==='fb'?7:6.5);
+        bl.append(mk('animate',{attributeName:'cy',values:'0;'+r2z(-h)+';0',begin:g.b,dur:g.d,fill:'freeze',additive:'sum',calcMode:'spline',keyTimes:'0;.5;1',keySplines:'.25 .6 .45 1;.55 0 .75 .4'}));
+        bl.append(mk('animate',{attributeName:isC?'r':'rx',values:'0;'+r2z(r0*.45)+';0',begin:g.b,dur:g.d,fill:'freeze',additive:'sum'}));
+        if(!isC)bl.append(mk('animate',{attributeName:'ry',values:'0;'+r2z(r0*.3)+';0',begin:g.b,dur:g.d,fill:'freeze',additive:'sum'}));
+        sh.append(mk('animate',{attributeName:'opacity',values:'.38;.16;.38',begin:g.b,dur:g.d,fill:'freeze'}));}}}
+  // broadcast camera: eases in on the ball and follows it, then pulls back out
+  const vb=(svg.getAttribute('viewBox')||'').split(/\s+/).map(Number);if(vb.length!==4||!sh||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const Z=k==='fb'?Math.min(1.7,Math.max(1.15,vb[2]/48)):k==='hk'?1.55:1.35;let cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2,z=1,last=0,vis=true;
+  const clamp=(q,a,b)=>Math.max(a,Math.min(b,q)),wide=()=>svg.setAttribute('viewBox',vb.join(' '));
+  try{const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&w._cam)w._cam();});io.observe(w);}catch(e){}
+  const step=now=>{if(!w.isConnected||!vis||document.hidden){w._camOn=false;return;}
+    let tt=0;try{tt=svg.getCurrentTime();}catch(e){}
+    if(tt>7.5){z=1;wide();w._camOn=false;return;}               // play over: back to the full view and stop
+    if(now-last<33)return requestAnimationFrame(step);last=now;   // 30 fps is plenty for a slow camera
+    let bx=cx,by=cy;try{bx=sh.cx.animVal.value;by=sh.cy.animVal.value;}catch(e){}
+    const zt=tt<0.4?1:tt<5.6?Z:1;z+=(zt-z)*0.09;cx+=(bx-cx)*0.13;cy+=(by-cy)*0.13;
+    const W=vb[2]/z,H=vb[3]/z,x=clamp(cx-W/2,vb[0],vb[0]+vb[2]-W),y=clamp(cy-H/2,vb[1],vb[1]+vb[3]-H);
+    svg.setAttribute('viewBox',x.toFixed(2)+' '+y.toFixed(2)+' '+W.toFixed(2)+' '+H.toFixed(2));requestAnimationFrame(step);};
+  w._cam=()=>{if(!w._camOn){w._camOn=true;requestAnimationFrame(step);}};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&w.isConnected)w._cam();});w._cam();}
+function r2z(x){return Math.round(x*100)/100;}
+function vzpCss(){if(document.getElementById('vzpcss'))return;const s=document.createElement('style');s.id='vzpcss';s.textContent=`
+.airviz.v3{background:radial-gradient(ellipse 80% 55% at 50% -5%,rgba(255,255,255,.16),transparent 70%),radial-gradient(circle,rgba(255,255,255,.10) .9px,transparent 1.4px) 0 0/5px 5px,radial-gradient(circle,rgba(255,79,216,.10) .8px,transparent 1.3px) 2.5px 2.5px/5px 5px,#08070d;border-color:#ffffff2a}
+.airviz.v3 .avcam{padding:6px 6px 2px}
+.airviz.v3 .avcam svg{border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
+.airviz.v3::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:conic-gradient(from 160deg at 12% -10%,transparent 0 8deg,rgba(255,255,255,.07) 12deg,transparent 20deg),conic-gradient(from 180deg at 88% -10%,transparent 0 8deg,rgba(255,255,255,.07) 13deg,transparent 21deg)}`;document.head.append(s);}
 function airViz0(l,teams,gid){const v=l&&l.viz;if(!v)return null;const N=(x,d)=>{x=Number(x);return isFinite(x)?x:(d||0);};
   const tc=n=>{try{return n&&simColor(n);}catch(e){return null;}};const T=teams||[];let A=tc(T[0])||'#ffd400',H=tc(T[1])||'#ff4fd8';const rgb=c=>{c=String(c).replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');const n=parseInt(c,16);return [n>>16&255,n>>8&255,n&255];};
   try{const a=rgb(A),h=rgb(H);if(Math.hypot(a[0]-h[0],a[1]-h[1],a[2]-h[2])<120)A='#ffffff';}catch(e){if(A.toLowerCase()===H.toLowerCase())A='#ffffff';}   // fix582: look-alike colors (Blackhawks/Flames reds) -> away team in white
@@ -6105,7 +6175,11 @@ function airViz0(l,teams,gid){const v=l&&l.viz;if(!v)return null;const N=(x,d)=>
     const nm=lab?`<text x="${r2(nx)}" y="${r2(ny)}" font-size="${r2(r*0.82)}" text-anchor="middle" dominant-baseline="central" fill="#fff" stroke="#000" stroke-width="${r2(r*0.2)}" paint-order="stroke" font-weight="900" font-family="system-ui,sans-serif">${lab}</text>`:'';
     let mvs=m.mvs;if(!mvs){const q=Math.random()*Math.PI*2,R0=r*(sport==='fb'?0.9:1.3),dx=Math.cos(q)*R0,dy=Math.sin(q)*R0,b0=r2(0.1+Math.random()*0.5);   // fix742: everyone moves - players without a set route jog and react to the play
       mvs=`<animateTransform attributeName="transform" type="translate" values="${r2(x)},${r2(y)};${r2(x+dx)},${r2(y+dy)};${r2(x+dx*0.4-dy*0.5)},${r2(y+dy*0.4+dx*0.5)};${r2(x+dx*0.8)},${r2(y+dy*0.8)}" begin="${b0}s" dur="2.6s" fill="freeze"/>`;}
-    return `<g transform="translate(${r2(x)},${r2(y)})">${mvs}<g>${m.scl}${body}${nm}</g></g>`;};
+    let shd='',feet='';if(window.VZP_ON&&!VZP_LITE){shd=`<ellipse cx="${r2(r*0.35)}" cy="${r2(r*0.5)}" rx="${r2(r*0.95)}" ry="${r2(r*0.72)}" fill="#000" opacity="${sport==='hk'?.2:.32}"/>`;   // fix789: a shadow under everyone
+      const fd=sport==='hk'?'.62s':'.34s',fr=r2(r*0.32),fy=r2(r*0.4),fx0=r2(-r*0.1),sw=(a,b)=>`<animate attributeName="cx" values="${a};${b};${a}" dur="${fd}" repeatCount="9"/>`;   // fix789: feet that run (skate) while he moves
+      feet=`<ellipse cx="${fx0}" cy="${fy}" rx="${r2(r*0.28)}" ry="${r2(r*0.2)}" fill="#111">${sw(r2(-r*0.1-fr),r2(-r*0.1+fr))}</ellipse><ellipse cx="${fx0}" cy="${-fy}" rx="${r2(r*0.28)}" ry="${r2(r*0.2)}" fill="#111">${sw(r2(-r*0.1+fr),r2(-r*0.1-fr))}</ellipse>`;}
+    const body2=feet?body.replace(/^(<g transform="rotate\([^)]*\)">)/,'$1'+feet):body;
+    return `<g transform="translate(${r2(x)},${r2(y)})">${mvs}${shd}<g>${m.scl}${body2}${nm}</g></g>`;};
   const tok=all=>(x,y,c,r,an,id,lab)=>{const a=art[c];lab=lab?String(lab).slice(0,2):'';const key=!!(a&&(all||r>=1.24));
     return fig(x,y,c,key&&!all?Math.max(r*(sport==='hk'?1.15:1),1.75):r*(sport==='fb'?0.9:1),an,lab,key?a.id:null);};
   // trails: the route / ball flight drawn as a line that grows with the play
@@ -6149,6 +6223,7 @@ function airViz0(l,teams,gid){const v=l&&l.viz;if(!v)return null;const N=(x,d)=>
   if(v.sa!=null&&v.sh!=null){const nk=n=>{try{return teamNick(n);}catch(e){return String(n||'').split(' ').pop();}};const per=Number(v.per)||0;
     const pl=v.k==='hk'?(per>3?'OT':'P'+per):per>4?'OT':(l.league==='NCAAB'?'H'+per:'Q'+per);const dn=v.k==='fb'&&Number(v.d)>=1&&Number(v.d)<=4?' · '+['','1st','2nd','3rd','4th'][v.d]+' & '+(Number(v.ds)>0?v.ds:'goal'):'';
     const sb=el('div',null,'airsb');sb.append(el('b',nk(T[0])+' '+v.sa),el('span','–','airsbd'),el('b',v.sh+' '+nk(T[1])),el('span',(per?pl+' ':'')+(v.clk||'')+dn,'airsbt'));w.prepend(sb);}
+  try{vizPolish(w,v);}catch(e){}   // fix789
   w.append(el('span',(l.text||'').slice(0,80),'airvizl'));return w;}
 // fix564 (owner: "Can we get that animation on all the cards"): every live game card shows its latest play, animated,
 // straight from ESPN's free game summary (read by the phone every 15 s while the card is open - no cost to us).
@@ -6795,7 +6870,7 @@ function openGlasses(id){glClose();glCss();const box=el('div',null,'glm');box.se
   const onKey=e=>{if(!GL||GL.el!==box){removeEventListener('keydown',onKey);return;}if(e.key==='Escape')glClose();};addEventListener('keydown',onKey);
   function mirror(L,R){try{GL.mo&&GL.mo.disconnect();}catch(e){}if(!GL.sbs){R.remove();return;}let pend=0;
     const copy=()=>{pend=0;R.replaceChildren(...[...L.childNodes].map(n=>n.cloneNode(true)));
-      try{for(const sv of box.querySelectorAll('.airviz svg'))sv.setCurrentTime&&sv.setCurrentTime(0);for(const an of box.getAnimations({subtree:true}))an.currentTime=0;}catch(e){}};   // both eyes restart the play togethercopy();
+      try{for(const sv of box.querySelectorAll('.airviz svg'))sv.setCurrentTime&&sv.setCurrentTime(0);{const aw=sv.closest('.airviz');if(aw&&aw._cam)aw._cam();}for(const an of box.getAnimations({subtree:true}))an.currentTime=0;}catch(e){}};   // both eyes restart the play togethercopy();
     GL.mo=new MutationObserver(()=>{if(!pend)pend=requestAnimationFrame(copy);});GL.mo.observe(L,{childList:true,subtree:true,characterData:true});}
   function draw(force){if(!GL||GL.el!==box)return;clk.textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
     const gs=glGames();if(!GL.id||!gs.some(g=>String(g.id)===GL.id))GL.id=gs[0]?String(gs[0].id):null;const g=gs.find(z=>String(z.id)===GL.id);
