@@ -3919,7 +3919,7 @@ function renderOpenBets(d,into){const box=into||$('openBets');if(!box)return;if(
 // ---------------- Picks (home)
 let tonSport=null;
 function drawBetting(d){const box=$('betting');box.replaceChildren();
-  const bet=d.games.filter(g=>g.state!=='LIVE'&&isBetLane(g)&&g.pick).sort((x,y)=>String(x.start).localeCompare(String(y.start)));
+  const bet=d.games.filter(g=>g.state!=='LIVE'&&g.state!=='FINAL'&&!(g.start&&Date.parse(g.start)<Date.now()-5*3600e3)&&isBetLane(g)&&g.pick).sort((x,y)=>String(x.start).localeCompare(String(y.start)));   // fix788: finished games (last night's) leave Tonight
   {const lk=memberTeaser(d);if(lk)box.append(lk);}
   {const tz=memberPerks(d);if(tz)box.append(tz);}   // fix739
   if(!bet.length){box.append(el('p','No locked picks left in the next 24 hours.','empty'));return;}
