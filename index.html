@@ -2481,10 +2481,10 @@ function shareCard(c){const W=1080,H=1350,cv=document.createElement('canvas');cv
   x.fillStyle='#cbbfe0';x.font='600 48px system-ui,Segoe UI,Arial';wrapText(x,c.title,W/2,330,940,60);
   x.fillStyle=c.color||'#39ff88';x.shadowColor=c.color||'#39ff88';x.shadowBlur=40;x.font='900 '+(c.bigSize||150)+'px system-ui,Segoe UI,Arial';x.fillText(c.big,W/2,640);x.shadowBlur=0;
   x.fillStyle='#f6f0ff';x.font='700 56px system-ui,Segoe UI,Arial';(c.lines||[]).forEach((l,i)=>x.fillText(l,W/2,800+i*90));
-  x.fillStyle='#ffd34d';x.font='800 40px system-ui,Segoe UI,Arial';x.fillText('JOIN THE FREE BETA',W/2,H-235);   // fix449: every shared card carries the way in
-  x.fillStyle='#ff8be6';x.font='900 64px system-ui,Segoe UI,Arial';x.fillText('mohjeta.com/beta',W/2,H-160);
+  x.fillStyle='#ffd34d';x.font='800 40px system-ui,Segoe UI,Arial';x.fillText(isIOSApp()?'GET MOHJETA':'JOIN THE FREE BETA',W/2,H-235);   // fix449: every shared card carries the way in
+  x.fillStyle='#ff8be6';x.font='900 64px system-ui,Segoe UI,Arial';x.fillText(isIOSApp()?'mohjeta.com':'mohjeta.com/beta',W/2,H-160);
   x.fillStyle='#9d8fb5';x.font='500 34px system-ui,Segoe UI,Arial';x.fillText('Model estimates for entertainment · 18+',W/2,H-80);
-  const link='https://mohjeta.com/beta?from=share';
+  const link=isIOSApp()?'https://mohjeta.com/?from=share':'https://mohjeta.com/beta?from=share';
   cv.toBlob(async blob=>{const file=new File([blob],'mohjeta.png',{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Mohjeta',text:c.title+(c.big?' · '+c.big:'')+' · '+link});return;}}catch(e){if(e&&e.name==='AbortError')return;}
     if(isIOSApp()||window.Capacitor){shareIt({title:'Mohjeta',text:c.title+(c.big?' · '+c.big:''),url:link});return;}   // the app can't save a download: share the words and link
@@ -2503,7 +2503,7 @@ const MEDAL_ORDER=['first_pick','five_picks','beat_her','sim','sim25','trade','s
 function medalOf(k,locked){if(typeof LEG_ART!=='undefined'&&LEG_ART[k])return legendArt(k,locked);const i=MEDAL_ORDER.indexOf(k);if(i>=0){const s=el('span',null,'mj-medal mj-medal3d'+(locked?' locked':''));   // 3D-rendered medals (medals-3d.webp)
     s.style.backgroundPosition=(i/(MEDAL_ORDER.length-1)*100)+'% '+(locked?'100%':'0%');s.setAttribute('role','img');s.setAttribute('aria-label',BADGES[k][1]+(locked?' (locked)':''));return s;}
   const m=MEDAL[k];if(!m||!window.MohjetaIcons||!MohjetaIcons.medal)return null;return MohjetaIcons.medal(m[0],{tier:m[1],color:m[2],shape:m[3],locked,label:BADGES[k][1]+(locked?' (locked)':'')});}
-const BADGES={first_pick:['🎯','First pick'],five_picks:['🖐️','5 picks made'],beat_her:['👑','Beating the AI'],beat_week:['⚔️','Beat Mohjeta this week'],sim:['🎲','First simulation'],sim25:['🧪','25 simulations'],trade:['⇄','Trade machine'],share:['📤','Shared a card'],guess:['🔮','First guess'],sharp:['🏹','Guessed within 3 pts'],chat:['💬','First chat message'],compare:['⚖️','Compared players'],fantasy:['🏀','Drafted a fantasy team'],alerts:['🔔','Turned on alerts'],beat_her_fantasy:['🤖','Beat her at fantasy'],tester:['🛠️','Beta tester'],
+const BADGES={first_pick:['🎯','First pick'],five_picks:['🖐️','5 picks made'],beat_her:['👑','Beating the AI'],beat_week:['⚔️','Beat Mohjeta this week'],sim:['🎲','First simulation'],sim25:['🧪','25 simulations'],trade:['⇄','Trade machine'],share:['📤','Shared a card'],guess:['🔮','First guess'],sharp:['🏹','Guessed within 3 pts'],chat:['💬','First chat message'],compare:['⚖️','Compared players'],fantasy:['🏀','Drafted a fantasy team'],alerts:['🔔','Turned on alerts'],beat_her_fantasy:['🤖','Beat her at fantasy'],tester:['🛠️','Early tester'],
   // fix383 (owner: "add some more badges and achievements")
   prop_pick:['🎯','First prop pick'],props10:['💪','Prop pro: 10 prop picks'],pk25:['🗳️','25 picks made'],streak3:['🔥','Hot hand: 3 wins in a row'],
   upset:['😤','Called the upset'],champion:['🏆','Weekly champion'],sim_watch:['🍿','Watched a sim game'],voice:['🔊','Heard her rundown'],
@@ -2531,7 +2531,7 @@ function TESTS(){const ios=isIOSApp();const push=('serviceWorker' in navigator)&
   ['feedback','Report one thing',(ios?'1) Find something to report: a bug, something confusing, or an idea.  2) Take a screenshot (side button + volume up).  3) Tap the screenshot preview, then tap “Share Beta Feedback”, add a short note and send it.  (Or open the TestFlight app → Mohjeta → “Send Beta Feedback”.)  4) Come back here and tap “Mark done”.':'1) Find something to report: a bug, something confusing, or an idea.  2) Take a screenshot.  3) Post it in Chat with a short note, or send it to the person who invited you.  4) Come back here and tap “Mark done”.'),null,true]];}
 // little Home panel for the tester challenge (owner, Nov 7 2026): progress, what's next, tap = the full list.
 // Hidden once all are done, or for good after its ✕.
-function testerPanel(){let hide=false;try{hide=localStorage.getItem('mohjeta.testerPanel')==='0';}catch(e){}if(hide)return null;
+function testerPanel(){if(isIOSApp())return null;/*fix804*/let hide=false;try{hide=localStorage.getItem('mohjeta.testerPanel')==='0';}catch(e){}if(hide)return null;
   const st=testerState(),done=st.filter(x=>x.done).length;if(done===st.length)return null;const next=st.find(x=>!x.done);
   const b=el('div',null,'htester');b.id='homeTester';b.setAttribute('role','button');b.tabIndex=0;
   const tx=el('div',null,'htx');tx.append(el('b','🛠️ Beta tester challenge'),el('small',done+' of '+st.length+' done'+(next?' · next: '+next.t[1]:'')));
@@ -2553,7 +2553,7 @@ function ring(frac,size,label){const NS='http://www.w3.org/2000/svg',s=document.
    '<text x="22" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">'+label+'</text>';
   return s;}
 function testerMedal(locked){const m=medalOf('tester',locked);if(m)return m;return iel('span','🛠️','tem');}
-function testerHero(){let hide=false;try{hide=localStorage.getItem('mohjeta.testerPanel')==='0';}catch(e){}if(hide)return null;
+function testerHero(){if(isIOSApp())return null;/*fix804*/let hide=false;try{hide=localStorage.getItem('mohjeta.testerPanel')==='0';}catch(e){}if(hide)return null;
   const st=testerState(),done=st.filter(x=>x.done).length;if(done===st.length)return null;const next=st.find(x=>!x.done);
   const c=el('div',null,'thero');c.id='homeTester';
   const top=el('div',null,'therotop');const md=el('div',null,'theromedal');md.append(testerMedal(true));
@@ -2601,7 +2601,7 @@ function badgeShelf(){const b=badgeData();const got=Object.keys(BADGES).filter(k
 const BADGE_HOW={first_pick:'Make your first Pick’em pick.',five_picks:'Make 5 Pick’em picks.',beat_her:'Finish a night of Pick’em ahead of Mohjeta.',
   sim:'Simulate any game once.',sim25:'Run 25 simulations.',trade:'Make a trade in the trade machine (Simulate).',share:'Share any card with a friend.',
   guess:'Play Guess her number once.',sharp:'Guess her number within 3 points.',chat:'Send your first message in the Fan Lounge.',compare:'Compare two players side by side.',
-  fantasy:'Draft a nightly fantasy team.',alerts:'Turn on phone alerts.',beat_her_fantasy:'Outscore Mohjeta’s weekly fantasy lineup.',tester:'Finish every step of the beta tester challenge.',
+  fantasy:'Draft a nightly fantasy team.',alerts:'Turn on phone alerts.',beat_her_fantasy:'Outscore Mohjeta’s weekly fantasy lineup.',tester:'Finish every step of the tester challenge.',
   prop_pick:'Make your first Prop Pick’em pick (Play).',props10:'Make 10 Prop Pick’em picks.',pk25:'Make 25 Pick’em picks.',streak3:'Win 3 Pick’em picks in a row.',
   upset:'Win a Pick’em pick on a game where Mohjeta picked the other team.',champion:'Win a weekly Pick’em, Prop Pick’em or fantasy title.',sim_watch:'Watch a simulated game play out (Simulate → Watch).',
   voice:'Play her spoken rundown or a pick in her voice.',film:'Open 10 full game breakdowns.',scout:'Open 5 different team pages.',slip:'Copy a pick or combo to share.',
@@ -3772,7 +3772,7 @@ function renderMine(){const box=$('mineBox');if(!box)return;box.replaceChildren(
     for(const [go,t,sub] of [['fantasy','🏀 Fantasy league','Your nightly NBA team'],['weekly','🏈 Weekly fantasy','Your NFL, NBA and college lineups'],['combos','🎲 My combos','Combos you built']]){const b=el('button');b.type='button';b.dataset.go=go;b.append(el('span',null));b.firstChild.append(document.createTextNode(t),el('small',sub));b.append(document.createTextNode('›'));b.onclick=()=>show(go);m.append(b);}
     d.append(m);box.append(d);}
   // account extras
-  {const d=el('details',null,'tfold mfold');const sm=el('summary');sm.append(el('span','✨ Plan, referrals & tester'));d.append(sm);const body=el('div');
+  if(!isIOSApp()){const d=el('details',null,'tfold mfold');const sm=el('summary');sm.append(el('span','✨ Plan, referrals & tester'));/*fix804*/d.append(sm);const body=el('div');
     try{const pl=planBox();if(pl)body.append(pl);}catch(e){}try{const rb=el('div');drawRefTools(rb,null);body.append(rb);}catch(e){}
     try{const th=testerHero(true);if(th)body.append(th);}catch(e){}const tb=iel('button','🛠️ Beta tester challenge','btn ghost');tb.type='button';tb.onclick=openTester;body.append(tb);d.append(body);box.append(d);}
 }
@@ -4306,7 +4306,7 @@ const PAGES=[['picks','⭐','Tonight','Her best picks tonight','#5a3a12','bets p
  ['feed','📰','Live feed','News as it happens','#3a1a3a','news feed injuries lineups live updates foul'],['ratings','🏆','Ratings','Teams and players','#4a3a08','ratings players teams grades'],['games','📅','All games','Every game she watches','#4a1a20','schedule games all'],
  ['chat','💬','Chat','Talk with fans','#142a50','chat community fans'],['news','🆕',"What's new",'Latest updates','#4a1238','news updates'],
  ['combos','🎲','Combos','Teams, players, favorites','#4a1218','combos props legs builder'],['score','📊','Scorecard','Her sources, graded','#103a30','scorecard sources accuracy'],
- ['trophies','🏆','Trophy case','Your badges and titles','#4a3a08','badges trophies medals titles champions'],['tester','🛠️','Tester challenge','Earn the Beta tester medal','#4a3010','beta tester challenge testflight'],['how','🤖','How she picks','Her method','#14304a','method how explanation'],
+ ['trophies','🏆','Trophy case','Your badges and titles','#4a3a08','badges trophies medals titles champions'],...(isIOSApp()?[]:[['tester','🛠️','Tester challenge','Earn the tester medal','#4a3010','tester challenge testflight']]),['how','🤖','How she picks','Her method','#14304a','method how explanation'],
  ['safe','🎈','Keep it fun','18+ and her misses','#4a3208','fun help limits age'],['terms','📋','Terms','What this is','#2a2236','terms legal'],['privacy','🔒','Privacy','Your information','#232a36','privacy data']];
 function goPage(k){closeQJ();if(k==='trophies'){openTrophies();return;}if(k==='tester'){openTester();return;}if(k==='live'){show('picks');setTimeout(()=>{const l=$('liveBox');if(l&&l.childElementCount)l.scrollIntoView({behavior:'smooth',block:'start'});},60);return;}
   if(k==='fantasy'){show('fantasy');return;}if(k==='guess'){show('guess');if(typeof drawGuess==='function')drawGuess();return;}show(k);}
@@ -4826,7 +4826,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)maybeReload
   sw.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.rv);window.scrollTo(0,0);});
   let v='bets';try{v=localStorage.getItem('mohjeta.recView')||'bets';}catch(e){}set(v);})();
 let MEMBERS=null,ACCESS=null,accessAt=0,SIMDATA=null;
-function pw(){return (D&&D.paywall)||{};}
+function pw(){if(typeof isIOSApp==='function'&&isIOSApp())return {};return (D&&D.paywall)||{};}   // fix804: iPhone app sells nothing yet (App Review 2.1b): no paywall, no member gates in the app
 // fix707 (owner Dec 8): free version = 3 free picks a day (one from each of the top 3 leagues, her surest in each), and her live
 // radio call only on those 3 games; members get every pick and her call on every game. TuneIn/iHeart links stay free for all.
 function freeIds(){const p=pw();const f=Array.isArray(p.free)&&p.free.length?p.free:(p.pod?[p.pod]:[]);return new Set(f.map(String));}
@@ -4899,7 +4899,7 @@ function memberTeaser(d){if(!pw().on||isIOSApp())return null;   // fix750: no me
     el('div','Today’s '+(freeIds().size||1)+' free pick'+(freeIds().size===1?' is':'s are')+' below, with her live call on '+(freeIds().size===1?'that game':'those games')+'. Her full record stays public, always.','hint small'));
   const row=el('div',null,'row');row.append(...membershipButtons());box.append(row);
   foundingLeft().then(n=>{const fe=foundingEl(n);if(fe&&box.isConnected!==undefined)box.insertBefore(fe,row);}).catch(()=>{});return box;}   // fix720
-function openMembership(){
+function openMembership(){if(isIOSApp())return;   // fix804
  const dialog=el('dialog',null,'gatebox player-menu');
  dialog.append(el('h2','Mohjeta Premium'),el('p','Unlock member features, full picks and matchup simulations.','hint'));
  const plan=planBox();
@@ -4914,6 +4914,12 @@ if(isPlayApp()){
  const checkout=playButton();checkout.id='subscribeEntry';checkout.classList.add('subscribe-entry');checkout.textContent='Subscribe';subscribeEntry.replaceWith(checkout);
 }else if(isIOSApp()){
  subscribeEntry.hidden=true;subscribeEntry.style.display='none';document.documentElement.classList.add('ios-app');
+ // fix804 (App Review Dec 29: 2.1b paid content + 2.2 beta features): the iPhone app is free with nothing sold, so drop
+ // membership, partner-program and beta wording from the static page (dynamic parts are gated by isIOSApp()).
+ {const st=document.createElement('style');st.textContent='button[data-go="partners"],#partners,#hubTester{display:none!important}';document.head.append(st);
+  const fix=t=>t.replace(/Members only · /g,'').replace(/Free beta, /g,'').replace(/free beta/gi,'free').replace(/\bbeta\b/gi,'');
+  try{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+   for(const n of ns){if(/members only|beta/i.test(n.nodeValue))n.nodeValue=fix(n.nodeValue);}}catch(e){}}
  // pull down at the top of the page to refresh (the iPhone app has no browser reload button)
  {let y0=null,d=0;const ind=el('div','↓ Pull to refresh','ptr');document.body.append(ind);
   const blocked=t=>{for(let n=t;n&&n!==document.body;n=n.parentElement){if(n.scrollTop>0)return true;}return [...document.querySelectorAll('#sheet.on, .gate')].some(x=>!x.hidden&&x.getClientRects().length>0);};
@@ -4928,7 +4934,7 @@ if(isPlayApp()){
 // no Google / Discord sign-in (Google blocks sign-in inside apps; Apple then wants Sign in with Apple) and native haptics.
 function isIOSApp(){const detected=new URLSearchParams(location.search).get('app')==='ios'||!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios');
   try{if(detected)sessionStorage.setItem('mohjeta.ios.app','1');return detected||sessionStorage.getItem('mohjeta.ios.app')==='1';}catch(e){return detected;}}
-function membershipButtons(){if(isIOSApp())return [trialBtn()];return isPlayApp()?[playButton()]:[trialBtn(),subBtn(true)];}
+function membershipButtons(){if(isIOSApp())return [];return isPlayApp()?[playButton()]:[trialBtn(),subBtn(true)];}
 function isPlayApp(){if(!/Android/i.test(navigator.userAgent))return false;const detected=new URLSearchParams(location.search).get('app')==='1'||document.referrer.startsWith('android-app://com.mohjeta.picks');try{if(detected)sessionStorage.setItem('mohjeta.play.app','1');return detected||sessionStorage.getItem('mohjeta.play.app')==='1';}catch{return detected;}}
 let playVerifying=false;
 async function finishPlayPurchase(){
@@ -5019,7 +5025,8 @@ function manageBtn(){const b=el('button','💳 Manage subscription','btn ghost')
   if(paid!=null){q.delete('paid');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}
   const go=()=>{if(!sb){setTimeout(go,400);return;}if(paid==='1'){toast('Welcome to Mohjeta Premium! 🎉 Unlocking your picks…');setTimeout(()=>memberRefresh(true),2500);setTimeout(()=>memberRefresh(true),8000);}
     else if(paid==='0')toast('Checkout canceled: you were not charged');else openPlans();};setTimeout(go,600);})();
-function planBox(){if(isIOSApp()){const c=el('div',null,'card'),a=ACCESS||{};const active=a.sub_until&&Date.parse(a.sub_until)>Date.now();
+function planBox(){if(isIOSApp())return null;   // fix804
+  if(false){const c=el('div',null,'card'),a=ACCESS||{};const active=a.sub_until&&Date.parse(a.sub_until)>Date.now();
   c.append(el('b',a.staff?'Team account: full access':active?'Member until '+new Date(a.sub_until).toLocaleDateString():'Free account'),el('p','Memberships are not sold in the iPhone app.','hint small'));return c;}
   if(isPlayApp()){const c=el('div',null,'card'),a=ACCESS||{};
   const active=a.sub_until&&Date.parse(a.sub_until)>Date.now();c.append(el('b',a.staff?'Team account: full access':active?'Member until '+new Date(a.sub_until).toLocaleDateString():'Mohjeta Premium'));
@@ -7427,7 +7434,7 @@ function takeCard(t,opt){tkStyle();opt=opt||{};const w=el('div',null,'card tkcar
     f.onsubmit=async e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;go.disabled=true;try{await supa();const nm=(typeof myProfile!=='undefined'&&myProfile&&myProfile.display_name)||null;
       const {error}=await sb.rpc('take_reply',{p_take:t.id,p_body:v,p_name:nm});if(error)throw error;inp.value='';loadReplies();}
       catch(err){const m=String((err&&err.message)||'');toast(m.includes('not allowed')?'Trash talk is fine. Threats and slurs are not.':m.includes('slow')?'Easy, one every 20 seconds':m.includes('limit')?'That\'s 5 replies on this one':'Could not post that');}finally{go.disabled=false;}};rep.append(f);}
-  else{const b=el('button','💬 Members can reply ›','btn ghost small');b.type='button';b.onclick=()=>{if(typeof me!=='undefined'&&!me){show('chat');toast('Sign in first, then go Premium to reply');}else openMembership();};rep.append(b);}
+  else if(!isIOSApp()){const b=el('button','💬 Members can reply ›','btn ghost small');/*fix804*/b.type='button';b.onclick=()=>{if(typeof me!=='undefined'&&!me){show('chat');toast('Sign in first, then go Premium to reply');}else openMembership();};rep.append(b);}
   loadReplies();return w;}
 async function tkDaily(){if(TK.daily&&Date.now()-TK.at<300000)return TK.daily;try{await supa();const {data}=await sb.from('takes').select('id,q,options,her_take,closes_at').eq('kind','daily').gt('closes_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(1);
   TK.daily=(data||[])[0]||null;TK.at=Date.now();}catch(e){}return TK.daily;}
