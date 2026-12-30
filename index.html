@@ -3151,7 +3151,7 @@ function lounge(){const lab=document.querySelector('#chat .lounge-label');if(!sb
     for(const k in st)for(const x of st[k])chatName(x.name);if(lab){lab.textContent='● '+n+' here now';lab.classList.add('here');}})
     .subscribe(async s=>{if(s==='SUBSCRIBED'){try{await loungeCh.track({name:myProfile?myProfile.display_name:null,at:Date.now()});}catch(e){}}});}
 function composer(){const c=el('div',null,'card lounge-composer');
-  if(!me){c.append(el('p','Sign in to chat. No password needed.','small'));
+  if(!me){c.append(el('p',isIOSApp()?'No password needed.':'Sign in to chat. No password needed.','small'));
     const prov=(window._authProviders||{});const redirectTo=location.origin+location.pathname;try{sessionStorage.setItem('mohjeta.afterLogin','chat');}catch(e){}
     const one=el('div',null,'gone');c.append(one);
     if(nativeSL()){   // iPhone app build with native sign-in: Apple and Google one tap, never leaving the app
