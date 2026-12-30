@@ -12,7 +12,16 @@ if (location.hash.startsWith('#play-purchase=')) {
 }
 </script>
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script>/* fix813 (owner Dec 30: iPhone 13 stuck on "Loading…"): small polyfills for older iPhones (iOS 15) and an on-screen
+error note so a stuck start says why instead of "Loading…" forever. */
+(function(){try{if(window.AbortSignal&&!AbortSignal.timeout)AbortSignal.timeout=function(ms){var c=new AbortController();setTimeout(function(){c.abort();},ms);return c.signal;};
+if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k);};
+if(!Array.prototype.at)Object.defineProperty(Array.prototype,'at',{value:function(n){n=Math.trunc(n)||0;if(n<0)n+=this.length;return this[n];},configurable:true,writable:true});
+if(!window.structuredClone)window.structuredClone=function(v){return JSON.parse(JSON.stringify(v));};}catch(e){}
+var errs=[];function note(m){try{errs.push(String(m).slice(0,90));var u=document.getElementById('updated');if(u&&/Loading/.test(u.textContent)){u.textContent='⚠ '+errs[0];u.title=errs.join(' | ');}}catch(e){}}
+addEventListener('error',function(e){note((e.message||'error')+(e.lineno?' @'+e.lineno:''));});
+addEventListener('unhandledrejection',function(e){var r=e.reason;note('promise: '+(r&&(r.message||r))||'rejected');});
+setTimeout(function(){try{var u=document.getElementById('updated');if(u&&/Loading/.test(u.textContent)){u.textContent=errs.length?'⚠ '+errs[0]+' (tap to retry)':'Still loading… tap to retry';u.style.cursor='pointer';u.onclick=function(){location.reload();};}}catch(e){}},20000);})();</script>
 <script>try{if(localStorage.getItem('mohjeta.cb')==='1')document.documentElement.classList.add('cb')}catch(e){}</script>
 <script>/* fix741 (owner: "when it loads does the screen have to blank out"): the iPhone app keeps its dark logo splash up until this page has drawn, then fades it out (no blank flash) */(function(){function h(){try{var S=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SplashScreen;if(S)S.hide({fadeOutDuration:250});}catch(e){}}if(document.readyState!=='loading')setTimeout(h,150);else addEventListener('DOMContentLoaded',function(){requestAnimationFrame(function(){setTimeout(h,150);});});addEventListener('load',h);})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
