@@ -2893,7 +2893,7 @@ function updateAcct(){const b=$('acct');if(!b||!sb)return;b.hidden=false;b.repla
   const pic=avatarOf(me);if(pic){const im=document.createElement('img');im.src=pic;im.alt='';im.referrerPolicy='no-referrer';im.onerror=()=>{im.replaceWith(badge(displayOf(me)));};b.append(im);}else b.append(badge(displayOf(me)));
   b.onclick=()=>show('more');b._sheet=()=>{/* fix409: real sheet (Back button, scrolls) instead of the centered gate that cut off */const ov={remove:()=>closeSheet(true)};const box=el('div',null,'acctsheet');
     const head=el('div',null,'row');const big=b.firstChild.cloneNode(true);big.classList.add('acctbig');head.append(big,el('div',null,''));head.lastChild.append(el('b',displayOf(me)),el('div',me.email||'','hint small'));
-    const chat=iel('button','💬 Open chat','btn');chat.type='button';chat.onclick=()=>{ov.remove();show('chat');};
+    const chat=iel('button','💬 Open chat','btn');chat.type='button';chat.onclick=()=>{ov.remove();show('chat');};if(isIOSApp())chat.hidden=true;   // fix812
     const out=el('button','Sign out','btn ghost');out.type='button';out.onclick=async()=>{await sb.auth.signOut();me=null;myProfile=null;ov.remove();updateAcct();toast('Signed out');};
     const x=el('button','Close','mlink');x.type='button';x.onclick=()=>ov.remove();
     const del=el('button','Delete account','mlink');del.type='button';del.onclick=()=>deleteMyAccount(ov);
@@ -3036,9 +3036,24 @@ async function unblockAll(){if(!sb||!me)return;const {error}=await sb.from('user
 function chatRulesOk(){try{if(localStorage.getItem('mohjeta.chatRules')==='1')return true;}catch(e){}
   const ok=confirm('Chat rules\n\nNo harassment, hate, threats, sexual content, spam or links. Zero tolerance: posts that break these rules are removed and the account is banned.\n\nYou can report any message and block anyone.\n\nTap OK to agree.');
   if(ok)try{localStorage.setItem('mohjeta.chatRules','1');}catch(e){}return ok;}
+// fix812 (owner Dec 30 2026, App Review 1.2 user-generated content): the iPhone app has no community chat, replies or
+// chat names for now. The Chat page there is only sign-in / account; people get a plain "Fan 1234" name nobody types.
+async function iosAccountPage(box,stale){box.replaceChildren();
+  const {data:ses}=await sb.auth.getSession();me=ses&&ses.session&&ses.session.user||null;if(stale())return;
+  if(me&&!myProfile){const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();myProfile=data||null;
+    for(let k=0;k<4&&!myProfile;k++){const nm='Fan '+String(Math.floor(1000+Math.random()*899000));
+      const {data:ins,error}=await sb.from('profiles').insert({id:me.id,display_name:nm}).select('*').maybeSingle();if(!error){myProfile=ins||{id:me.id,display_name:nm};break;}
+      if(!/duplicate|unique/i.test(error.message||''))break;}
+    if(myProfile){try{syncPic();retrack();}catch(e){}}}
+  if(stale())return;
+  const h=el('h2',me?'Your account':'Sign in');box.append(h);
+  if(!me){box.append(el('p','Sign in to save your picks, fantasy lineups and alerts across devices.','hint'));box.append(composer());return;}
+  const c=el('div',null,'card');c.append(el('p','Signed in as '+displayOf(me)+(me.email?' ('+me.email+')':''),'small'));
+  const a=el('button','Account & settings','btn');a.type='button';a.onclick=()=>{const b=$('acct');if(b&&b._sheet)b._sheet();else show('more');};c.append(a);box.append(c);}
 async function openChat(){const gen=++chatGen;const stale=()=>gen!==chatGen;chatRoom=window._nextRoom||'lobby';window._nextRoom=null;   // fix413: game chat rooms
   const box=$('chatBox');box.replaceChildren(el('p','Loading chat…','hint'));
   try{await supa();}catch(e){if(!stale())box.replaceChildren(el('p','Chat is being set up. Check back soon.','hint'));return;}if(stale())return;
+  if(isIOSApp()){await iosAccountPage(box,stale);return;}   // fix812
   const sel=$('chatRoom');sel.replaceChildren();const rooms=[['lobby','🏟️ Lobby']].concat((D&&D.games||[]).filter(g=>g.event&&(g.state==='LIVE'||g.state==='UPCOMING')).map(g=>['game:'+g.event,(g.state==='LIVE'?'● ':'')+sname(g.league)+' · '+g.name]));
   if(!rooms.some(r=>r[0]===chatRoom))rooms.push([chatRoom,'Game chat']);for(const [v,l] of rooms){const o=el('option',l);o.value=v;sel.append(o);}sel.value=chatRoom;sel.onchange=()=>{window._nextRoom=sel.value;openChat();};sel.hidden=rooms.length<2;   // fix413: lobby + a room per game
   const {data:ses}=await sb.auth.getSession();me=ses&&ses.session&&ses.session.user||null;if(stale())return;
@@ -3812,7 +3827,7 @@ function gameView(g){const b=el('div');const ln=laneOf(g);
       for(const p of ps)d.append(el('div',p.name+(p.rating!=null?' · '+(Number.isInteger(p.rating)?'rated '+p.rating:sg(p.rating)):'')+(/[1-9]/.test(String(p.stats||''))?' · '+p.stats:''),'hint small'));tw.append(d);}c.append(tw);}
     c.append(el('p','From her player ratings (each player ranked against his position this season) and the injury report.','hint small'));b.append(c);}
   if(window.GameMatchups){GameMatchups.theme={badge:teamBadge,color:n=>TEAM_COLORS[teamNick(n)]};GameMatchups.backFn=()=>{const h=location.hash;return h.startsWith('#game/')?()=>openGame(decodeURIComponent(h.slice(6)),false):null;};b.append(GameMatchups.render(g));}   // after her bet and pick, so those come first
-  if(g.event){const cb=iel('button','💬 Chat about it ›','btn ghost');cb.type='button';cb.onclick=()=>{closeSheet(true);show('chat');};b.append(cb);}
+  if(g.event&&!isIOSApp()){const cb=iel('button','💬 Chat about it ›','btn ghost');cb.type='button';cb.onclick=()=>{closeSheet(true);show('chat');};b.append(cb);}
   if((g.sim||g.has_sim)&&g.state==='UPCOMING'){const sb=el('button','Simulate this game ›','btn');sb.type='button';sb.onclick=()=>{simId=g.id||g.name;show('sim');renderSim();};b.append(sb);}
   if(g.has_more&&!g.details&&!g.sim&&!g.key_players&&!g.lineups)b.append(el('p','Loading the full breakdown…','hint small'));
   const d=g.details||{};
@@ -4916,7 +4931,8 @@ if(isPlayApp()){
  subscribeEntry.hidden=true;subscribeEntry.style.display='none';document.documentElement.classList.add('ios-app');
  // fix804 (App Review Dec 29: 2.1b paid content + 2.2 beta features): the iPhone app is free with nothing sold, so drop
  // membership, partner-program and beta wording from the static page (dynamic parts are gated by isIOSApp()).
- {const st=document.createElement('style');st.textContent='button[data-go="partners"],#partners,#hubTester{display:none!important}';document.head.append(st);
+ {const st=document.createElement('style');st.textContent='button[data-go="partners"],#partners,#hubTester,button[data-go="chat"],#chat .community-hero,#chat .community-side,#chat .lounge-heading,#chatRoom,.cpop{display:none!important}';   // fix812: no community chat in the iPhone app
+  {const nb=document.querySelector('#nav [data-tab="chat"]');if(nb){const sv=nb.querySelector('svg');nb.replaceChildren();if(sv)nb.append(sv);nb.append('Account');}}document.head.append(st);
   const fix=t=>t.replace(/Members only · /g,'').replace(/Free beta, /g,'').replace(/free beta/gi,'free').replace(/\bbeta\b/gi,'');
   try{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
    for(const n of ns){if(/members only|beta/i.test(n.nodeValue))n.nodeValue=fix(n.nodeValue);}}catch(e){}}
@@ -5099,7 +5115,7 @@ function presenceMe(){return {name:(me&&myProfile&&myProfile.display_name)||null
 function startPresence(){if(presCh||!sb)return;const key=(visitorId()||'x')+'-'+Math.random().toString(36).slice(2,6);
   presCh=sb.channel('online',{config:{presence:{key}}});
   presCh.on('presence',{event:'sync'},()=>{const st=presCh.presenceState();const people=Object.values(st).map(a=>a[0]||{});const seen=new Set(),names=[];
-    for(const p of people)if(p.name&&!seen.has(p.name)){seen.add(p.name);names.push(p);}
+    for(const p of people)if(!isIOSApp()&&p.name&&!seen.has(p.name)){seen.add(p.name);names.push(p);}
     online={n:Object.keys(st).length,names};drawOnline();}).subscribe(async s=>{if(s==='SUBSCRIBED')await presCh.track(presenceMe());});}
 function retrack(){if(presCh)presCh.track(presenceMe()).catch(()=>{});}
 function drawOnline(){const b=$('online');if(!b)return;b.hidden=!online.n;b.textContent='🟢 '+online.n;b.title=online.n+' online now';b.onclick=whoPanel;
@@ -5123,7 +5139,7 @@ function chatFab(){
     if(!m||m.hidden||(me&&m.user_id===me.id)||chatOpen())return;unread++;badgeCount();const tag=mentionsMe(m);if(tag||popsOn())chatPop(m,tag);if(tag)try{navigator.vibrate&&navigator.vibrate([40,40,40]);}catch(e){}})
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>{const id=p.old&&p.old.id;if(id!=null){const r=document.querySelector('.chatlist [data-id="'+id+'"]');if(r)r.remove();}}).subscribe();}
 function badgeCount(){const b=document.querySelector('#nav [data-tab=chat]');if(b)b.setAttribute('aria-label',unread?'Community chat, '+unread+' unread messages':'Community chat');}
-function chatPop(m,tag){document.querySelectorAll('.cpop').forEach(x=>x.remove());const c=el('button',null,'cpop'+(tag?' tag':''));c.type='button';
+function chatPop(m,tag){if(isIOSApp())return;document.querySelectorAll('.cpop').forEach(x=>x.remove());const c=el('button',null,'cpop'+(tag?' tag':''));c.type='button';
   const t=el('div',null,'cptext');t.append(el('b',(m.name||'fan')+(tag?' mentioned you':'')),el('span',clean(String(m.body||'')).slice(0,90)));c.append(chatPic(m),t);
   c.onclick=()=>{c.remove();openDrawer();};document.body.append(c);
   const f=document.querySelector('#nav [data-tab=chat]');if(f){const r=f.getBoundingClientRect();setPos(c,Math.min(r.right-c.offsetWidth,innerWidth-c.offsetWidth-8),r.top-c.offsetHeight-8);}setTimeout(()=>c.classList.add('out'),4200);setTimeout(()=>c.remove(),4700);}
@@ -6539,7 +6555,7 @@ function weatherRow(g){const w=g.weather;if(!w||g.state!=='UPCOMING')return null
 function ticketsRow(g){if(g.state!=='UPCOMING'||!g.teams||g.teams.length!==2||/^(UFC|BOX|ATP|WTA)/.test(g.league||''))return null;const r=el('div',null,'calrow');r.append(el('span','🎟 TICKETS','rlbl'));
   const q=g.teams.map(t=>t.name).join(' vs ');const a=el('a',null,'wlink wtix');a.href='https://seatgeek.com/search?search='+encodeURIComponent(q)+((D&&D.seatgeek_aid)?'&aid='+encodeURIComponent(D.seatgeek_aid):'');a.target='_blank';a.rel='noopener noreferrer sponsored';a.append(el('b','SeatGeek'),el('span','find seats ↗'));
   const tm=el('a',null,'wlink wtix');tm.href='https://www.ticketmaster.com/search?q='+encodeURIComponent(q);tm.target='_blank';tm.rel='noopener noreferrer sponsored';tm.append(el('b','Ticketmaster'),el('span','find seats ↗'));r.append(a,tm);return r;}
-function gameChatRow(g){if(!g.event||g.state==='FINAL')return null;const r=el('div',null,'calrow');r.append(el('span','💬 GAME CHAT','rlbl'));const b=el('button',null,'wlink wtix');b.type='button';b.append(el('b','Talk this game'),el('span','fans watching it, live'));b.onclick=()=>{window._nextRoom='game:'+g.event;closeSheet(true);show('chat');};r.append(b);return r;}
+function gameChatRow(g){if(isIOSApp()||!g.event||g.state==='FINAL')return null;const r=el('div',null,'calrow');r.append(el('span','💬 GAME CHAT','rlbl'));const b=el('button',null,'wlink wtix');b.type='button';b.append(el('b','Talk this game'),el('span','fans watching it, live'));b.onclick=()=>{window._nextRoom='game:'+g.event;closeSheet(true);show('chat');};r.append(b);return r;}
 function boxCard(g){const B=g.box;if(!B||(g.state!=='LIVE'&&g.state!=='FINAL'))return null;const c=el('details',null,'card boxcard');c.open=g.state==='LIVE';const s=el('summary');s.append(el('b','📊 Box score'),el('span',g.state==='LIVE'?'● live':'final','hint small'));c.append(s);
   if((B.line||[]).length){const n=Math.max(...B.line.map(t=>t.periods.length));const tb=el('div',null,'boxline');const hd=el('div',null,'blrow bh');hd.append(el('span',''));for(let i=0;i<n;i++)hd.append(el('span',String(i+1)));hd.append(el('span','T'));tb.append(hd);
     for(const t of B.line){const row=el('div',null,'blrow');row.append(el('b',teamNick(t.team)));for(let i=0;i<n;i++)row.append(el('span',t.periods[i]||''));row.append(el('b',t.total||''));tb.append(row);}tb.style.setProperty('--n',n);c.append(tb);}
@@ -7427,7 +7443,7 @@ function takeCard(t,opt){tkStyle();opt=opt||{};const w=el('div',null,'card tkcar
         catch(e){toast(String((e&&e.message)||'').includes('closed')?'Voting on this one is closed':'Could not vote right now');}};box.append(b);});
     her.textContent=voted?((tot?tot+' vote'+(tot===1?'':'s')+' so far':'')+(t.her_take?' · Her take: '+t.her_take:'')):(opt.live?'Vote, and she reads the results on air next break.':'Tap your answer to see how everyone voted.');};
   draw(TK.res[t.id]);if(tkMine(t.id)!=null)tkResults(t.id).then(r=>{if(r)draw(r);});
-  const loadReplies=async()=>{try{await supa();const {data}=await sb.from('take_replies').select('name,body,choice,at').eq('take_id',t.id).order('at',{ascending:false}).limit(opt.live?5:20);
+  const loadReplies=async()=>{if(isIOSApp()){rep.hidden=true;return;}try{await supa();const {data}=await sb.from('take_replies').select('name,body,choice,at').eq('take_id',t.id).order('at',{ascending:false}).limit(opt.live?5:20);
     rep.querySelectorAll('.r').forEach(x=>x.remove());for(const x of (data||[]).reverse()){const d=el('div',null,'r');d.append(el('b',(x.name||'Member')+(x.choice!=null&&t.options[x.choice]?' ('+t.options[x.choice]+')':'')+': '),document.createTextNode(x.body));rep.prepend(d);}}catch(e){}};
   const prem=typeof ACCESS!=='undefined'&&ACCESS&&ACCESS.access;
   if(prem){const f=document.createElement('form');const inp=el('input');inp.maxLength=160;inp.placeholder='Say your piece…';inp.title='Trash talk is fine. No threats.';const go=el('button','Post','btn small');go.type='submit';f.append(inp,go);
