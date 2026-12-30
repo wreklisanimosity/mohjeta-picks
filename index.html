@@ -1600,7 +1600,8 @@ function teamBadge(name){
   const team=name==='Los Angeles Clippers'?'LA Clippers':name;
   if(!teamPortraits.has(team)){try{const c=mjCrest(name,'','badge');c.setAttribute('aria-hidden','true');return c;}catch(e){}return badge(name);}   // fix674: teams without a portrait get our crest (badge() stays the initials circle for people)
   const image=document.createElement('img');
-  image.className='badge team-portrait';image.alt='';image.dataset.team=team;image.decoding='async';image.loading='lazy';
+  image.className='badge team-portrait';image.alt='';image.dataset.team=team;image.decoding='async';image.loading=isIOSApp()?'eager':'lazy';   /* fix813c: iPhone's lazy loading skips pictures inside the 3D game cards */
+  
   if(nflPortraitTeams.has(team))image.dataset.nflTeam=team;
   image.onerror=()=>{image.onerror=null;const b=badge(name);b.className=image.className.replace('team-portrait','').trim();image.replaceWith(b);};
   image.src='portraits/'+teamPortraits.file(team)+'?v=2';
