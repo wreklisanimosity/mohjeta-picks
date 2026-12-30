@@ -1630,7 +1630,7 @@ function nameArt(name,kind,fb){   // fix645 (owner: "I want the name plates wher
 const LIVE_IO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting){if(v.preload!=='auto'){v.preload='auto';v.src=v.dataset.src;}v.play().catch(()=>{});}else v.pause();}},{threshold:.35}):null;
 function teamLive(name,lazy){const team=name==='Los Angeles Clippers'?'LA Clippers':name;
   const f=teamPortraits.has(team)?String(teamPortraits.file(team)).replace(/\.webp$/,''):'';
-  if(!f||!LIVE_PORTRAITS.has(f)||matchMedia('(prefers-reduced-motion: reduce)').matches)return teamBadge(name);
+  if(isIOSApp()||!f||!LIVE_PORTRAITS.has(f)||matchMedia('(prefers-reduced-motion: reduce)').matches)return teamBadge(name);   /* fix813b: iPhone app uses still portraits (22 moving ones at once can crash the page on a 4 GB iPhone) */
   const v=document.createElement('video');v.className='badge team-portrait live';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');
   v.setAttribute('muted','');v.poster='portraits/'+f+'.webp?v=2';v.setAttribute('aria-hidden','true');
   if(lazy==='deck'){v.preload='none';v.dataset.src='portraits/'+f+'.mp4?v=3';}   // fix690: the deck loads a card's video only when it reaches the top 2
