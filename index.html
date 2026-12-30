@@ -4950,6 +4950,28 @@ if(isPlayApp()){
 // no Google / Discord sign-in (Google blocks sign-in inside apps; Apple then wants Sign in with Apple) and native haptics.
 function isIOSApp(){const detected=new URLSearchParams(location.search).get('app')==='ios'||!!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='ios');
   try{if(detected)sessionStorage.setItem('mohjeta.ios.app','1');return detected||sessionStorage.getItem('mohjeta.ios.app')==='1';}catch(e){return detected;}}
+// fix812b (owner Dec 30 2026, App Review 1.2): in the iPhone app other people's names, team names and photos on boards
+// (Pick'em, fantasy, weekly, Score of the Night, drafts, champions) show as "Fan 12345", so nothing anyone typed is shown.
+// Your own rows and Mohjeta's stay as they are. Done once on Supabase responses, before the client is created.
+function iosFan(k){let h=0;const s=String(k||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return 'Fan '+(10000+Math.abs(h)%90000);}
+function iosMaskNames(v,top,person,prof,puid){if(Array.isArray(v))return v.map(x=>iosMaskNames(x,top,person,prof,puid));if(!v||typeof v!=='object')return v;
+  const own=v.user_id||(prof&&v.id)||null,uid=own||puid||null;const myId=(typeof me!=='undefined'&&me&&me.id)||null;const mine=uid&&myId&&uid===myId;
+  const her=x=>/^\s*mohjeta\b/i.test(String(x||''));const key=uid||v.owner||v.name||v.display_name;const o={};
+  for(const [k,x] of Object.entries(v)){
+    if(mine||typeof x!=='string'&&!(x&&typeof x==='object')){o[k]=x;continue;}
+    if(typeof x==='string'&&!her(x)&&((k==='display_name'||k==='author'||k==='owner')||(k==='name'&&(own||(top&&person)))))o[k]=iosFan(key);
+    else if(typeof x==='string'&&k==='team'&&v.owner&&!her(v.owner))o[k]=iosFan(key)+'’s team';
+    else if((k==='avatar'||k==='avatar_url')&&typeof x==='string'&&!her(v.name||v.owner))o[k]=null;
+    else o[k]=(x&&typeof x==='object')?iosMaskNames(x,false,person,false,uid):x;}
+  return o;}
+(function(){try{if(!isIOSApp()||window._iosMask)return;window._iosMask=1;const of=window.fetch.bind(window);
+  const T=/\/rest\/v1\/(champions|fantasy_teams|fantasy_standings|weekly_entries|weekly_scores|weekly_season|draft_members|score_ranked|pickem_board|prop_board|pickem|profiles|rpc\/league_standings|rpc\/league_weekly)(?=[?\/]|$)/;
+  const P=/\/rest\/v1\/(champions|fantasy_teams|weekly_entries|weekly_scores|weekly_season|draft_members|score_ranked|pickem_board|prop_board|rpc\/league_weekly)(?=[?\/]|$)/;
+  window.fetch=async(input,init)=>{const r=await of(input,init);try{const u=typeof input==='string'?input:(input&&input.url)||'';
+    if(!T.test(u)||!/json/.test(r.headers.get('content-type')||''))return r;
+    const myId=(typeof me!=='undefined'&&me&&me.id)||'';if(myId&&(u.includes('user_id=eq.'+myId)||u.includes('id=eq.'+myId)))return r;
+    const j=await r.clone().json();const out=iosMaskNames(j,true,P.test(u),/\/rest\/v1\/profiles/.test(u),null);
+    const h=new Headers(r.headers);h.delete('content-length');h.delete('content-encoding');return new Response(JSON.stringify(out),{status:r.status,statusText:r.statusText,headers:h});}catch(e){return r;}};}catch(e){}})();
 function membershipButtons(){if(isIOSApp())return [];return isPlayApp()?[playButton()]:[trialBtn(),subBtn(true)];}
 function isPlayApp(){if(!/Android/i.test(navigator.userAgent))return false;const detected=new URLSearchParams(location.search).get('app')==='1'||document.referrer.startsWith('android-app://com.mohjeta.picks');try{if(detected)sessionStorage.setItem('mohjeta.play.app','1');return detected||sessionStorage.getItem('mohjeta.play.app')==='1';}catch{return detected;}}
 let playVerifying=false;
