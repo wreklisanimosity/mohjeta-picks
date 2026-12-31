@@ -22,11 +22,12 @@ if(!window.structuredClone)window.structuredClone=function(v){return JSON.parse(
    the count clears after 15 s of running fine. Two starts in a row that never got that far = the phone keeps killing the
    page, so it switches to light mode for good on that phone: no moving videos, animations, blur or 3D effects. */
 try{var LS=window.localStorage;if(/[?&]full=1/.test(location.search)){LS.removeItem('mj.lite');LS.setItem('mj.boot','0');}var bc=+(LS.getItem('mj.boot')||0);   /* ?full=1 turns light mode back off on this phone */
-  if(bc>=2)LS.setItem('mj.lite','1');
+  bc=LS.getItem('mj.open')==='1'?bc+1:0;LS.setItem('mj.boot',String(bc));if(bc>=2)LS.setItem('mj.lite','1');   /* fix816: 'open' still set = last visit ended without leaving the page (the phone killed it), even if it ran for minutes */
+  LS.setItem('mj.open','1');var cl=function(){try{LS.setItem('mj.open',document.visibilityState==='hidden'?'0':'1');}catch(e){}};document.addEventListener('visibilitychange',cl);addEventListener('pagehide',function(){try{LS.setItem('mj.open','0');}catch(e){}});
   if(LS.getItem('mj.lite')==='1'||/[?&]lite=1/.test(location.search)){window.MJ_LITE=true;document.documentElement.classList.add('lite');
     var mm=window.matchMedia&&window.matchMedia.bind(window);if(mm)window.matchMedia=function(q){var r=mm(q);if(/prefers-reduced-motion:\s*reduce/.test(q)){try{return Object.assign(Object.create(r),{matches:true,media:q,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){}});}catch(e){}}return r;};
     var st=document.createElement('style');st.textContent='html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;transform-style:flat!important;will-change:auto!important;perspective:none!important}html.lite video{display:none!important}';document.head.append(st);}
-  LS.setItem('mj.boot',String(bc+1));setTimeout(function(){try{LS.setItem('mj.boot','0');}catch(e){}},15000);}catch(e){}
+}catch(e){}
 var errs=[];function note(m){try{errs.push(String(m).slice(0,90));var u=document.getElementById('updated');if(u&&/Loading/.test(u.textContent)){u.textContent='⚠ '+errs[0];u.title=errs.join(' | ');}}catch(e){}}
 addEventListener('error',function(e){note((e.message||'error')+(e.lineno?' @'+e.lineno:''));});
 addEventListener('unhandledrejection',function(e){var r=e.reason;note('promise: '+(r&&(r.message||r))||'rejected');});
@@ -1640,7 +1641,7 @@ function nameArt(name,kind,fb){   // fix645 (owner: "I want the name plates wher
 // fix815 (owner Dec 31: keep the moving pictures but stop the iPhone 13 crash): moving team pictures play only while on
 // screen, at most 3 at a time on phones (6 on computers). One that scrolls away, or is removed when the page redraws,
 // stops and lets go of its video (back to the still picture), so videos never pile up in memory.
-const LIVE_MAX=(window.matchMedia&&matchMedia('(pointer: coarse)').matches)?3:6,LIVE_ON=new Set(),LIVE_WANT=new Set(),LIVE_ALL=new Set();
+const LIVE_MAX=(window.matchMedia&&matchMedia('(pointer: coarse)').matches)?2:6,LIVE_ON=new Set(),LIVE_WANT=new Set(),LIVE_ALL=new Set();
 function liveUnload(v){try{v.pause();}catch(e){}if(v.dataset.src&&v.getAttribute('src')){v.removeAttribute('src');try{v.load();}catch(e){}}LIVE_ON.delete(v);}
 function livePump(){for(const v of [...LIVE_WANT]){if(!v.isConnected){LIVE_WANT.delete(v);continue;}if(LIVE_ON.has(v))continue;if(LIVE_ON.size>=LIVE_MAX)break;
   LIVE_ON.add(v);if(!v.getAttribute('src')){v.preload='auto';v.src=v.dataset.src;}v.play().catch(()=>{});}}
