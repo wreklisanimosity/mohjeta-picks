@@ -1529,7 +1529,10 @@ h2.hasart{margin:2px 0 4px;line-height:0}.nameart.banner{width:100%;max-width:82
 <script>
 (function(){'use strict';
 const $=id=>document.getElementById(id);
-const el=(t,txt,cls)=>{const n=document.createElement(t);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n;};
+// fix818: the iPhone app has no chat, so any hint that says "Chat" or "chat name" points to the Account page there
+const IOS_TXT=[[/Pick a chat name first \(open 💬 Chat\)/g,'Sign in first (open Account)'],[/Pick a chat name in Chat to/g,'Sign in (Account) to'],[/Sign in \(Chat\)/g,'Sign in (Account)'],[/sign in \(Chat\)/gi,'sign in (Account)'],[/,? ?pick a chat name,?/gi,''],[/\(Chat › Sign in/g,'(Account › Sign in']];
+const iosTxt=s=>{if(typeof s!=='string'||!/chat/i.test(s)||typeof isIOSApp!=='function'||!isIOSApp())return s;for(const [a,b] of IOS_TXT)s=s.replace(a,b);return s;};
+const el=(t,txt,cls)=>{const n=document.createElement(t);if(txt!=null)n.textContent=iosTxt(txt);if(cls)n.className=cls;return n;};
 // fix756 (owner, Dec 17: "would it help the speed of the site if there wasn't so much to scroll"): measured on the live
 // site, 28,000 page elements existed at once and about 20,000 of them were in tabs nobody was looking at (Tonight 10k,
 // Track record 9k). They were rebuilt on every data update and every live-score update (every ~15 s during games),
@@ -2926,9 +2929,10 @@ function updateAcct(){const b=$('acct');if(!b||!sb)return;b.hidden=false;b.repla
     const x=el('button','Close','mlink');x.type='button';x.onclick=()=>ov.remove();
     const del=el('button','Delete account','mlink');del.type='button';del.onclick=()=>deleteMyAccount(ov);
     const refBox=el('div');drawRefTools(refBox,ov);
-    const plan=planBox();box.append(el('h2','Account'),head,el('p','You\u2019re signed in. Your chat name and messages show to other fans; your email stays private.','hint small'));if(plan)box.append(plan);
+    const plan=planBox();box.append(el('h2','Account'),head,el('p',isIOSApp()?'You\u2019re signed in. Your email stays private.':'You\u2019re signed in. Your chat name and messages show to other fans; your email stays private.','hint small'));if(plan)box.append(plan);
     const ub=el('button','Unblock everyone','mlink');ub.type='button';ub.onclick=()=>{if(confirm('Unblock everyone you blocked in chat?'))unblockAll();};   // fix729
-    const acts=el('div',null,'acctacts');acts.append(chat,out,ub,del,x);box.append(refBox,acts);openSheet(()=>box);};}
+    const acts=el('div',null,'acctacts');if(isIOSApp())acts.append(out,del,x);else acts.append(chat,out,ub,del,x);   // fix818 (App Review Dec 31, 2.1a: "Open chat" showed on iPhone because .btn overrides hidden): no chat buttons in the iPhone app
+    box.append(refBox,acts);openSheet(()=>box);};}
 // ---------------- referral program (supabase_affiliates.sql): team 50% / partners 25% of what Mohjeta receives, for as long
 // as the subscriber stays. A link ?ref=CODE is remembered for 60 days and claimed when that person signs in.
 (function(){try{const r=new URLSearchParams(location.search).get('ref');if(r&&/^[A-Za-z0-9]{3,20}$/.test(r))localStorage.setItem('mohjeta.ref',JSON.stringify({c:r.toUpperCase(),t:Date.now()}));}catch(e){}})();
@@ -5377,7 +5381,7 @@ async function renderFantasyEasy(){const box=$('anyBox');box.replaceChildren(el(
   const s4=el('div',null,'card');s4.append(el('h4','4 · Play for real (free)'),el('p','Save your team to play every night against other fans. No entry fees and no prizes: just bragging rights.','hint small'));
   const nm=el('input');nm.className='chatin';nm.maxLength=24;nm.placeholder='Team name';nm.value=FT.name;nm.oninput=()=>{FT.name=nm.value;fbStore();};s4.append(nm);
   const save=el('button',err?'Finish your team first':'💾 Save team & join tonight','btn');save.type='button';save.disabled=!!err;
-  save.onclick=async()=>{if(!me){toast('Sign in first (Chat › Sign in)');show('chat');return;}
+  save.onclick=async()=>{if(!me){toast(isIOSApp()?'Sign in first (Account › Sign in)':'Sign in first (Chat › Sign in)');show('chat');return;}
     if(!/^[A-Za-z0-9 _.'-]{3,24}$/.test(FT.name.trim())){toast('Team name: 3-24 letters or numbers');return;}
     if(!myProfile){try{const {data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();myProfile=data||null;}catch(e){}}
     if(!myProfile){toast('Pick a chat name first (open 💬 Chat)');return;}
@@ -7333,7 +7337,7 @@ function openMyProps(){openSheet(()=>{const w=el('div');w.id='mypView';w.append(
     const draw=()=>{box.replaceChildren();const x=mypLoad().slice().sort((a,b)=>b.at-a.at);const done=x.filter(p=>p.result==='HIT'||p.result==='MISS'),open=x.filter(p=>!p.result);
       const hit=done.filter(p=>p.result==='HIT').length;const tiles=el('div',null,'tiles');for(const [l,v] of [['Hit',String(hit)],['Missed',String(done.length-hit)],['Hit rate',done.length?Math.round(hit/done.length*100)+'%':'—'],['Waiting',String(open.length)]]){const t=el('div',null,'tile');t.append(l,el('b',v));tiles.append(t);}
       box.append(el('p','Your own props, tracked for you. This is separate from Mohjeta’s record: her prop picks are on her Results.','hint small'),tiles);
-      if(!me)box.append(el('p','Saved on this phone. Sign in (Chat › Sign in, no password) to keep them on every device.','hint small'));
+      if(!me)box.append(el('p','Saved on this phone. Sign in ('+(isIOSApp()?'Account':'Chat')+' › Sign in, no password) to keep them on every device.','hint small'));
       const row=p=>{const r=el('div',null,'myprow');const t=el('div');t.append(plink(p.player,p.team||'',p.lg||'',p.player),el('div',(p.side==='NO'?'Under '+p.line:p.line+'+')+' '+(STATNAME[p.stat]||p.stat)+(p.game?' · '+p.game:'')+' · saved '+new Date(p.at).toLocaleDateString([],{month:'short',day:'numeric'}),'hint small'));
         const res=el('div',null,'mypres');if(p.result==='HIT'||p.result==='MISS')res.append(el('b',(p.result==='HIT'?'✅ Hit':'❌ Missed'),p.result==='HIT'?'up':'down'),el('div','He had '+p.value,'hint small'));
         else if(p.result==='VOID')res.append(el('span','Void (did not play)','hint small'));
@@ -7493,7 +7497,7 @@ function takeCard(t,opt){tkStyle();opt=opt||{};const w=el('div',null,'card tkcar
         catch(e){toast(String((e&&e.message)||'').includes('closed')?'Voting on this one is closed':'Could not vote right now');}};box.append(b);});
     her.textContent=voted?((tot?tot+' vote'+(tot===1?'':'s')+' so far':'')+(t.her_take?' · Her take: '+t.her_take:'')):(opt.live?'Vote, and she reads the results on air next break.':'Tap your answer to see how everyone voted.');};
   draw(TK.res[t.id]);if(tkMine(t.id)!=null)tkResults(t.id).then(r=>{if(r)draw(r);});
-  const loadReplies=async()=>{if(isIOSApp()){rep.hidden=true;return;}try{await supa();const {data}=await sb.from('take_replies').select('name,body,choice,at').eq('take_id',t.id).order('at',{ascending:false}).limit(opt.live?5:20);
+  const loadReplies=async()=>{if(isIOSApp()){rep.hidden=true;rep.style.display='none';return;}try{await supa();const {data}=await sb.from('take_replies').select('name,body,choice,at').eq('take_id',t.id).order('at',{ascending:false}).limit(opt.live?5:20);
     rep.querySelectorAll('.r').forEach(x=>x.remove());for(const x of (data||[]).reverse()){const d=el('div',null,'r');d.append(el('b',(x.name||'Member')+(x.choice!=null&&t.options[x.choice]?' ('+t.options[x.choice]+')':'')+': '),document.createTextNode(x.body));rep.prepend(d);}}catch(e){}};
   const prem=typeof ACCESS!=='undefined'&&ACCESS&&ACCESS.access;
   if(prem){const f=document.createElement('form');const inp=el('input');inp.maxLength=160;inp.placeholder='Say your piece…';inp.title='Trash talk is fine. No threats.';const go=el('button','Post','btn small');go.type='submit';f.append(inp,go);
