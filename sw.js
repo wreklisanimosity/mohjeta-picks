@@ -1,12 +1,12 @@
 // Mohjeta Picks offline helper: the app shell is cached; picks data is always fetched fresh and
 // falls back to the last copy only when the phone is offline.
-const SHELL = 'mohjeta-shell-legs-v38';   // fix740: new name drops copies saved during the Dec 13 empty-file outage
+const SHELL = 'mohjeta-shell-legs-v39';   // fix817 (Dec 31): drop saved pages from before the iPhone crash fixes   // fix740: new name drops copies saved during the Dec 13 empty-file outage
 // fix464 (owner, Nov 15 2026: "When my signal is bad the site won't load ... android doesn't load logos"). On a weak
 // signal a request can hang for a minute before it fails, so "network first" alone left a blank page and empty logos.
 // Now: the page and its files answer from the phone's copy if the network is slow (3.5 s), pictures (team portraits,
 // logos, icons) come straight from the phone's copy once seen, and picks data (this site and data.mohjeta.com) waits
 // 5 s for fresh data, then shows the last copy. Fresh copies are still fetched in the background every time.
-const IMG = 'mohjeta-img-v1', DATA = 'mohjeta-data';
+const IMG = 'mohjeta-img-v2', DATA = 'mohjeta-data-v2';   // fix817: fresh picture and data caches too
 const FILES = ['./languages.js?v=13', './languages.css?v=4', './game-matchups.js?v=3', './game-matchups.css?v=3', './live-data.js?v=3', './community.css?v=1', './mohjeta-icons.js?v=10', './mohjeta-icons.css?v=8', './sounds.js?v=2', './intro.js?v=3', './intro.css?v=3', './sport-art.js?v=2', './logo-cut.webp?v=2', './notification-badge.png', './nba-sim.js?v=nba-lineups-v1', './nba-sim-ui.js?v=nba-lineups-v1', './', './index.html', './manifest.webmanifest', './icon-192.png?v=mohjeta-black-v1', './icon-512.png?v=mohjeta-black-v1', './apple-touch-icon.png?v=mohjeta-black-v1'];
 const DATA_HOSTS = ['data.mohjeta.com'];
 self.addEventListener('install', e => {   // one missing file never stops the others from being saved
