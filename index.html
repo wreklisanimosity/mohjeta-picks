@@ -1645,7 +1645,8 @@ function liveUnload(v){try{v.pause();}catch(e){}if(v.dataset.src&&v.getAttribute
 function livePump(){for(const v of [...LIVE_WANT]){if(!v.isConnected){LIVE_WANT.delete(v);continue;}if(LIVE_ON.has(v))continue;if(LIVE_ON.size>=LIVE_MAX)break;
   LIVE_ON.add(v);if(!v.getAttribute('src')){v.preload='auto';v.src=v.dataset.src;}v.play().catch(()=>{});}}
 const LIVE_IO=('IntersectionObserver' in window)?new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting)LIVE_WANT.add(v);else{LIVE_WANT.delete(v);liveUnload(v);}}livePump();},{threshold:.35}):null;
-setInterval(()=>{let gone=false;for(const v of [...LIVE_ALL])if(!v.isConnected){liveUnload(v);LIVE_WANT.delete(v);LIVE_ALL.delete(v);try{LIVE_IO&&LIVE_IO.unobserve(v);}catch(e){}gone=true;}if(gone)livePump();},3000);
+setInterval(()=>{let gone=false;for(const v of [...LIVE_ALL])if(!v.isConnected){liveUnload(v);LIVE_WANT.delete(v);LIVE_ALL.delete(v);try{LIVE_IO&&LIVE_IO.unobserve(v);}catch(e){}gone=true;}if(gone)livePump();
+  if(!document.hidden)for(const v of LIVE_ALL)if(v.isConnected&&v.paused&&v.getAttribute('src')&&(LIVE_ON.has(v)||v.dataset.top==='1'))v.play().catch(()=>{});},3000);   // fix815b: a video the page moved or redrew gets paused by the phone; start it again
 function teamLive(name,lazy){const team=name==='Los Angeles Clippers'?'LA Clippers':name;
   const f=teamPortraits.has(team)?String(teamPortraits.file(team)).replace(/\.webp$/,''):'';
   if(window.MJ_LITE||!f||!LIVE_PORTRAITS.has(f)||matchMedia('(prefers-reduced-motion: reduce)').matches)return teamBadge(name);   /* fix813b: iPhone app uses still portraits (22 moving ones at once can crash the page on a 4 GB iPhone) */
@@ -1746,7 +1747,7 @@ function homeDeckBlock(d){const gs0=(d.games||[]).filter(g=>(g.state==='LIVE'||g
   {const k=cards.findIndex(c=>c._gid===window.__mjDeckTop);if(k>0)order=order.slice(k).concat(order.slice(0,k));}   // fix611: keep your place when Home refreshes
   function lay(){window.__mjDeckTop=cards[order[0]]._gid;order.forEach((ci,pos)=>{const c=cards[ci];c.style.zIndex=20-pos;c.style.opacity=pos>2?0:1;c.style.pointerEvents=pos?'none':'auto';c.classList.toggle('mj-off',pos>2);c.classList.toggle('dkback',pos>0);   /* fix725: cards hidden at the back of the deck stop animating */
       c.style.transform=pos?`translate3d(${pos===1?-16:18}px,${pos*14}px,${-pos*70}px) rotateZ(${pos===1?-4.5:5}deg) scale(${1-pos*.04})`:'';c.style.filter=pos?`brightness(${pos===1?.72:.55})`:'';if(pos)c.classList.remove('flip');
-      for(const v of c.querySelectorAll('video')){if(pos===0){if(v.dataset.src&&!v.getAttribute('src')){v.preload='auto';v.src=v.dataset.src;}v.play().catch(()=>{});}else liveUnload(v);}   // fix690/fix815: only the top card's video is loaded
+      for(const v of c.querySelectorAll('video')){v.dataset.top=pos===0?'1':'0';if(pos===0){if(v.dataset.src&&!v.getAttribute('src')){v.preload='auto';v.src=v.dataset.src;}v.play().catch(()=>{});}else liveUnload(v);}   // fix690/fix815: only the top card's video is loaded
       if(pos<3)for(const im of c.querySelectorAll('img[data-src]')){im.src=im.dataset.src;im.removeAttribute('data-src');}});   // fix651
     [...dots.children].forEach((x,i)=>x.classList.toggle('on',i===order[0]));const b=cards[order[0]].querySelector('.bar i');requestAnimationFrame(()=>{b.style.width=b.dataset.w+'%';});}
   function next(dir){const top=cards[order[0]];top.style.transform=`translate3d(${dir*-520}px,30px,0) rotateZ(${dir*-22}deg)`;top.style.opacity=0;setTimeout(()=>{order.push(order.shift());lay();},240);}
