@@ -21,7 +21,8 @@ if(!window.structuredClone)window.structuredClone=function(v){return JSON.parse(
 /* fix814 (owner Dec 31: iPhone 13 Safari "A problem repeatedly occurred"): crash-loop safe mode. Each start is counted and
    the count clears after 15 s of running fine. Two starts in a row that never got that far = the phone keeps killing the
    page, so it switches to light mode for good on that phone: no moving videos, animations, blur or 3D effects. */
-try{var LS=window.localStorage,bc=+(LS.getItem('mj.boot')||0);if(bc>=2)LS.setItem('mj.lite','1');
+try{var LS=window.localStorage;if(/[?&]full=1/.test(location.search)){LS.removeItem('mj.lite');LS.setItem('mj.boot','0');}var bc=+(LS.getItem('mj.boot')||0);   /* ?full=1 turns light mode back off on this phone */
+  if(bc>=2)LS.setItem('mj.lite','1');
   if(LS.getItem('mj.lite')==='1'||/[?&]lite=1/.test(location.search)){window.MJ_LITE=true;document.documentElement.classList.add('lite');
     var mm=window.matchMedia&&window.matchMedia.bind(window);if(mm)window.matchMedia=function(q){var r=mm(q);if(/prefers-reduced-motion:\s*reduce/.test(q)){try{return Object.assign(Object.create(r),{matches:true,media:q,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){}});}catch(e){}}return r;};
     var st=document.createElement('style');st.textContent='html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;transform-style:flat!important;will-change:auto!important;perspective:none!important}html.lite video{display:none!important}';document.head.append(st);}
